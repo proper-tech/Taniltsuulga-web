@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, Oswald } from "next/font/google";
+import { Inter, Yeseva_One } from "next/font/google";
 import localFont from "next/font/local";
-import { LangProvider } from "./lang";
+import { LANG } from "./lang";
 import "./globals.css";
 
 // Display face for headings + logo. Free for commercial use; the licence forbids modifying the files,
 // so they're the original woff2s from ~/Downloads/MangoGrotesque, untouched.
-// Mango has NO Cyrillic, so the CSS stack is Mango → Oswald: the browser picks Oswald letter by letter
-// for Mongolian text. adjustFontFallback is off because its default (a size-adjusted Arial face) has
-// Cyrillic too and would catch Mongolian before Oswald ever got the chance.
+// Mango has NO Cyrillic, so the CSS stack is Mango → Yeseva One: the browser picks Yeseva letter by
+// letter for Mongolian text. adjustFontFallback is off because its default (a size-adjusted Arial face)
+// has Cyrillic too and would catch Mongolian before Yeseva ever got the chance.
 const mango = localFont({
   variable: "--font-mango",
   src: [
@@ -22,9 +22,12 @@ const mango = localFont({
 
 // next/font self-hosts Google fonts at build time (no request to Google at runtime).
 // cyrillic-ext is what carries the Mongolian letters Ө ө Ү ү.
-const oswald = Oswald({
-  variable: "--font-oswald",
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+// Yeseva One (OFL, commercial use OK) is the Mongolian heading face. Cyrillic subsets only: Latin text
+// in headings must stay Mango. It has a single weight (400); globals.css stops the browser faking bold.
+const yeseva = Yeseva_One({
+  variable: "--font-cyr",
+  subsets: ["cyrillic", "cyrillic-ext"],
+  weight: "400",
 });
 const sans = Inter({
   variable: "--font-sans",
@@ -32,17 +35,17 @@ const sans = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ProperTech | 3D sales websites for property developers",
+  // Mongolian, to match the page (search results and the browser tab show these)
+  title: "ProperTech | Үл хөдлөхийн 3D борлуулалтын вэбсайт",
   description:
-    "Interactive 3D sales websites for property developers: buyers pick a floor, open a unit and walk through it before the building exists.",
+    "Бүтээн байгуулагчдад зориулсан интерактив 3D борлуулалтын вэбсайт: худалдан авагч барилга баригдахаас өмнө давхраа сонгож, байраа нээж, дотор нь аялна.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${mango.variable} ${oswald.variable} ${sans.variable}`}>
-      <body>
-        <LangProvider>{children}</LangProvider>
-      </body>
+    // lang drives html[lang="mn"] in globals.css (smaller display sizes for the wider Cyrillic face)
+    <html lang={LANG} className={`${mango.variable} ${yeseva.variable} ${sans.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,7 +1,7 @@
-// ProperTech homepage (design A, "Night Gallery"). Static server component; the interactive bits
-// (language switch, fade-ins) are small client components. The hero drift is pure CSS.
+// ProperTech homepage (design A, "Night Gallery"). Static server component; the only client JS is
+// the fade-in observer (Reveal). The hero drift is pure CSS. Language is fixed in lang.tsx.
 import Reveal from "./Reveal";
-import { LangToggle, T } from "./lang";
+import { T } from "./lang";
 
 // The live demos still run from ~/Projects/blender-demo (preview server on :8930), not from this app.
 // ponytail: localhost links only work on this Mac; move the demos in (or host them) before any deploy.
@@ -53,14 +53,23 @@ export default function Home() {
     <>
       <header>
         <div className="wrap">
-          <a className="logo" href="#">Proper<i>Tech</i></a>
+          <a className="logo" href="#" aria-label="ProperTech">
+            {/* Demo mark: a "P" built like a tower. The stem is the building's core; the bowl is a
+                facade attached to it, with two window openings cut out (evenodd), so the floors read
+                as the P's counter. Placeholder until a real logo is designed. */}
+            <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="5" y="3" width="6.5" height="26" fill="currentColor" />
+              <path fill="var(--brass)" fillRule="evenodd"
+                    d="M11 3h16v16H11z M14.2 6.2h9.6v3.6h-9.6z M14.2 12.2h9.6v3.6h-9.6z" />
+            </svg>
+            <span>Proper<i>Tech</i></span>
+          </a>
           <nav>
             <a href="#work"><T en="Work" mn="Бүтээл" /></a>
             <a href="#process"><T en="Process" mn="Үйл явц" /></a>
             <a href="#packages"><T en="Packages" mn="Багц" /></a>
             <a href="#contact"><T en="Contact" mn="Холбоо барих" /></a>
           </nav>
-          <LangToggle />
           <a className="btn" href="#contact"><T en="Book a demo" mn="Демо захиалах" /></a>
         </div>
       </header>
