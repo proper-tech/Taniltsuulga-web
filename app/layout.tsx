@@ -44,7 +44,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // lang drives html[lang="mn"] in globals.css (smaller display sizes for the wider Cyrillic face)
-    <html lang={LANG} className={`${mango.variable} ${yeseva.variable} ${sans.variable}`}>
+    // suppressHydrationWarning: the script below may change lang before React hydrates; that's intended
+    <html lang={LANG} className={`${mango.variable} ${yeseva.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Runs before first paint, so a returning English visitor never sees a flash of Mongolian */}
+        <script dangerouslySetInnerHTML={{ __html:
+          `try{var l=localStorage.getItem("pt-lang");if(l==="en"||l==="mn")document.documentElement.lang=l}catch(e){}` }} />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -1,34 +1,41 @@
 // ProperTech homepage (design A, "Night Gallery"). Static server component; the only client JS is
-// the fade-in observer (Reveal). The hero drift is pure CSS. Language is fixed in lang.tsx.
+// the fade-in observer (Reveal), the EN/MN switch in the footer (LangToggle), the phone menu (MobileNav)
+// and the frame player (Frames) behind the hero and the work cards.
 import Reveal from "./Reveal";
+import Frames from "./Frames";
+import MobileNav from "./MobileNav";
 import { T } from "./lang";
+import { EMAIL, PHONES, INSTAGRAM, Logo, Footer } from "./parts";
 
-// The live demos still run from ~/Projects/blender-demo (preview server on :8930), not from this app.
+// The live demos still run from ~/ProperTech/blender-demo (preview server on :8930), not from this app.
 // ponytail: localhost links only work on this Mac; move the demos in (or host them) before any deploy.
 const DEMOS = "http://localhost:8930";
 
-// Placeholders: replace with the real contact details before going public
-const EMAIL = "hello@propertech.mn";
-const PHONE = "+976 0000 0000";
+// Hero: our own render, the Romana aerial orbit (72 frames from blender-demo/romana/aerial/orbit, 1280x720).
+// It turns slowly by itself and further on scroll (Frames.tsx). Frame 1 doubles as the poster image.
+// The same frames play in the "Location & aerial" card.
+const ORBIT = { base: "/seq/orbit", count: 72 };
 
-// Hero strip: 3 building images, rendered twice so the CSS drift loops seamlessly (see .strip in globals.css)
-// Unsplash licence (free commercial use, no attribution required), downloaded 2026-11-07 at 2400px:
-//   hero-1  Tobias Wilden       https://unsplash.com/photos/apartment-building-reflecting-pink-sky-4453DIQWtsQ
-//   hero-2  Ricardo Gomez Angel https://unsplash.com/photos/low-angle-photography-of-condominium-iYQT6PNToYo
-//   hero-3  Marija Zaric        https://unsplash.com/photos/white-and-black-concrete-building-cz75BNrAzOs
-const HERO = ["/img/hero-1.jpg", "/img/hero-2.jpg", "/img/hero-3.jpg"];
-
+// What each work card plays on hover (or, on touch screens, when scrolled into view):
+//   seq  = a frame sequence on a canvas (Frames.tsx)
+//   pan  = the 360° panorama sliding sideways (pure CSS, .pano)
+//   cuts = the four floor cutaways cross-fading (pure CSS, .cuts)
+type Live = { seq: { base: string; count: number; hold?: number } } | { pan: string } | { cuts: string[] };
 const WORK = [
-  { n: "i.", img: "/img/picker.jpg", alt: "12-storey building with clickable units", href: `${DEMOS}/apartments.html?b=12`,
+  { n: "i.", img: "/img/picker.jpg", alt: "12-storey building with clickable units",
+    live: { seq: { base: "/seq/build", count: 75, hold: 1.5 } } as Live, // the tower going up floor by floor href: `${DEMOS}/apartments.html?b=12`,
     en: ["Unit picker", "Scroll around the building, choose a floor, click a unit and see its layout in 3D."],
     mn: ["Байр сонгогч", "Барилгыг тойрон гүйлгэж, давхраа сонгоод, байр дээр дарж 3D зохион байгуулалтыг нь харна."] },
-  { n: "ii.", img: "/img/tour-living.jpg", alt: "360 panorama of a living room", href: `${DEMOS}/tour.html`,
+  { n: "ii.", img: "/img/tour-living.jpg", alt: "360 panorama of a living room",
+    live: { pan: "/img/tour-living.jpg" } as Live, href: `${DEMOS}/tour.html`,
     en: ["360° virtual tour", "Stand inside every room before it exists. Hotspots move buyers from room to room."],
     mn: ["360° виртуал аялал", "Одоо байхгүй өрөө бүрийн дотор зогсож үз. Цэг дээр дарж өрөө хооронд шилжинэ."] },
-  { n: "iii.", img: "/img/cutaway.jpg", alt: "Furnished cutaway of an apartment floor", href: `${DEMOS}/villa/`,
+  { n: "iii.", img: "/img/cutaway.jpg", alt: "Furnished cutaway of an apartment floor",
+    live: { cuts: [1, 2, 3, 4].map(k => `/img/cut-${k}.jpg`) } as Live, href: `${DEMOS}/villa/`,
     en: ["Floor plans & walkthrough", "Clickable floor plans, a guided room-by-room route and a “you are here” map."],
     mn: ["Давхрын зураг ба аялал", "Дарж болох давхрын зураг, алхам алхмаар хөтлөх маршрут, «Та энд байна» тэмдэг."] },
-  { n: "iv.", img: "/img/aerial.jpg", alt: "Aerial render of a district with a blue glass tower", href: `${DEMOS}/romana/aerial.html`,
+  { n: "iv.", img: "/img/aerial.jpg", alt: "Aerial render of a district with a blue glass tower",
+    live: { seq: ORBIT } as Live, href: `${DEMOS}/romana/aerial.html`,
     en: ["Location & aerial", "Fly around the real neighbourhood, built from map data, and show buyers what’s nearby."],
     mn: ["Байршил, агаараас", "Газрын зургийн мэдээллээс бүтээсэн бодит хорооллыг тойрон нисэж, ойр орчинд юу байгааг харуулна."] },
 ];
@@ -49,37 +56,36 @@ const PACKAGES = [
 ];
 
 export default function Home() {
+  // Same four links in the desktop nav and in the phone menu
+  const links = (
+    <>
+      <a href="#work"><T en="Work" mn="Бүтээл" /></a>
+      <a href="#process"><T en="Process" mn="Үйл явц" /></a>
+      <a href="#packages"><T en="Packages" mn="Багц" /></a>
+      <a href="#contact"><T en="Contact" mn="Холбоо барих" /></a>
+    </>
+  );
   return (
     <>
       <header>
         <div className="wrap">
-          <a className="logo" href="#" aria-label="ProperTech">
-            {/* Demo mark: a "P" built like a tower. The stem is the building's core; the bowl is a
-                facade attached to it, with two window openings cut out (evenodd), so the floors read
-                as the P's counter. Placeholder until a real logo is designed. */}
-            <svg className="mark" viewBox="0 0 32 32" aria-hidden="true">
-              <rect x="5" y="3" width="6.5" height="26" fill="currentColor" />
-              <path fill="var(--brass)" fillRule="evenodd"
-                    d="M11 3h16v16H11z M14.2 6.2h9.6v3.6h-9.6z M14.2 12.2h9.6v3.6h-9.6z" />
-            </svg>
-            <span>Proper<i>Tech</i></span>
-          </a>
-          <nav>
-            <a href="#work"><T en="Work" mn="Бүтээл" /></a>
-            <a href="#process"><T en="Process" mn="Үйл явц" /></a>
-            <a href="#packages"><T en="Packages" mn="Багц" /></a>
-            <a href="#contact"><T en="Contact" mn="Холбоо барих" /></a>
-          </nav>
-          <a className="btn" href="#contact"><T en="Book a demo" mn="Демо захиалах" /></a>
+          <Logo />
+          <nav>{links}</nav>
+          <div className="hd-r">
+            <a className="btn" href="#contact"><T en="Book a demo" mn="Демо захиалах" /></a>
+            <MobileNav>
+              {links}
+              <a className="btn solid" href="#contact"><T en="Book a demo" mn="Демо захиалах" /></a>
+            </MobileNav>
+          </div>
         </div>
       </header>
 
       <section id="hero">
         {/* Decorative backdrop: hidden from screen readers, the headline carries the meaning */}
-        <div className="strip" aria-hidden="true">
-          {[...HERO, ...HERO].map((src, i) => (
-            <img key={i} src={src} alt="" fetchPriority={i === 0 ? "high" : "auto"} />
-          ))}
+        <div className="turn" aria-hidden="true">
+          <img src={`${ORBIT.base}/0001.jpg`} alt="" fetchPriority="high" />
+          <Frames {...ORBIT} mode="hero" />
         </div>
         <div className="shade" />
         <div className="intro">
@@ -125,7 +131,12 @@ export default function Home() {
             {WORK.map(w => (
               <a key={w.n} className="card rv" href={w.href} target="_blank" rel="noopener">
                 {/* plain <img>: these are already-sized JPG renders, next/image would add nothing here */}
-                <div className="img"><img src={w.img} alt={w.alt} loading="lazy" /></div>
+                <div className="img">
+                  <img src={w.img} alt={w.alt} loading="lazy" />
+                  {"seq" in w.live && <Frames {...w.live.seq} mode="card" />}
+                  {"pan" in w.live && <div className="pano" style={{ backgroundImage: `url(${w.live.pan})` }} />}
+                  {"cuts" in w.live && <div className="cuts">{w.live.cuts.map(c => <img key={c} src={c} alt="" loading="lazy" />)}</div>}
+                </div>
                 <div className="txt">
                   <span className="n">{w.n}</span>
                   <h3><T en={w.en[0]} mn={w.mn[0]} /></h3>
@@ -184,19 +195,17 @@ export default function Home() {
           <h2><T en="Let’s put your building" mn="Барилгаа" /> <em><T en="online." mn="онлайнд гаргая." /></em></h2>
           <a className="btn solid" href={`mailto:${EMAIL}`}><T en="Book a demo" mn="Демо захиалах" /></a>
           <div className="lines">
-            <div><T en="Email" mn="Имэйл" /><b>{EMAIL}</b></div>
-            <div><T en="Phone" mn="Утас" /><b>{PHONE}</b></div>
+            <div><T en="Email" mn="Имэйл" /><b><a href={`mailto:${EMAIL}`}>{EMAIL}</a></b></div>
+            <div><T en="Phone" mn="Утас" />
+              {PHONES.map(p => <b key={p}><a href={`tel:+976${p.replaceAll(" ", "")}`}>+976 {p}</a></b>)}
+            </div>
+            <div>Instagram<b><a href={`https://www.instagram.com/${INSTAGRAM}/`} target="_blank" rel="noopener">@{INSTAGRAM}</a></b></div>
             <div><T en="Studio" mn="Байршил" /><b><T en="Ulaanbaatar" mn="Улаанбаатар" /></b></div>
           </div>
         </div>
       </section>
 
-      <footer>
-        <div className="wrap">
-          <span>© 2026 ProperTech</span>
-          <span><T en="Hero photos: Unsplash. Demo imagery rendered in-house." mn="Нүүрний зураг: Unsplash. Демо зургууд манай студийн рендер." /></span>
-        </div>
-      </footer>
+      <Footer />
 
       <Reveal />
     </>

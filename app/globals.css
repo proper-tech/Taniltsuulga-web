@@ -6,6 +6,8 @@
         --ds: 1; /* display-size multiplier; Yeseva is far wider than Mango, so Mongolian scales down */
         color-scheme: dark; }
 html[lang="mn"] { --ds: .66; }
+/* Bilingual text: <T> renders both languages, the inactive one is hidden (see lang.tsx) */
+html[lang="mn"] [lang="en"], html[lang="en"] [lang="mn"] { display: none; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 /* Yeseva One only has weight 400. Without this, 600-weight headings get a smeared fake bold in Mongolian.
@@ -40,19 +42,44 @@ header .wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: 
 nav { display: flex; gap: 30px; font-size: 14px; }
 nav a { text-decoration: none; color: var(--mute); transition: color .2s; }
 nav a:hover { color: var(--fg); }
-header .btn { padding: 10px 16px; justify-self: end; }
-@media (max-width: 820px) { nav { display: none; } header .btn { display: none; } }
+header .btn { padding: 10px 16px; }
+/* grid-column: 3 pins it right even on phones, where the hidden nav no longer fills the middle column */
+.hd-r { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 18px; }
+.lang { display: flex; gap: 2px; font-size: 12px; letter-spacing: .12em; }
+.lang button { background: none; border: 0; padding: 6px 7px; color: var(--mute); font: inherit; cursor: pointer; transition: color .2s; }
+.lang button:hover { color: var(--fg); }
+/* Active language comes from <html lang>, not JS state, so it is right on first paint */
+html[lang="en"] .lang [data-l="en"], html[lang="mn"] .lang [data-l="mn"] { color: var(--brass); }
+/* Phone menu (MobileNav.tsx): a <details> whose summary is the three-line button */
+.mnav { display: none; }
+.mnav summary { list-style: none; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; margin-right: -10px; }
+.mnav summary::-webkit-details-marker { display: none; }
+.mnav summary span, .mnav summary span::before, .mnav summary span::after { display: block; width: 22px; height: 2px; background: var(--fg); transition: transform .25s, background .25s; }
+.mnav summary span { position: relative; }
+.mnav summary span::before, .mnav summary span::after { content: ""; position: absolute; left: 0; }
+.mnav summary span::before { top: -7px; } .mnav summary span::after { top: 7px; }
+.mnav[open] summary span { background: transparent; } /* the three lines become an X */
+.mnav[open] summary span::before { transform: translateY(7px) rotate(45deg); }
+.mnav[open] summary span::after { transform: translateY(-7px) rotate(-45deg); }
+/* tapping anywhere outside the open sheet hits this invisible layer, which is part of the summary, so it closes */
+.mnav[open] summary::before { content: ""; position: fixed; inset: 0; }
+.sheet { position: fixed; top: calc(72px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; display: grid; gap: 4px; padding: 14px;
+         background: #161614f2; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-top-color: var(--brass); }
+.sheet a:not(.btn) { padding: 14px 10px; font-size: 18px; text-decoration: none; border-bottom: 1px solid var(--line); }
+.sheet .btn { display: block !important; text-align: center; margin-top: 10px; padding: 14px; }
+/* Phones: the centred nav and the header button give way to the menu. .keep = the legal pages' Home button */
+@media (max-width: 820px) { nav { display: none; } header .btn:not(.keep) { display: none; } .mnav { display: block; } }
 
-/* --- hero: 3 images drifting left → right in an endless loop -------------- */
+/* --- hero: our rendered district turning behind the headline (Frames.tsx draws on the canvas) -------- */
 #hero { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
-/* The strip holds the 3 images twice. Sliding it from -50% to 0 moves exactly one set's width,
-   and at that point the second set sits where the first started, so the loop has no visible seam. */
-.strip { position: absolute; top: 0; bottom: 0; left: 0; display: flex; width: max-content;
-         animation: drift 70s linear infinite; will-change: transform; }
-.strip img { height: 100%; width: 64vw; object-fit: cover; display: block; flex: none; margin-right: 6px; }
-@keyframes drift { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-@media (prefers-reduced-motion: reduce) { .strip { animation: none; } }
-/* Dark wash so the text reads on top of the photos */
+/* The render is a bright daylight scene; darken and warm it so it sits in the Night Gallery palette */
+.turn { position: absolute; inset: 0; filter: brightness(.62) contrast(1.12) saturate(.75) sepia(.18); }
+.turn img, .turn canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* slow push-in, so the picture is never completely still even between frames */
+.turn { animation: push 40s ease-in-out infinite alternate; }
+@keyframes push { from { transform: scale(1); } to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .turn { animation: none; } }
+/* Dark wash so the text reads on top of the render */
 .shade { position: absolute; inset: 0; pointer-events: none;
          background: linear-gradient(90deg, #0d0d0cf0 0%, #0d0d0ca6 34%, #0d0d0c1a 70%), linear-gradient(0deg, #0d0d0c 0%, #0d0d0c00 35%); }
 .intro { position: absolute; left: 0; right: 0; bottom: 12vh; }
@@ -63,7 +90,6 @@ header .btn { padding: 10px 16px; justify-self: end; }
 .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 /* Phones: wider tiles (a 64vw slice of a portrait screen is a sliver) and a stronger bottom wash */
 @media (max-aspect-ratio: 1/1) {
-  .strip img { width: 92vw; }
   .shade { background: linear-gradient(0deg, #0d0d0c 0%, #0d0d0ccc 45%, #0d0d0c33 100%); }
   .intro { bottom: 8vh; }
   .intro h1 { font-size: calc(clamp(52px, 17vw, 96px) * var(--ds)); margin: 12px 0 16px; }
@@ -83,7 +109,24 @@ section.pad { padding-block: clamp(80px, 12vw, 150px); border-top: 1px solid var
 .head p { max-width: 380px; color: var(--mute); margin: 0; }
 .work { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .card { text-decoration: none; display: block; background: var(--panel); }
-.card .img { aspect-ratio: 16/10; overflow: hidden; }
+.card .img { aspect-ratio: 16/10; overflow: hidden; position: relative; }
+/* Live previews, layered over the poster <img>. Hidden until the card is hovered; on touch screens
+   (no hover) the CSS ones always run and Frames.tsx starts the canvas ones when the card is in view. */
+.card canvas, .pano, .cuts { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.card canvas { width: 100%; height: 100%; }
+.card canvas.on, .card:hover .pano, .card:hover .cuts { opacity: 1; }
+/* 360 panorama sliding sideways: the strip holds the panorama twice, so moving it by half its width
+   loops with no seam. Taller than the card (top/bottom cropped) to hide the stretched ceiling and floor. */
+.pano { inset: -30% auto -30% 0; aspect-ratio: 4 / 1; background-size: 50% 100%; background-repeat: repeat-x;
+        animation: pan 50s linear infinite paused; }
+@keyframes pan { to { transform: translateX(-50%); } }
+/* four cutaways taking turns: each is visible for a quarter of the 10 s loop */
+.cuts img { position: absolute; inset: 0; opacity: 0; transform: none !important; animation: cut 10s infinite paused; }
+.cuts img:nth-child(2) { animation-delay: 2.5s; } .cuts img:nth-child(3) { animation-delay: 5s; } .cuts img:nth-child(4) { animation-delay: 7.5s; }
+@keyframes cut { 0% { opacity: 0; } 6%, 25% { opacity: 1; } 31%, 100% { opacity: 0; } }
+.card:hover .pano, .card:hover .cuts img { animation-play-state: running; }
+@media (hover: none) { .pano, .cuts { opacity: 1; } .pano, .cuts img { animation-play-state: running; } }
+@media (prefers-reduced-motion: reduce) { .pano, .cuts img { animation: none; } .pano, .cuts { display: none; } }
 .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s cubic-bezier(.2,.7,.2,1), filter .6s; filter: saturate(.85); }
 .card:hover img { transform: scale(1.05); filter: saturate(1); }
 .card .txt { padding: 24px 26px 28px; display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; }
@@ -118,11 +161,25 @@ section.pad { padding-block: clamp(80px, 12vw, 150px); border-top: 1px solid var
 /* --- contact ------------------------------------------------------------------- */
 .contact { text-align: center; }
 .contact h2 { font-size: calc(clamp(64px, 11vw, 168px) * var(--ds)); max-width: 12ch; margin: 18px auto 26px; }
-.contact h2 em { color: var(--brass); }
+.contact h2 em { color: var(--brass); font-style: normal; } /* no italic face is loaded, so the browser was faking one */
 .contact .lines { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin: 36px 0 0; color: var(--mute); }
 .contact .lines b { display: block; color: var(--fg); font-weight: 500; font-size: 18px; }
+.contact .lines a { text-decoration: none; }
+.contact .lines a:hover { color: var(--brass); }
 footer { border-top: 1px solid var(--line); padding: 28px 0 calc(28px + env(safe-area-inset-bottom, 0px)); color: var(--mute); font-size: 13px; }
-footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.ft-l { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+footer a { text-decoration: none; transition: color .2s; }
+footer a:hover { color: var(--fg); }
+footer .lang { margin-right: -7px; } /* line the last button's text up with the page edge */
+footer .credits { margin-top: 14px; font-size: 12px; opacity: .7; }
+
+/* --- legal pages (/privacy, /terms) ---------------------------------------- */
+.legal { max-width: 760px; padding-top: 150px; padding-bottom: 100px; }
+.legal h1 { font-size: calc(clamp(56px, 8vw, 96px) * var(--ds)); margin-bottom: 14px; }
+.legal h2 { font-size: calc(34px * var(--ds)); margin: 44px 0 12px; }
+.legal p { color: #cfc8ba; margin: 0 0 14px; }
+.legal .upd { color: var(--mute); font-size: 14px; margin-bottom: 30px; }
 
 /* fade-up on scroll (Reveal.tsx adds .in) */
 .rv { opacity: 0; transform: translateY(24px); transition: opacity .9s, transform .9s cubic-bezier(.2,.7,.2,1); }
