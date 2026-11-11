@@ -1,0 +1,32 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Bento Grid",
+  "theme": "studio",
+  "axes": "light/roman-serif/warm",
+  "hero": "Stage",
+  "nav": "banner over a retracting bar",
+  "footer": "mast",
+  "imagery": "the product",
+  "photos": [],
+  "entry": "tower proof sheet",
+  "fingerprint": "794bdd",
+  "sections": [
+   "Stage hero",
+   "Split question",
+   "Bento work",
+   "Rows process",
+   "Grid specimens",
+   "Band contact",
+   "Mast"
+  ],
+  "signature": "12-storey render with orange guides on its real floor lines",
+  "waived": [
+   "8"
+  ],
+  "prompt": "ProperTech, 3D sales websites for property developers",
+  "date": "2026-11-10"
+ }
+]

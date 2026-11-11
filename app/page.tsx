@@ -1,213 +1,156 @@
-// ProperTech homepage (design A, "Night Gallery"). Static server component; the only client JS is
-// the fade-in observer (Reveal), the EN/MN switch in the footer (LangToggle), the phone menu (MobileNav)
-// and the frame player (Frames) behind the hero and the work cards.
-import Reveal from "./Reveal";
-import Frames from "./Frames";
-import MobileNav from "./MobileNav";
+// ProperTech homepage, Studio theme (Hallmark redesign 2026-11-11): a design studio's proof sheet.
+// Static server component. Client JS: the opening logo animation (Intro), the motion layer (Motion), the
+// scroll-scrubbed hero (HeroScrub), the phone menu, the EN/MN switch.
+import HeroScrub from "./HeroScrub";
+import Motion from "./Motion";
+import Intro from "./Intro";
 import { T } from "./lang";
-import { EMAIL, PHONES, INSTAGRAM, Logo, Footer } from "./parts";
+import { EMAIL, PHONES, INSTAGRAM, SiteHeader, Footer, Mark } from "./parts";
 
 // The live demos still run from ~/ProperTech/blender-demo (preview server on :8930), not from this app.
 // ponytail: localhost links only work on this Mac; move the demos in (or host them) before any deploy.
 const DEMOS = "http://localhost:8930";
 
-// Hero: our own render, the Romana aerial orbit (72 frames from blender-demo/romana/aerial/orbit, 1280x720).
-// It turns slowly by itself and further on scroll (Frames.tsx). Frame 1 doubles as the poster image.
-// The same frames play in the "Location & aerial" card.
-const ORBIT = { base: "/seq/orbit", count: 72 };
-
-// What each work card plays on hover (or, on touch screens, when scrolled into view):
-//   seq  = a frame sequence on a canvas (Frames.tsx)
-//   pan  = the 360° panorama sliding sideways (pure CSS, .pano)
-//   cuts = the four floor cutaways cross-fading (pure CSS, .cuts)
-type Live = { seq: { base: string; count: number; hold?: number } } | { pan: string } | { cuts: string[] };
+// The four demos, shown as zig-zag rows (picture one side, text the other; the sides swap each row).
+// `how`: what a buyer does in the demo, shown as key-style chips. Taken from each demo's own on-screen hints
+// (apartments.html "Scroll to watch it go up / Pick a floor and an apartment", tour.html "Drag to look around ·
+// scroll to zoom", villa "Click any room on the plan", aerial "Drag left or right · arrow keys work too").
 const WORK = [
-  { n: "i.", img: "/img/picker.jpg", alt: "12-storey building with clickable units",
-    live: { seq: { base: "/seq/build", count: 75, hold: 1.5 } } as Live, // the tower going up floor by floor href: `${DEMOS}/apartments.html?b=12`,
+  { n: "i", img: "/img/picker.jpg", href: `${DEMOS}/apartments.html?b=12`,
     en: ["Unit picker", "Scroll around the building, choose a floor, click a unit and see its layout in 3D."],
-    mn: ["Байр сонгогч", "Барилгыг тойрон гүйлгэж, давхраа сонгоод, байр дээр дарж 3D зохион байгуулалтыг нь харна."] },
-  { n: "ii.", img: "/img/tour-living.jpg", alt: "360 panorama of a living room",
-    live: { pan: "/img/tour-living.jpg" } as Live, href: `${DEMOS}/tour.html`,
+    mn: ["Байр сонгогч", "Барилгыг тойрон гүйлгэж, давхраа сонгоод, байр дээр дарж 3D зохион байгуулалтыг нь харна."],
+    how: [["Scroll", "Гүйлгэх"], ["Pick a floor", "Давхраа сонгох"], ["Click an apartment", "Байр дээр дарах"]] },
+  { n: "ii", img: "/img/tour-living.jpg", href: `${DEMOS}/tour.html`,
     en: ["360° virtual tour", "Stand inside every room before it exists. Hotspots move buyers from room to room."],
-    mn: ["360° виртуал аялал", "Одоо байхгүй өрөө бүрийн дотор зогсож үз. Цэг дээр дарж өрөө хооронд шилжинэ."] },
-  { n: "iii.", img: "/img/cutaway.jpg", alt: "Furnished cutaway of an apartment floor",
-    live: { cuts: [1, 2, 3, 4].map(k => `/img/cut-${k}.jpg`) } as Live, href: `${DEMOS}/villa/`,
+    mn: ["360° виртуал аялал", "Одоо байхгүй өрөө бүрийн дотор зогсож үз. Цэг дээр дарж өрөө хооронд шилжинэ."],
+    how: [["Drag to look around", "Чирж эргэн харах"], ["Scroll to zoom", "Гүйлгэж томруулах"], ["Click a hotspot", "Цэг дээр дарах"]] },
+  { n: "iii", img: "/img/cutaway.jpg", href: `${DEMOS}/villa/`,
     en: ["Floor plans & walkthrough", "Clickable floor plans, a guided room-by-room route and a “you are here” map."],
-    mn: ["Давхрын зураг ба аялал", "Дарж болох давхрын зураг, алхам алхмаар хөтлөх маршрут, «Та энд байна» тэмдэг."] },
-  { n: "iv.", img: "/img/aerial.jpg", alt: "Aerial render of a district with a blue glass tower",
-    live: { seq: ORBIT } as Live, href: `${DEMOS}/romana/aerial.html`,
+    mn: ["Давхрын зураг ба аялал", "Дарж болох давхрын зураг, алхам алхмаар хөтлөх маршрут, «Та энд байна» тэмдэг."],
+    how: [["Click a room", "Өрөө дээр дарах"], ["Follow the route", "Маршрутаар явах"]] },
+  { n: "iv", img: "/img/aerial.jpg", href: `${DEMOS}/romana/aerial.html`,
     en: ["Location & aerial", "Fly around the real neighbourhood, built from map data, and show buyers what’s nearby."],
-    mn: ["Байршил, агаараас", "Газрын зургийн мэдээллээс бүтээсэн бодит хорооллыг тойрон нисэж, ойр орчинд юу байгааг харуулна."] },
+    mn: ["Байршил, агаараас", "Газрын зургийн мэдээллээс бүтээсэн бодит хорооллыг тойрон нисэж, ойр орчинд юу байгааг харуулна."],
+    how: [["Drag to fly around", "Чирж тойрон нисэх"], ["← → keys", "← → товч"]] },
 ];
 
-const STEPS = [
-  ["Model", "Загварчлах", "We build the building, every floor and every room in 3D, straight from your plans.", "Таны зураг төслөөс барилга, давхар, өрөө бүрийг Blender дээр 3D-ээр бүтээнэ."],
-  ["Render", "Рендерлэх", "Every angle, floor and room is pre-rendered at photo quality.", "Өнцөг, давхар, өрөө бүрийг зургийн чанартайгаар урьдчилан рендерлэнэ."],
-  ["Launch", "Нээх", "A fast, lightweight site that works on any phone. No app, no plug-in.", "Ямар ч утсан дээр шууд ажилладаг хурдан, хөнгөн вэбсайт. Апп татах шаардлагагүй."],
-];
 
 const PACKAGES = [
-  { hi: false, tag: null, name: ["Showcase", "Танилцуулга"],
+  { hi: false, tag: null, name: ["Images", "Зураг"],
     items: [["Scroll-animated building reveal", "Скроллоор хөдөлдөг барилгын танилцуулга"], ["Location page with map", "Байршлын хуудас, газрын зураг"], ["Enquiry section", "Холбоо барих хэсэг"]] },
-  { hi: true, tag: ["Most requested", "Хамгийн их сонгогддог"], name: ["Sales Suite", "Борлуулалт"],
-    items: [["Everything in Showcase", "Танилцуулгын бүх зүйл"], ["Interactive unit picker", "Интерактив байр сонгогч"], ["3D layout for every unit", "Байр бүрийн 3D зохион байгуулалт"], ["360° tour of the show unit", "Загвар байрны 360° аялал"]] },
-  { hi: false, tag: null, name: ["Flagship", "Онцгой"],
-    items: [["Everything in Sales Suite", "Борлуулалтын багцын бүх зүйл"], ["3D aerial fly-around", "Хорооллыг тойрон нисэх 3D"], ["360° tours of every layout", "Бүх өрөөний 360° аялал"], ["English and Mongolian", "Англи, монгол хэл"]] },
+  { hi: true, tag: ["Most requested", "Хамгийн их сонгогддог"], name: ["Interactive 3D", "Interactive 3D"],
+    items: [["Everything in Images", "«Зураг» багцын бүх зүйл"], ["Interactive unit picker", "Интерактив байр сонгогч"], ["3D layout for every unit", "Байр бүрийн 3D зохион байгуулалт"], ["360° tour of the show unit", "Загвар байрны 360° аялал"]] },
+  { hi: false, tag: null, name: ["Website", "Вебсайт"],
+    items: [["Everything in Interactive 3D", "«Interactive 3D» багцын бүх зүйл"], ["3D aerial fly-around", "Хорооллыг тойрон нисэх 3D"], ["360° tours of every layout", "Бүх өрөөний 360° аялал"], ["English and Mongolian", "Англи, монгол хэл"]] },
 ];
 
 export default function Home() {
-  // Same four links in the desktop nav and in the phone menu
-  const links = (
-    <>
-      <a href="#work"><T en="Work" mn="Бүтээл" /></a>
-      <a href="#process"><T en="Process" mn="Үйл явц" /></a>
-      <a href="#packages"><T en="Packages" mn="Багц" /></a>
-      <a href="#contact"><T en="Contact" mn="Холбоо барих" /></a>
-    </>
-  );
   return (
     <>
-      <header>
-        <div className="wrap">
-          <Logo />
-          <nav>{links}</nav>
-          <div className="hd-r">
-            <a className="btn" href="#contact"><T en="Book a demo" mn="Демо захиалах" /></a>
-            <MobileNav>
-              {links}
-              <a className="btn solid" href="#contact"><T en="Book a demo" mn="Демо захиалах" /></a>
-            </MobileNav>
-          </div>
-        </div>
-      </header>
+      {/* Opening logo animation (Intro.tsx plays it). Server-rendered so it covers the page from the first paint;
+          hidden by CSS unless the pre-paint script in layout.tsx added html.intro. */}
+      <div className="intro" aria-hidden="true">
+        <span className="logo intro__lockup"><Mark /><span className="intro__word"><span>ProperTech</span></span></span>
+      </div>
+      <SiteHeader over />
 
-      <section id="hero">
-        {/* Decorative backdrop: hidden from screen readers, the headline carries the meaning */}
-        <div className="turn" aria-hidden="true">
-          <img src={`${ORBIT.base}/0001.jpg`} alt="" fetchPriority="high" />
-          <Frames {...ORBIT} mode="hero" />
-        </div>
-        <div className="shade" />
-        <div className="intro">
-          <div className="wrap">
-            <div className="eyebrow"><T en="3D sales websites for property developers" mn="Үл хөдлөхийн 3D борлуулалтын вэбсайт" /></div>
-            <h1>
-              <T en="Sell the view" mn="Барилгаа" /> <em><T en="before the concrete" mn="баригдахаас өмнө" /></em>{" "}
-              <T en="is poured." mn="борлуул." />
-            </h1>
-            <p><T en="Buyers pick a floor, open a unit and walk through it, on their own phone, before a single wall goes up."
-                  mn="Худалдан авагч давхраа сонгож, байраа нээж, дотор нь аялна. Нэг ч хана босохоос өмнө, өөрийн утсаар." /></p>
-            <div className="ctas">
-              <a className="btn solid" href="#contact"><T en="Book a demo" mn="Демо захиалах" /></a>
-              <a className="btn" href="#work"><T en="See the work" mn="Бүтээл үзэх" /></a>
+      <main>
+        {/* Scroll-scrubbed aerial: the section is taller than the screen and its frame is pinned, so scrolling
+            down pulls the camera back from a tower's glass facade to the whole skyline at dusk ("see it up
+            close, feel the surroundings"), and scrolling up goes back in. The header floats over it; the
+            headline sits low, where the image fades into the page. */}
+        <section className="hero" id="hero">
+          <div className="hero__pin">
+            <HeroScrub base="/seq/skyline" count={90} />
+            <div className="container hero__content">
+              <h1><T en="See it up close. Feel the surroundings." mn="Ойроос харж орчноо мэдэр" /></h1>
+              <div className="actions">
+                <a className="btn btn--primary" href="#contact"><T en="Contact us" mn="Холбоо барих" /></a>
+                <a className="btn btn--veil" href="#work"><T en="Explore the project" mn="Төсөлтэй танилцах" /></a>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="pad">
-        <div className="wrap problem rv">
-          <blockquote>
-            <span><T en="Every buyer asks the same thing:" mn="Худалдан авагч бүр нэг л зүйл асуудаг:" /></span>{" "}
-            <span className="gold"><T en="“Which window is mine?”" mn="«Аль цонх минийх вэ?»" /></span>
-          </blockquote>
-          <div>
-            <div className="eyebrow" style={{ marginBottom: 18 }}><T en="The problem" mn="Асуудал" /></div>
-            <p><T en="Off-plan buyers are asked to commit their savings to a floor plan and one glossy rendering. Most people can’t read a plan."
-                  mn="Баригдаж буй байрыг зарахад худалдан авагч хуримтлалаа ганц зураг төсөл, нэг гоё зураг дээр үндэслэн шийдэх ёстой болдог. Ихэнх хүн зураг төсөл уншиж чаддаггүй." /></p>
-            <p><T en="We build your project in full 3D and turn it into a website buyers explore themselves: around the building, onto their floor, into every room."
-                  mn="Бид таны барилгыг бүрэн 3D-ээр бүтээж, худалдан авагч өөрөө тойрон үзэж, давхар, байраа сонгож, өрөө бүрт орж үзэх вэбсайт болгон хүргэдэг." /></p>
-          </div>
-        </div>
-      </section>
 
-      <section className="pad" id="work">
-        <div className="wrap">
-          <div className="head rv">
-            <div><div className="eyebrow"><T en="Work" mn="Бүтээл" /></div><h2><T en="Four tools, one goal." mn="Дөрвөн хэрэгсэл, нэг зорилго." /></h2></div>
-            <p><T en="Everything below is a working demo. Click through and try it yourself." mn="Доорх бүх зүйл ажиллаж байгаа демо. Дарж, өөрөө туршаад үзээрэй." /></p>
-          </div>
-          <div className="work">
-            {WORK.map(w => (
-              <a key={w.n} className="card rv" href={w.href} target="_blank" rel="noopener">
-                {/* plain <img>: these are already-sized JPG renders, next/image would add nothing here */}
-                <div className="img">
-                  <img src={w.img} alt={w.alt} loading="lazy" />
-                  {"seq" in w.live && <Frames {...w.live.seq} mode="card" />}
-                  {"pan" in w.live && <div className="pano" style={{ backgroundImage: `url(${w.live.pan})` }} />}
-                  {"cuts" in w.live && <div className="cuts">{w.live.cuts.map(c => <img key={c} src={c} alt="" loading="lazy" />)}</div>}
-                </div>
-                <div className="txt">
-                  <span className="n">{w.n}</span>
-                  <h3><T en={w.en[0]} mn={w.mn[0]} /></h3>
-                  <p><T en={w.en[1]} mn={w.mn[1]} /></p>
-                  <span className="go"><T en="OPEN LIVE DEMO ↗" mn="ДЕМО НЭЭХ ↗" /></span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="pad" id="process">
-        <div className="wrap">
-          <div className="head rv">
-            <div><div className="eyebrow"><T en="Process" mn="Үйл явц" /></div><h2><T en="From drawings to website." mn="Зургаас вэбсайт хүртэл." /></h2></div>
-            <p><T en="You send the architectural drawings. We handle the rest." mn="Та архитектурын зургаа илгээнэ. Үлдсэнийг бид хийнэ." /></p>
-          </div>
-          <div className="steps rv">
-            {STEPS.map(([en, mn, enP, mnP], i) => (
-              <div className="step" key={en}>
-                <div className="n">{i + 1}</div>
-                <h3><T en={en} mn={mn} /></h3>
-                <p><T en={enP} mn={mnP} /></p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="pad" id="packages">
-        <div className="wrap">
-          <div className="head rv">
-            <div><div className="eyebrow"><T en="Packages" mn="Багц" /></div><h2><T en="Pick the scope that fits." mn="Төсөлдөө тохирсныг сонго." /></h2></div>
-          </div>
-          <div className="pk">
-            {PACKAGES.map(p => (
-              <div key={p.name[0]} className={`pkg rv${p.hi ? " hi" : ""}`}>
-                <div className="tag">{p.tag && <T en={p.tag[0]} mn={p.tag[1]} />}</div>
-                <h3><T en={p.name[0]} mn={p.name[1]} /></h3>
-                <ul>{p.items.map(([en, mn]) => <li key={en}><T en={en} mn={mn} /></li>)}</ul>
-                <div className="price"><T en="Pricing on request" mn="Үнийг тохиролцоно" /></div>
-                {p.hi
-                  ? <a className="btn solid" href="#contact"><T en="Book a demo" mn="Демо захиалах" /></a>
-                  : <a className="btn" href="#contact"><T en="Ask about it" mn="Асуух" /></a>}
-              </div>
-            ))}
-          </div>
-          <p className="note rv"><T en="Typical delivery: 3–6 weeks, depending on project size." mn="Ердийн хугацаа: 3–6 долоо хоног, төслийн хэмжээнээс хамаарна." /></p>
-        </div>
-      </section>
-
-      <section className="pad contact" id="contact">
-        <div className="wrap rv">
-          <div className="eyebrow"><T en="Contact" mn="Холбоо барих" /></div>
-          <h2><T en="Let’s put your building" mn="Барилгаа" /> <em><T en="online." mn="онлайнд гаргая." /></em></h2>
-          <a className="btn solid" href={`mailto:${EMAIL}`}><T en="Book a demo" mn="Демо захиалах" /></a>
-          <div className="lines">
-            <div><T en="Email" mn="Имэйл" /><b><a href={`mailto:${EMAIL}`}>{EMAIL}</a></b></div>
-            <div><T en="Phone" mn="Утас" />
-              {PHONES.map(p => <b key={p}><a href={`tel:+976${p.replaceAll(" ", "")}`}>+976 {p}</a></b>)}
+        <section className="work" id="work">
+          <div className="container">
+            <div className="head">
+              <h2><T en="Four tools, one goal." mn="Дөрвөн хэрэгсэл, нэг зорилго." /></h2>
+              <p className="lead"><T en="Everything below is a working demo. Click through and try it yourself." mn="Доорх бүх зүйл ажиллаж байгаа демо. Дарж, өөрөө туршаад үзээрэй." /></p>
             </div>
-            <div>Instagram<b><a href={`https://www.instagram.com/${INSTAGRAM}/`} target="_blank" rel="noopener">@{INSTAGRAM}</a></b></div>
-            <div><T en="Studio" mn="Байршил" /><b><T en="Ulaanbaatar" mn="Улаанбаатар" /></b></div>
+            <ol className="demos">
+              {WORK.map((w, i) => (
+                <li key={w.n} className="demo">
+                  {/* the picture is a second, mouse-only way in: the button below is the one keyboards and
+                      screen readers get, so the picture stays out of the tab order */}
+                  <a className="demo__shot" href={w.href} target="_blank" rel="noopener" tabIndex={-1} aria-hidden="true">
+                    <img src={w.img} alt="" loading="lazy" />
+                  </a>
+                  <div className="demo__txt">
+                    <span className="demo__n">{String(i + 1).padStart(2, "0")}</span>
+                    <h3><T en={w.en[0]} mn={w.mn[0]} /></h3>
+                    <p className="demo__line"><T en={w.en[1]} mn={w.mn[1]} /></p>
+                    <ul className="chips">{w.how.map(([en, mn]) => <li key={en}><T en={en} mn={mn} /></li>)}</ul>
+                    <a className="btn btn--quiet" href={w.href} target="_blank" rel="noopener"><T en="Open the live demo" mn="Демо нээх" /></a>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-      </section>
+        </section>
+
+
+        <section className="packages" id="packages">
+          <div className="container">
+            <div className="head">
+              <h2><T en="Pick the scope that fits." mn="Төсөлдөө тохирсныг сонго." /></h2>
+              <p className="lead"><T en="See your plans for real." mn="Төлөвлөгөөгөөний зургаа бодитоор хар" /></p>
+            </div>
+            <div className="specimens">
+              {PACKAGES.map(p => (
+                <article key={p.name[0]} className={`specimen crop${p.hi ? " specimen--hi" : ""}`}>
+                  <div className="specimen__top">
+                    <h3><T en={p.name[0]} mn={p.name[1]} /></h3>
+                    {p.tag && <span className="specimen__tag"><T en={p.tag[0]} mn={p.tag[1]} /></span>}
+                  </div>
+                  <ul>{p.items.map(([en, mn]) => <li key={en}><T en={en} mn={mn} /></li>)}</ul>
+                  <div className="specimen__foot">
+                    <span className="specimen__price"><T en="Pricing on request" mn="Үнийг тохиролцоно" /></span>
+                    {p.hi
+                      ? <a className="btn" href="#contact"><T en="Contact us" mn="Холбоо барих" /></a>
+                      : <a className="btn btn--quiet" href="#contact"><T en="Ask about it" mn="Асуух" /></a>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="contact" id="contact">
+          <div className="container contact__grid">
+            <div>
+              <h2><T en="Let’s put your building online." mn="Барилгаа онлайнд гаргая." /></h2>
+              <div className="actions">
+                <a className="btn btn--primary" href={`mailto:${EMAIL}`}><T en="Contact us" mn="Холбоо барих" /></a>
+              </div>
+            </div>
+            <dl className="lines">
+              <div><dt><T en="Email" mn="Имэйл" /></dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
+              <div><dt><T en="Phone" mn="Утас" /></dt>
+                <dd>{PHONES.map(p => <a key={p} href={`tel:+976${p.replaceAll(" ", "")}`}>+976 {p}</a>)}</dd>
+              </div>
+              <div><dt>Instagram</dt><dd><a href={`https://www.instagram.com/${INSTAGRAM}/`} target="_blank" rel="noopener">@{INSTAGRAM}</a></dd></div>
+              <div><dt><T en="Studio" mn="Байршил" /></dt><dd><T en="Ulaanbaatar" mn="Улаанбаатар" /></dd></div>
+            </dl>
+          </div>
+        </section>
+      </main>
 
       <Footer />
-
-      <Reveal />
+      {/* last, so its effect runs after the whole page has hydrated (it rewrites headings into words) */}
+      <Motion />
+      <Intro />
     </>
   );
 }

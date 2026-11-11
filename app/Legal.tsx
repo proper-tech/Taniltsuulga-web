@@ -1,8 +1,8 @@
 // Shared shell for the legal pages: same header/footer as the homepage, then a readable text column.
 // Each section is [heading EN, heading MN, paragraphs EN[], paragraphs MN[]], shown through <T>.
-import Link from "next/link";
 import { T } from "./lang";
-import { Logo, Footer } from "./parts";
+import { SiteHeader, Footer } from "./parts";
+import Motion from "./Motion";
 
 export type Section = [string, string, string[], string[]];
 
@@ -14,16 +14,9 @@ export default function Legal({ title, updated, intro, sections }: {
 }) {
   return (
     <>
-      <header>
-        <div className="wrap">
-          <Logo />
-          <div className="hd-r">
-            <Link className="btn keep" href="/"><T en="← Home" mn="← Нүүр" /></Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
-      <main className="wrap legal">
+      <main className="container legal">
         <h1><T en={title[0]} mn={title[1]} /></h1>
         <p className="upd"><T en={`Last updated: ${updated}`} mn={`Сүүлд шинэчилсэн: ${updated}`} /></p>
         <p><T en={intro[0]} mn={intro[1]} /></p>
@@ -36,6 +29,7 @@ export default function Legal({ title, updated, intro, sections }: {
       </main>
 
       <Footer />
+      <Motion /> {/* last: runs after the page has hydrated */}
     </>
   );
 }
