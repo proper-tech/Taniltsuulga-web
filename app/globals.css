@@ -192,15 +192,18 @@ main > section:not(.hero) { padding-block: var(--section-gap-s); }
 .lines a:hover { text-decoration: underline; text-decoration-color: var(--color-accent); }
 .lines a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
-/* footer: the mast */
-.mast { background: var(--color-paper-2); padding-block: var(--space-3xl) var(--space-xl); border-top: var(--rule-hair) solid var(--color-ink); }
-.mast__word { font: var(--display-weight) clamp(4rem, 13vw, 12rem)/0.9 var(--font-display); letter-spacing: -0.03em; color: var(--color-ink); margin-bottom: var(--space-2xl); overflow-wrap: break-word; min-width: 0; }
-.mast__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-lg); flex-wrap: wrap; border-top: var(--rule-hair) solid var(--color-ink); padding-top: var(--space-md); }
-.mast__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-xl); }
-.mast__links a { font-size: var(--text-sm); color: var(--color-ink-2); text-decoration: none; }
-.mast__links a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); }
-.mast__links a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-.mast__legal { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+/* footer: logo + pitch, four link columns, bottom bar */
+.foot { background: var(--color-paper-2); border-top: var(--rule-hair) solid var(--color-ink); }
+.foot__top { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); align-items: center; padding-block: var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.foot__top p { max-width: 52ch; color: var(--color-ink-2); font-size: var(--text-sm); }
+.foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); padding-block: var(--space-2xl); }
+.foot__cols > * { display: grid; gap: var(--space-sm); align-content: start; justify-items: start; }
+.foot__h { font: 500 var(--text-sm)/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); margin-bottom: var(--space-xs); }
+.foot__cols a { font-size: var(--text-sm); color: var(--color-ink-2); text-decoration: none; overflow-wrap: anywhere; }
+.foot__cols a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); }
+.foot__cols a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.foot__bottom { display: flex; justify-content: space-between; align-items: center; gap: var(--space-lg); flex-wrap: wrap; padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); }
+.foot__bottom p { font-size: var(--text-sm); color: var(--color-muted); }
 .lang { display: flex; gap: var(--space-2xs); }
 .lang button { min-height: 44px; min-width: 44px; padding: 0 var(--space-xs); background: none; border: var(--rule-hair) solid transparent; border-radius: 2px; color: var(--color-muted); font: 500 var(--text-sm)/1 var(--font-body); cursor: pointer; transition: color var(--dur-short) var(--ease-out); }
 .lang button:hover { color: var(--color-ink); }
@@ -214,12 +217,13 @@ html[lang="en"] .lang [data-l="en"], html[lang="mn"] .lang [data-l="mn"] { color
 .legal h2 { font-size: var(--text-2xl); margin: var(--space-2xl) 0 var(--space-sm); }
 .legal p { color: var(--color-ink-2); margin-bottom: var(--space-sm); }
 .legal .upd { color: var(--color-muted); font-size: var(--text-sm); margin-bottom: var(--space-xl); }
-.legal + .mast .mast__word { font-size: clamp(3rem, 8vw, 6rem); }
 
 /* ---- narrower screens --------------------------------------------------------------------------- */
 @media (max-width: 60rem) {
   .masthead__links { display: none; }
   .mnav { display: block; }
+  .foot__top { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact__grid, .head { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
   .demo, .demo:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
   .demo:nth-child(even) .demo__shot { order: 0; --sx: var(--space-sm); }

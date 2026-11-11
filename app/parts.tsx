@@ -80,20 +80,40 @@ export function SiteHeader({ over = false }: { over?: boolean }) {
   );
 }
 
-// Footer as a mast: the wordmark set large over the links, the legal line and the language switch.
+// Footer (2026-11-11, laid out like the listing-site footer you sent): logo + one-line pitch, four link columns,
+// then a bottom bar with the © line and the EN/MN switch. Links go to "/#…" so they work from the legal pages too.
+const FOOT_DEMOS: [string, string][] = [["Unit picker", "Байр сонгогч"], ["360° virtual tour", "360° виртуал аялал"], ["Floor plans & walkthrough", "Давхрын зураг ба аялал"], ["Location & aerial", "Байршил, агаараас"]];
 export function Footer() {
   return (
-    <footer className="mast proof">
+    <footer className="foot">
       <div className="container">
-        <p className="mast__word" aria-hidden="true">ProperTech</p>
-        <div className="mast__row">
-          <nav className="mast__links" aria-label="Legal">
+        <div className="foot__top">
+          <Logo />
+          <p><T en="Interactive 3D sales websites for property developers: buyers see the building up close before it is built." mn="Бүтээн байгуулагчдад зориулсан интерактив 3D борлуулалтын вэбсайт: худалдан авагч барилгыг баригдахаас өмнө ойроос нь үздэг." /></p>
+        </div>
+        <div className="foot__cols">
+          <nav aria-label="Site"><p className="foot__h"><T en="Links" mn="Холбоос" /></p>
+            <a href="/#work"><T en="Work" mn="Бүтээл" /></a>
+            <a href="/#packages"><T en="Packages" mn="Багц" /></a>
+            <a href="/#contact"><T en="Contact" mn="Холбоо барих" /></a>
+          </nav>
+          <nav aria-label="Demos"><p className="foot__h"><T en="Demos" mn="Демо" /></p>
+            {FOOT_DEMOS.map(([en, mn]) => <a key={en} href="/#work"><T en={en} mn={mn} /></a>)}
+          </nav>
+          <div><p className="foot__h"><T en="Contact" mn="Холбоо барих" /></p>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            {PHONES.map(p => <a key={p} href={`tel:+976${p.replaceAll(" ", "")}`}>+976 {p}</a>)}
+            <a href={`https://www.instagram.com/${INSTAGRAM}/`} target="_blank" rel="noopener">@{INSTAGRAM}</a>
+          </div>
+          <nav aria-label="Legal"><p className="foot__h"><T en="Policies" mn="Бодлого" /></p>
             <Link href="/privacy"><T en="Privacy Policy" mn="Нууцлалын бодлого" /></Link>
             <Link href="/terms"><T en="User Agreement" mn="Үйлчилгээний нөхцөл" /></Link>
           </nav>
+        </div>
+        <div className="foot__bottom">
+          <p>© 2026 ProperTech. <T en="Hero footage: Pexels (Joerg Schlagheck). Demo imagery rendered in-house." mn="Нүүрний бичлэг: Pexels (Joerg Schlagheck). Демо зургууд манай студийн рендер." /></p>
           <LangToggle />
         </div>
-        <p className="mast__legal">© 2026 ProperTech. <T en="Hero footage: Pexels (Joerg Schlagheck). Demo imagery rendered in-house." mn="Нүүрний бичлэг: Pexels (Joerg Schlagheck). Демо зургууд манай студийн рендер." /></p>
       </div>
     </footer>
   );
