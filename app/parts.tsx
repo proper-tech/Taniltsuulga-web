@@ -111,7 +111,7 @@ export function Footer() {
           </nav>
         </div>
         <div className="foot__bottom">
-          <p>© 2026 ProperTech. <T en="Hero footage: Pexels (Joerg Schlagheck). Demo imagery rendered in-house." mn="Нүүрний бичлэг: Pexels (Joerg Schlagheck). Демо зургууд манай студийн рендер." /></p>
+          <p>© 2026 ProperTech. <T en="Hero film and demo imagery rendered in-house." mn="Нүүрний кино болон демо зургууд манай студийн рендер." /></p>
           <LangToggle />
         </div>
       </div>

@@ -1,7 +1,7 @@
 // ProperTech homepage, Studio theme (Hallmark redesign 2026-11-11): a design studio's proof sheet.
 // Static server component. Client JS: the opening logo animation (Intro), the motion layer (Motion), the
-// scroll-scrubbed hero (HeroScrub), the phone menu, the EN/MN switch.
-import HeroScrub from "./HeroScrub";
+// hero film (HeroStory), the phone menu, the EN/MN switch.
+import HeroStory from "./HeroStory";
 import Motion from "./Motion";
 import Intro from "./Intro";
 import { T } from "./lang";
@@ -55,13 +55,13 @@ export default function Home() {
       <SiteHeader over />
 
       <main>
-        {/* Scroll-scrubbed aerial: the section is taller than the screen and its frame is pinned, so scrolling
-            down pulls the camera back from a tower's glass facade to the whole skyline at dusk ("see it up
-            close, feel the surroundings"), and scrolling up goes back in. The header floats over it; the
-            headline sits low, where the image fades into the page. */}
+        {/* The hero is a looping film in four chained clips (HeroStory.tsx): a floor plan rises into a skyscraper,
+            the camera climbs it above the city, pulls away as the city turns into an architectural model, and
+            the model turns back into the blueprint. The header floats over it; the headline sits low, where the
+            picture fades into the page. */}
         <section className="hero" id="hero">
           <div className="hero__pin">
-            <HeroScrub base="/seq/skyline" count={90} />
+            <HeroStory base="/video/story" />
             <div className="container hero__content">
               <h1><T en="See it up close. Feel the surroundings." mn="Ойроос харж орчноо мэдэр" /></h1>
               <div className="actions">

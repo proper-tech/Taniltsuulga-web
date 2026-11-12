@@ -1,5 +1,5 @@
 /* Hallmark · shape: Bento Grid (draw 794bdd) · genre: editorial · theme: Studio (by request), palette by request: "Felt and stone" (felt #f6f2ea, limestone #ece6dc, khaki #d9cfbf, charcoal #2a2622, steppe teal #1f4e5a) · redesign: full · copy: owner-edited 2026-11-11
- * hero: Poster (full-screen aerial, pinned and scrubbed by scroll, headline low where it fades out) · nav: three-part bar by request (links left, logo centre, contact right), floating over the hero on the homepage, sticky elsewhere, hides while scrolling down · footer: mast · imagery: a stock aerial clip (Pexels, CityXcape) + our renders · signature: the camera climbing the glass tower as you scroll, with a crosshair cursor and a dot scroll rail (motion modelled on omnyalab.com, by request)
+ * hero: Poster (full-screen looping film in four chained clips, headline low where it fades out) · nav: three-part bar by request (links left, logo centre, contact right), floating over the hero on the homepage, sticky elsewhere, hides while scrolling down · footer: mast · imagery: our own Blender renders · signature: a floor plan rising into a skyscraper, the city turning into a model and back to the blueprint, with a crosshair cursor and a dot scroll rail (motion modelled on omnyalab.com, by request)
  * axes: light/roman-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E3 S4 R3 V4 · weakest: R (hero, work, packages, contact: four sections after the owner removed the question and the process), carried by the full-width bento */
 /* Hallmark · dropped #process, #packages, /, the question and process sections, the hero's lead line · removed by the owner 2026-11-11 (the nav came back as links left, logo centre, contact right; Process is gone with its section) */
@@ -25,7 +25,6 @@
   --color-muted: #5a534b;   /* 4.9:1 on khaki, 6.8:1 on felt: small text passes AA on every ground */
   --color-accent: #1f4e5a; --color-accent-ink: #f6f2ea; --color-focus: #1f4e5a; /* teal: 8.2:1 with its label */
   --color-rule: color-mix(in oklab, var(--color-paper) 70%, var(--color-ink));
-  --color-sky: #164170;     /* the clip's sky (sampled from frame 1): shows before the first frame arrives */
   --wash-top: color-mix(in oklab, var(--color-paper-hi) 72%, transparent);
   --wash-haze: color-mix(in oklab, var(--color-paper) 70%, transparent);
 }
@@ -116,17 +115,14 @@ html[data-hdr-hide] .masthead:not(:focus-within) { transform: translateY(-100%);
 .logo .mark { width: 36px; height: auto; aspect-ratio: 104 / 112; flex: none; } /* lines and fills use currentColor = the logo's ink */
 .logo:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
-/* ---- hero: scroll-scrubbed aerial (HeroScrub.tsx), headline low where the image fades out ---------- */
-/* The section is 240svh tall and its frame stays pinned for the extra 140svh: that scroll is the camera tilt.
-   (No overflow: hidden on .hero, it would break the sticky pin.) */
-.hero { height: 240svh; }
-/* sloplint 56 flags this pin next to the sticky .masthead. They never meet: the homepage header is
-   .masthead--over (absolute, or fixed with the motion layer), never sticky, and the pages with the sticky header have no hero. */
-.hero__pin { position: sticky; top: 0; height: 100svh; isolation: isolate; overflow: hidden; display: grid; align-items: end; background: var(--color-paper); }
-.hero__still, .hero__frames { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-/* the sky colour until frame 1 arrives (not on the canvas: it would cover the still); paper text for any alt text on it */
-.hero__still { background: var(--color-sky); color: var(--color-paper); }
-@media (prefers-reduced-motion: reduce) { .hero { height: auto; } } /* one still frame, no pin */
+/* ---- hero: the looping four-clip film (HeroStory.tsx), headline low where the picture fades out -------- */
+/* One screen tall. The clips are stacked; HeroStory fades the next one in over the current one. */
+.hero__pin { position: relative; min-height: 100svh; isolation: isolate; overflow: hidden; display: grid; align-items: end; background: var(--color-paper); }
+.hero__reel, .hero__still, .hero__vid { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.hero__vid { opacity: 0; transition: opacity 0.5s linear; } /* 0.5 s = CROSS in HeroStory.tsx */
+.hero__vid.on { opacity: 1; }
+/* the first frame (the floor plan) until the film starts; paper text colour for any alt text on it */
+.hero__still { background: var(--color-paper-2); color: var(--color-ink); }
 /* Two washes: a light one at the top so the header reads, and the felt rising from the bottom, where the
    headline sits, fading the image into the page below */
 .hero__pin::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -198,7 +194,7 @@ main > section:not(.hero) { padding-block: var(--section-gap-s); }
 .foot__top p { max-width: 52ch; color: var(--color-ink-2); font-size: var(--text-sm); }
 .foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); padding-block: var(--space-2xl); }
 .foot__cols > * { display: grid; gap: var(--space-sm); align-content: start; justify-items: start; }
-.foot__h { font: 500 var(--text-sm)/1 var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); margin-bottom: var(--space-xs); }
+.foot__h { font: 500 var(--text-sm)/1.2 var(--font-body); color: var(--color-ink); margin-bottom: var(--space-xs); }
 .foot__cols a { font-size: var(--text-sm); color: var(--color-ink-2); text-decoration: none; overflow-wrap: anywhere; }
 .foot__cols a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); }
 .foot__cols a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
