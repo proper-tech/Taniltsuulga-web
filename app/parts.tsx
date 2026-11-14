@@ -80,17 +80,13 @@ export function SiteHeader({ over = false }: { over?: boolean }) {
   );
 }
 
-// Footer (2026-11-11, laid out like the listing-site footer you sent): logo + one-line pitch, four link columns,
-// then a bottom bar with the © line and the EN/MN switch. Links go to "/#…" so they work from the legal pages too.
+// Footer (2026-11-11, laid out like the listing-site footer you sent): four link columns, then a bottom bar with
+// the EN/MN switch. (The logo + pitch row and the © line were removed 2026-11-14 at the owner's request.) Links go to "/#…" so they work from the legal pages too.
 const FOOT_DEMOS: [string, string][] = [["Unit picker", "Байр сонгогч"], ["360° virtual tour", "360° виртуал аялал"], ["Floor plans & walkthrough", "Давхрын зураг ба аялал"], ["Location & aerial", "Байршил, агаараас"]];
 export function Footer() {
   return (
     <footer className="foot">
       <div className="container">
-        <div className="foot__top">
-          <Logo />
-          <p><T en="Interactive 3D sales websites for property developers: buyers see the building up close before it is built." mn="Бүтээн байгуулагчдад зориулсан интерактив 3D борлуулалтын вэбсайт: худалдан авагч барилгыг баригдахаас өмнө ойроос нь үздэг." /></p>
-        </div>
         <div className="foot__cols">
           <nav aria-label="Site"><p className="foot__h"><T en="Links" mn="Холбоос" /></p>
             <a href="/#work"><T en="Work" mn="Бүтээл" /></a>
@@ -111,7 +107,6 @@ export function Footer() {
           </nav>
         </div>
         <div className="foot__bottom">
-          <p>© 2026 ProperTech. <T en="Hero film and demo imagery rendered in-house." mn="Нүүрний кино болон демо зургууд манай студийн рендер." /></p>
           <LangToggle />
         </div>
       </div>
