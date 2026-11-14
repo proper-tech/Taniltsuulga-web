@@ -80,8 +80,8 @@ export function SiteHeader({ over = false }: { over?: boolean }) {
   );
 }
 
-// Footer (2026-11-11, laid out like the listing-site footer you sent): four link columns, then a bottom bar with
-// the EN/MN switch. (The logo + pitch row and the © line were removed 2026-11-14 at the owner's request.) Links go to "/#…" so they work from the legal pages too.
+// Footer (2026-11-11, laid out like the listing-site footer you sent): four link columns, then the EN/MN switch (right-aligned, above
+// the closing line). (The logo + pitch row and the © line were removed 2026-11-14 at the owner's request.) Links go to "/#…" so they work from the legal pages too.
 const FOOT_DEMOS: [string, string][] = [["Unit picker", "Байр сонгогч"], ["360° virtual tour", "360° виртуал аялал"], ["Floor plans & walkthrough", "Давхрын зураг ба аялал"], ["Location & aerial", "Байршил, агаараас"]];
 export function Footer() {
   return (
@@ -106,9 +106,8 @@ export function Footer() {
             <Link href="/terms"><T en="User Agreement" mn="Үйлчилгээний нөхцөл" /></Link>
           </nav>
         </div>
-        <div className="foot__bottom">
-          <LangToggle />
-        </div>
+        <div className="foot__lang"><LangToggle /></div>
+        <div className="foot__rule" />
       </div>
     </footer>
   );
