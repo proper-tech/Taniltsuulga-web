@@ -1,28 +1,33 @@
 "use client";
-// The site's motion layer (2026-11-11), modelled on how omnyalab.com moves; our own code and markup:
-//   - smooth, inertial scrolling (Lenis);
-//   - a crosshair cursor that trails the pointer, grows over links and becomes an "Open" disc over the demo pictures;
-//   - a thin scroll rail on the right edge with a dot for the position (replaces the browser scrollbar; draggable);
+// The site's motion layer. Redesigned 2026-11-14 around ProperTech's own world (drawings, surveys, buildings
+// going up) so nothing is modelled on another studio's site any more:
+//   - smooth, inertial scrolling (Lenis, MIT licence);
+//   - a VIEWFINDER cursor: four corner brackets round the pointer that close in on links and open wide over the
+//     demo pictures, where a teal label tag ("Нээх / Open") appears under them;
+//   - a FLOOR GAUGE on the left edge: a column of floor slabs that fills from the ground up as you read down the
+//     page, with the floor number under it (an indicator only; the browser's own scrollbar stays);
 //   - the header slides away while scrolling down and comes back on the way up;
-//   - headings rise word by word out of a mask, pictures wipe up inside their crop marks, text fades up.
+//   - headings are PLOTTED: revealed left to right while a teal pen line draws under them, then fades;
+//   - demo pictures DEVELOP: they start as faded blueprint-cyan prints and come up to full colour while their
+//     teal backing block slides out; text fades up.
 // Everything is skipped for visitors who ask for reduced motion: the pre-paint script in layout.tsx only adds
 // html.js-motion when motion is fine, and every hidden-until-revealed style in globals.css hangs off that class.
-// The cursor and the rail are desktop only (a fine pointer that can hover); phones keep native scrolling.
-// Mount it LAST in a page (page.tsx, Legal.tsx), not in the layout: in the layout its effect ran before the
-// page had hydrated, and rewriting headings that early caused a hydration mismatch.
+// The cursor and the gauge are desktop only (a fine pointer that can hover).
+// Mount it LAST in a page (page.tsx, Legal.tsx), not in the layout, so its effect runs after hydration.
 import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { T } from "./lang";
 
-// What the reveals hook onto. Headings get split into words; the rest gets a class that globals.css animates.
-const SPLIT = ".hero h1, main h2";
-const WIPE = ".demo__shot";
+// What the reveals hook onto
+const HEADS = ".hero h1, main h2";
+const PRINTS = ".demo__shot";
 const RISE = ".head .lead, .demo__txt, .specimen, .lines > div, .contact .actions";
+const FLOORS = 24; // slabs in the floor gauge
 
 export default function Motion() {
   const cursor = useRef<HTMLDivElement>(null);
-  const rail = useRef<HTMLDivElement>(null);
+  const gauge = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -48,49 +53,32 @@ export default function Motion() {
     header();
     on("scroll", header, { passive: true });
 
-    // ---- reveals
-    // Headings: wrap every word in a mask so it can rise into place (the stagger restarts in each language span)
-    document.querySelectorAll<HTMLElement>(SPLIT).forEach(h => {
-      if (h.classList.contains("is-split")) return; // already split (dev mode runs effects twice)
-      (h.querySelectorAll("[lang]").length ? h.querySelectorAll<HTMLElement>("[lang]") : [h]).forEach(box => {
-        let i = 0;
-        const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
-        const texts: Text[] = [];
-        while (walk.nextNode()) texts.push(walk.currentNode as Text);
-        texts.forEach(t => {
-          const frag = document.createDocumentFragment();
-          t.data.split(/(\s+)/).forEach(part => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.append(part); return; }
-            const w = document.createElement("span"); w.className = "w";
-            const inner = document.createElement("span"); inner.className = "w__in"; inner.textContent = part;
-            inner.style.setProperty("--i", String(i++));
-            w.append(inner); frag.append(w);
-          });
-          t.replaceWith(frag);
-        });
-      });
-      h.classList.add("is-split");
-    });
-    // Pictures and text: only what's still below the fold waits for its turn (no flicker on a mid-page reload)
+    // ---- reveals. Headings are plotted by CSS once they get .is-in. Pictures and text: only what is still below
+    // the fold waits for its turn (no flicker on a mid-page reload).
     const below = (el: Element) => el.getBoundingClientRect().top > innerHeight * 0.92;
-    document.querySelectorAll(WIPE).forEach(el => { if (below(el)) el.classList.add("rv-wipe"); });
+    document.querySelectorAll(PRINTS).forEach(el => { if (below(el)) el.classList.add("rv-dev"); });
     document.querySelectorAll<HTMLElement>(RISE).forEach(el => {
       if (!below(el)) return;
       el.classList.add("rv-rise");
       el.style.setProperty("--i", String([...el.parentElement!.children].indexOf(el) % 4)); // siblings stagger
     });
+    // A plotted heading is clipped to nothing until it reveals, and the browser's visibility check honours that
+    // clip, so it would never count as "in view". For headings, watch the parent and reveal the heading.
+    const target = new Map<Element, Element>();
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
-      e.target.classList.add("is-in");
+      (target.get(e.target) ?? e.target).classList.add("is-in");
       io.unobserve(e.target);
     }), { rootMargin: "0px 0px -12% 0px" });
     const start = () => {
       lenis.start();
-      document.querySelectorAll(`${SPLIT}, .rv-wipe, .rv-rise`).forEach(el => io.observe(el));
+      document.querySelectorAll(`${HEADS}, .rv-dev, .rv-rise`).forEach(el => {
+        const watch = el.matches(HEADS) ? el.parentElement! : el;
+        target.set(watch, el);
+        io.observe(watch);
+      });
     };
-    // While the opening logo animation plays (Intro.tsx), hold the page still and keep the headline back,
-    // so its words rise only once the intro has cleared
+    // While the opening logo animation plays (Intro.tsx), hold the page still and keep the headline back
     if (html.classList.contains("intro-on")) {
       lenis.stop();
       addEventListener("pt-intro-done", start, { once: true });
@@ -98,13 +86,14 @@ export default function Motion() {
     } else start();
     off.push(() => io.disconnect());
 
-    // ---- desktop only from here: crosshair cursor and scroll rail
+    // ---- desktop only from here: viewfinder cursor and floor gauge
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return () => off.forEach(f => f());
-    html.classList.add("has-xhair", "has-rail");
-    off.push(() => html.classList.remove("has-xhair", "has-rail"));
+    html.classList.add("has-vf", "has-gauge");
+    off.push(() => html.classList.remove("has-vf", "has-gauge"));
 
-    // Cursor: the crosshair trails the pointer a little (lerp), so it feels drawn rather than glued on
-    // Position goes in the `translate` property, so CSS can still scale the parts around their own centre
+    // Cursor: trails the pointer a little (lerp), so it feels drawn rather than glued on. Each part is its own
+    // fixed element positioned with `translate` (so mix-blend-mode blends with the page); CSS opens and closes
+    // the brackets with `transform`, which composes with it.
     const c = cursor.current!, parts = [...c.children] as HTMLElement[];
     let mx = -100, my = -100, cx = -100, cy = -100, raf = 0;
     const follow = () => {
@@ -129,42 +118,38 @@ export default function Motion() {
     document.addEventListener("mouseout", out); off.push(() => document.removeEventListener("mouseout", out));
     off.push(() => cancelAnimationFrame(raf));
 
-    // Rail: the dot's height on the line = how far down the page you are. Click or drag the line to scroll.
-    const r = rail.current!, dot = r.firstElementChild as HTMLElement;
+    // Floor gauge: how far down the page you are, in whole floors, filled from the ground up
+    const g = gauge.current!;
+    const fill = g.querySelector<HTMLElement>(".gauge__fill")!, num = g.querySelector<HTMLElement>(".gauge__n")!;
+    let shown = -1;
     const place = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
-      dot.style.translate = `0 ${(max > 0 ? scrollY / max : 0) * (r.clientHeight - dot.offsetHeight)}px`;
+      const f = Math.round((max > 0 ? Math.min(1, scrollY / max) : 0) * FLOORS);
+      if (f === shown) return;
+      shown = f;
+      fill.style.clipPath = `inset(${((FLOORS - f) / FLOORS) * 100}% 0 0 0)`;
+      num.textContent = String(f).padStart(2, "0");
     };
     place();
     on("scroll", place, { passive: true });
     on("resize", place);
-    const seek = (e: PointerEvent, immediate: boolean) => {
-      const b = r.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (e.clientY - b.top) / b.height));
-      lenis.scrollTo(p * lenis.limit, { immediate });
-    };
-    const down = (e: PointerEvent) => {
-      r.setPointerCapture(e.pointerId); r.classList.add("is-drag"); seek(e, false);
-      const move = (m: PointerEvent) => seek(m, true);
-      const up = () => { r.classList.remove("is-drag"); r.removeEventListener("pointermove", move); };
-      r.addEventListener("pointermove", move);
-      r.addEventListener("pointerup", up, { once: true });
-    };
-    r.addEventListener("pointerdown", down); off.push(() => r.removeEventListener("pointerdown", down));
 
     return () => off.forEach(f => f());
   }, []);
 
   return (
     <>
-      {/* Decorative only: both are aria-hidden and ignore the pointer; keyboard scrolling is untouched.
-          The mark and the disc are separate fixed elements: mix-blend-mode only blends with the page when it is
-          on the fixed element itself, and only the mark should invert what's under it. */}
-      <div ref={cursor} className="xhair is-out" aria-hidden="true">
-        <span className="xhair__mark" />
-        <span className="xhair__disc"><span><T en="Open" mn="Нээх" /></span></span>
+      {/* Decorative only: aria-hidden, ignore the pointer, keyboard and scrolling untouched */}
+      <div ref={cursor} className="vf is-out" aria-hidden="true">
+        <span className="vf__c vf__c--tl" /><span className="vf__c vf__c--tr" />
+        <span className="vf__c vf__c--bl" /><span className="vf__c vf__c--br" />
+        <span className="vf__dot" />
+        <span className="vf__tag"><T en="Open" mn="Нээх" /></span>
       </div>
-      <div ref={rail} className="rail" aria-hidden="true"><span className="rail__dot" /></div>
+      <div ref={gauge} className="gauge" aria-hidden="true">
+        <span className="gauge__col"><span className="gauge__fill" /></span>
+        <span className="gauge__n">00</span>
+      </div>
     </>
   );
 }
