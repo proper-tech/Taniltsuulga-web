@@ -37,7 +37,9 @@ export default function HeroStory({ base }: { base: string }) {
       if (v.currentTime >= v.duration - CROSS || v.ended) {   // entering the overlap: bring the next clip in
         const next = (cur + 1) % CLIPS, n = vids[next];
         fading = true;
-        n.currentTime = 0;
+        // start in step with the current clip (it may already be a few ms into the overlap), so the fade blends
+        // the same frame from both files even in the fast street-level move
+        n.currentTime = Math.max(0, v.currentTime - (v.duration - CROSS));
         n.play().catch(() => { /* autoplay blocked: the current clip simply keeps going */ });
         show(next, true);
         timer = window.setTimeout(() => {                   // the fade is over: retire the old clip
