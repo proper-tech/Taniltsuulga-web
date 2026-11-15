@@ -13,13 +13,13 @@ const DEMOS = "http://localhost:8930";
 
 // The four demos, shown as zig-zag rows (picture one side, text the other; the sides swap each row).
 // `how`: what a buyer does in the demo, shown as key-style chips. Taken from each demo's own on-screen hints
-// (apartments.html "Scroll to watch it go up / Pick a floor and an apartment", tour.html "Drag to look around ·
+// (apartments.html "Pick a floor and an apartment", tour.html "Drag to look around ·
 // scroll to zoom", villa "Click any room on the plan", aerial "Drag left or right · arrow keys work too").
 const WORK = [
   { n: "i", img: "/img/picker.jpg", href: `${DEMOS}/apartments.html?b=12`,
-    en: ["Unit picker", "Scroll around the building, choose a floor, click a unit and see its layout in 3D."],
-    mn: ["Байр сонгогч", "Барилгыг тойрон гүйлгэж, давхраа сонгоод, байр дээр дарж 3D зохион байгуулалтыг нь харна."],
-    how: [["Scroll", "Гүйлгэх"], ["Pick a floor", "Давхраа сонгох"], ["Click an apartment", "Байр дээр дарах"]] },
+    en: ["Unit picker", "Choose a floor, click an apartment on the building and look inside its furnished layout."],
+    mn: ["Байр сонгогч", "Давхраа сонгоод, барилга дээрх байр дээр дарж тавилгатай зохион байгуулалтыг нь дотроос нь харна."],
+    how: [["Pick a floor", "Давхраа сонгох"], ["Click an apartment", "Байр дээр дарах"], ["Look inside", "Дотроос нь харах"]] },
   { n: "ii", img: "/img/tour-living.jpg", href: `${DEMOS}/tour.html`,
     en: ["360° virtual tour", "Stand inside every room before it exists. Hotspots move buyers from room to room."],
     mn: ["360° виртуал аялал", "Одоо байхгүй өрөө бүрийн дотор зогсож үз. Цэг дээр дарж өрөө хооронд шилжинэ."],
