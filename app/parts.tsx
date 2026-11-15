@@ -77,10 +77,10 @@ export function SiteHeader({ over = false }: { over?: boolean }) {
       <div className="container masthead__row">
         <nav className="masthead__links" aria-label="Sections">{links}</nav>
         {/* phones: no room for a second button in the bar, so "Зар оруулах" moves into the menu */}
-        <MobileNav>{links}<a className="mnav__post" href={POST_LISTING}>{post}</a></MobileNav>
+        <MobileNav>{links}<a className="mnav__post" href={POST_LISTING} target="_blank" rel="noopener">{post}</a></MobileNav>
         <Logo />
         <div className="masthead__cta">
-          <a className="btn btn--quiet masthead__post" href={POST_LISTING}>{post}</a>
+          <a className="btn btn--quiet masthead__post" href={POST_LISTING} target="_blank" rel="noopener">{post}</a>
           <a className="btn btn--primary" href="/#contact"><T en="Contact us" mn="Холбоо барих" /></a>
         </div>
       </div>
