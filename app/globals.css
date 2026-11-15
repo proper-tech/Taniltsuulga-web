@@ -91,7 +91,10 @@ html[data-hdr-hide] .masthead:not(:focus-within) { transform: translateY(-100%);
 .masthead__links a:hover { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); }
 .masthead__links a:focus-visible, .mnav .sheet a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 .masthead .logo { grid-column: 2; }
-.masthead__cta { grid-column: 3; justify-self: end; min-height: 44px; }
+.masthead__cta { grid-column: 3; justify-self: end; display: flex; gap: var(--space-xs); }
+.masthead__cta .btn { min-height: 44px; }
+.masthead__post { background: color-mix(in oklab, var(--color-paper-hi) 70%, transparent); } /* reads on the hero film too */
+.mnav__post { display: none; }
 
 /* phone menu (MobileNav.tsx, a <details>): replaces the links under 60rem */
 .mnav { display: none; grid-column: 1; grid-row: 1; justify-self: start; }
@@ -227,7 +230,8 @@ html[lang="en"] .lang [data-l="en"], html[lang="mn"] .lang [data-l="mn"] { color
   /* phones: no room to centre the logo between the menu and the contact button, so it sits beside the menu */
   .masthead__row { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm); }
   .masthead .logo { justify-self: start; font-size: 1.375rem; } .masthead .logo .mark { width: 30px; }
-  .masthead__cta { padding: 0 var(--space-sm); }
+  .masthead__cta .btn { padding: 0 var(--space-sm); }
+  .masthead__post { display: none; } .mnav__post { display: block; }
 }
 
 /* ---- motion layer (Motion.tsx). Every hidden-until-revealed state hangs off html.js-motion, which the pre-paint

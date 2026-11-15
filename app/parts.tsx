@@ -8,6 +8,9 @@ export const EMAIL = "propertech.official@gmail.com";
 // Mongolian mobile numbers; tel: links need the +976 country code to dial from abroad
 export const PHONES = ["9473 9222", "9526 9161"];
 export const INSTAGRAM = "propertech_official"; // tracking params from the share link stripped
+// The listing site's "post a listing" page (the ger360 prototype, ~/Desktop/listing-web-main, its #/post route).
+// ponytail: localhost only works on this Mac while that prototype runs; swap in its real address once deployed.
+export const POST_LISTING = "http://localhost:3000/#/post";
 
 // The ProperTech mark (the gold logo, 2026-11-11), traced flat: a hexagon shield with three arrows
 // (up, out left, out right), two towers with windows, a row of five stars and a centre line to the base.
@@ -67,14 +70,19 @@ export function SiteHeader({ over = false }: { over?: boolean }) {
       <a href="/#contact"><T en="Contact" mn="Холбоо барих" /></a>
     </>
   );
+  const post = <T en="Post a listing" mn="Зар оруулах" />;
   return (
     // over: floats transparently on top of the homepage video instead of sitting on the page as a sticky bar
     <header className={`masthead${over ? " masthead--over" : ""}`} id="top">
       <div className="container masthead__row">
         <nav className="masthead__links" aria-label="Sections">{links}</nav>
-        <MobileNav>{links}</MobileNav>
+        {/* phones: no room for a second button in the bar, so "Зар оруулах" moves into the menu */}
+        <MobileNav>{links}<a className="mnav__post" href={POST_LISTING}>{post}</a></MobileNav>
         <Logo />
-        <a className="btn btn--primary masthead__cta" href="/#contact"><T en="Contact us" mn="Холбоо барих" /></a>
+        <div className="masthead__cta">
+          <a className="btn btn--quiet masthead__post" href={POST_LISTING}>{post}</a>
+          <a className="btn btn--primary" href="/#contact"><T en="Contact us" mn="Холбоо барих" /></a>
+        </div>
       </div>
     </header>
   );
