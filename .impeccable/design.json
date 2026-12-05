@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T09:19:40.710Z",
+  "title": "Design System: ProperTech",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Bench Black",
+        "canonical": "oklch(13.9% 0.005 262.8)",
+        "tonalRamp": [
+          "oklch(15% 0.001 262.8)",
+          "oklch(26% 0.002 262.8)",
+          "oklch(37% 0.003 262.8)",
+          "oklch(48% 0.005 262.8)",
+          "oklch(59% 0.005 262.8)",
+          "oklch(70% 0.004 262.8)",
+          "oklch(82% 0.002 262.8)",
+          "oklch(95% 0.001 262.8)"
+        ]
+      },
+      "bg-2": {
+        "role": "neutral",
+        "displayName": "Band Black",
+        "canonical": "oklch(16.3% 0.007 258.4)",
+        "tonalRamp": [
+          "oklch(15% 0.001 258.4)",
+          "oklch(26% 0.003 258.4)",
+          "oklch(37% 0.005 258.4)",
+          "oklch(48% 0.007 258.4)",
+          "oklch(59% 0.007 258.4)",
+          "oklch(70% 0.005 258.4)",
+          "oklch(82% 0.003 258.4)",
+          "oklch(95% 0.001 258.4)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel Graphite",
+        "canonical": "oklch(18.7% 0.011 268.1)",
+        "tonalRamp": [
+          "oklch(15% 0.001 268.1)",
+          "oklch(26% 0.004 268.1)",
+          "oklch(37% 0.007 268.1)",
+          "oklch(48% 0.010 268.1)",
+          "oklch(59% 0.011 268.1)",
+          "oklch(70% 0.008 268.1)",
+          "oklch(82% 0.005 268.1)",
+          "oklch(95% 0.001 268.1)"
+        ]
+      },
+      "panel-2": {
+        "role": "neutral",
+        "displayName": "Control Graphite",
+        "canonical": "oklch(21.7% 0.013 264.3)",
+        "tonalRamp": [
+          "oklch(15% 0.002 264.3)",
+          "oklch(26% 0.005 264.3)",
+          "oklch(37% 0.009 264.3)",
+          "oklch(48% 0.012 264.3)",
+          "oklch(59% 0.013 264.3)",
+          "oklch(70% 0.009 264.3)",
+          "oklch(82% 0.006 264.3)",
+          "oklch(95% 0.002 264.3)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "oklch(96.7% 0.003 264.5)",
+        "tonalRamp": [
+          "oklch(15% 0.000 264.5)",
+          "oklch(26% 0.001 264.5)",
+          "oklch(37% 0.002 264.5)",
+          "oklch(48% 0.003 264.5)",
+          "oklch(59% 0.003 264.5)",
+          "oklch(70% 0.002 264.5)",
+          "oklch(82% 0.001 264.5)",
+          "oklch(95% 0.000 264.5)"
+        ]
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Body Silver",
+        "canonical": "oklch(83.5% 0.011 261.8)",
+        "tonalRamp": [
+          "oklch(15% 0.001 261.8)",
+          "oklch(26% 0.004 261.8)",
+          "oklch(37% 0.007 261.8)",
+          "oklch(48% 0.010 261.8)",
+          "oklch(59% 0.011 261.8)",
+          "oklch(70% 0.008 261.8)",
+          "oklch(82% 0.005 261.8)",
+          "oklch(95% 0.001 261.8)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "oklch(70.7% 0.018 259.4)",
+        "tonalRamp": [
+          "oklch(15% 0.002 259.4)",
+          "oklch(26% 0.007 259.4)",
+          "oklch(37% 0.012 259.4)",
+          "oklch(48% 0.017 259.4)",
+          "oklch(59% 0.018 259.4)",
+          "oklch(70% 0.013 259.4)",
+          "oklch(82% 0.008 259.4)",
+          "oklch(95% 0.002 259.4)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "oklch(54.6% 0.215 262.9)",
+        "tonalRamp": [
+          "oklch(15% 0.027 262.9)",
+          "oklch(26% 0.086 262.9)",
+          "oklch(37% 0.145 262.9)",
+          "oklch(48% 0.204 262.9)",
+          "oklch(59% 0.215 262.9)",
+          "oklch(70% 0.161 262.9)",
+          "oklch(82% 0.097 262.9)",
+          "oklch(95% 0.027 262.9)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Lifted Action Blue",
+        "canonical": "oklch(59.0% 0.196 263.1)",
+        "tonalRamp": [
+          "oklch(15% 0.025 263.1)",
+          "oklch(26% 0.079 263.1)",
+          "oklch(37% 0.133 263.1)",
+          "oklch(48% 0.187 263.1)",
+          "oklch(59% 0.196 263.1)",
+          "oklch(70% 0.147 263.1)",
+          "oklch(82% 0.088 263.1)",
+          "oklch(95% 0.025 263.1)"
+        ]
+      },
+      "accent-text": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "oklch(75.5% 0.126 259.6)",
+        "tonalRamp": [
+          "oklch(15% 0.016 259.6)",
+          "oklch(26% 0.050 259.6)",
+          "oklch(37% 0.085 259.6)",
+          "oklch(48% 0.120 259.6)",
+          "oklch(59% 0.126 259.6)",
+          "oklch(70% 0.095 259.6)",
+          "oklch(82% 0.057 259.6)",
+          "oklch(95% 0.016 259.6)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgb(255 255 255 / 0.08)"
+      },
+      "line-2": {
+        "role": "neutral",
+        "displayName": "Reading Hairline",
+        "canonical": "rgb(255 255 255 / 0.14)"
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "White on Blue",
+        "canonical": "#ffffff"
+      },
+      "studio": {
+        "role": "neutral",
+        "displayName": "Studio Ground",
+        "canonical": "#eceae6"
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Error Rose",
+        "canonical": "#ff9b9b"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline only, max 22ch; Mongolian scaled to 0.86."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section heads, max 22ch; Mongolian scaled to 0.92."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Each solution's heading."
+      },
+      "title-card": {
+        "displayName": "Card title",
+        "purpose": "Package names."
+      },
+      "title-step": {
+        "displayName": "Step title",
+        "purpose": "How-it-works step heads."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Hero sub line, solution and contact leads, Body Silver."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All running copy."
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "Buttons, nav links, doors, footer."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions, plan labels, small buttons."
+      },
+      "label-sm": {
+        "displayName": "Small label",
+        "purpose": "Dock labels, swatch names, frame bar, language switch."
+      }
+    },
+    "shadows": [
+      {
+        "name": "product-lift",
+        "value": "0 40px 80px -32px rgb(0 0 0 / 0.75), 0 12px 24px -12px rgb(0 0 0 / 0.5)",
+        "purpose": "Hero frame and solution shots only."
+      },
+      {
+        "name": "sheet-drop",
+        "value": "0 24px 40px -20px rgb(0 0 0 / 0.8)",
+        "purpose": "Phone menu sheet under the header."
+      },
+      {
+        "name": "chip-ring",
+        "value": "inset 0 0 0 1px rgb(255 255 255 / 0.12)",
+        "purpose": "Inner edge of a swatch chip so dark finishes read on a dark control."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The house ease for every transition."
+      },
+      {
+        "name": "duration-control",
+        "value": "0.2s",
+        "purpose": "Button, swatch, link and door hover/press."
+      },
+      {
+        "name": "duration-nudge",
+        "value": "0.25s",
+        "purpose": "Door arrow nudge (3px) and menu icon morph."
+      },
+      {
+        "name": "duration-crossfade",
+        "value": "0.6s",
+        "purpose": "Hero swatch render crossfade, the one authored motion."
+      },
+      {
+        "name": "duration-shot-hover",
+        "value": "0.8s",
+        "purpose": "Solution shot image scale to 1.025 on hover."
+      },
+      {
+        "name": "duration-reveal",
+        "value": "0.9s",
+        "purpose": "Fade-up reveal (18px) under html.js-motion; off under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-narrow",
+        "value": "30rem"
+      },
+      {
+        "name": "phone",
+        "value": "40rem"
+      },
+      {
+        "name": "tablet-narrow",
+        "value": "50rem"
+      },
+      {
+        "name": "tablet",
+        "value": "60rem"
+      },
+      {
+        "name": "desktop-narrow",
+        "value": "70rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid Action Blue pill for the one action in a group: open a demo, get in touch.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Try the live demo</a>",
+      "css": ".ds-btn{--bg:#08090b;--panel:#111318;--panel-2:#171a20;--line:rgb(255 255 255/.08);--line-2:rgb(255 255 255/.14);--text:#f3f4f6;--text-2:#c5c9d0;--muted:#9aa1ac;--accent:#2563eb;--accent-hover:#3b74f0;--accent-text:#7fb0ff;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font,Geist,ui-sans-serif,system-ui,sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--line-2);border-radius:999px;background:rgb(255 255 255/.04);color:var(--text);font-size:.9375rem;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease)}.ds-btn:hover{background:rgb(255 255 255/.09);border-color:rgb(255 255 255/.24)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}.ds-btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}.ds-btn-primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hairline pill on a 4% white fill for the second action.",
+      "html": "<a class=\"ds-btn\" href=\"#\">Get in touch</a>",
+      "css": ".ds-btn{--bg:#08090b;--panel:#111318;--panel-2:#171a20;--line:rgb(255 255 255/.08);--line-2:rgb(255 255 255/.14);--text:#f3f4f6;--text-2:#c5c9d0;--muted:#9aa1ac;--accent:#2563eb;--accent-hover:#3b74f0;--accent-text:#7fb0ff;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font,Geist,ui-sans-serif,system-ui,sans-serif);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:1px solid var(--line-2);border-radius:999px;background:rgb(255 255 255/.04);color:var(--text);font-size:.9375rem;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease)}.ds-btn:hover{background:rgb(255 255 255/.09);border-color:rgb(255 255 255/.24)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}"
+    },
+    {
+      "name": "Product Frame",
+      "kind": "custom",
+      "refersTo": "frame",
+      "description": "Hero signature: hairline frame, 14px corners, product-lift shadow, top bar, render view, swatch dock.",
+      "html": "<figure class=\"ds-frame\"><div class=\"ds-frame__bar\"><i></i><i></i><i></i><span>propertech · interior</span></div><div class=\"ds-frame__view\"></div><div class=\"ds-frame__dock\"><p>Wall · <b>Sage green</b></p><p>Floor · <b>Natural oak</b></p><p>Light · <b>Evening</b></p></div></figure>",
+      "css": ".ds-frame{--bg:#08090b;--panel:#111318;--panel-2:#171a20;--line:rgb(255 255 255/.08);--line-2:rgb(255 255 255/.14);--text:#f3f4f6;--text-2:#c5c9d0;--muted:#9aa1ac;--accent:#2563eb;--accent-hover:#3b74f0;--accent-text:#7fb0ff;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font,Geist,ui-sans-serif,system-ui,sans-serif);margin:0;max-width:560px;border:1px solid var(--line-2);border-radius:14px;background:var(--panel);box-shadow:0 40px 80px -32px rgb(0 0 0/.75),0 12px 24px -12px rgb(0 0 0/.5);overflow:hidden}.ds-frame__bar{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-bottom:1px solid var(--line)}.ds-frame__bar i{width:10px;height:10px;border-radius:50%;background:#2b2f36}.ds-frame__bar span{margin-left:10px;color:var(--muted);font-size:.8125rem}.ds-frame__view{aspect-ratio:16/9;background:linear-gradient(160deg,#8a977f,#b89670)}.ds-frame__dock{display:grid;grid-template-columns:4fr 3fr 2fr;gap:20px 28px;padding:18px 20px 20px;border-top:1px solid var(--line)}.ds-frame__dock p{margin:0;color:var(--muted);font-size:.8125rem}.ds-frame__dock b{color:var(--text);font-weight:400}"
+    },
+    {
+      "name": "Package Card",
+      "kind": "card",
+      "refersTo": "plan",
+      "description": "Flat Panel Graphite card with hairline border, check list and a full-width secondary button.",
+      "html": "<article class=\"ds-plan\"><h3>3D showroom</h3><p class=\"ds-plan__for\">For furniture stores</p><p class=\"ds-plan__label\">Setup builds</p><ul class=\"ds-checks\"><li>Your products modelled in 3D to their real dimensions</li><li>A walk-through showroom with a room planner and AR</li></ul><a class=\"ds-plan__cta\" href=\"#\">Get a quote by email</a></article>",
+      "css": ".ds-plan{--bg:#08090b;--panel:#111318;--panel-2:#171a20;--line:rgb(255 255 255/.08);--line-2:rgb(255 255 255/.14);--text:#f3f4f6;--text-2:#c5c9d0;--muted:#9aa1ac;--accent:#2563eb;--accent-hover:#3b74f0;--accent-text:#7fb0ff;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font,Geist,ui-sans-serif,system-ui,sans-serif);display:flex;flex-direction:column;gap:14px;max-width:360px;padding:28px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text)}.ds-plan h3{margin:0;font-size:1.5rem;font-weight:600;letter-spacing:-.025em;line-height:1.08}.ds-plan p{margin:0}.ds-plan__for{color:var(--muted);font-size:.9375rem;margin-top:-8px!important}.ds-plan__label{padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem}.ds-checks{display:grid;gap:10px;margin:0;padding:0;list-style:none}.ds-checks li{position:relative;padding-left:28px;color:var(--text-2)}.ds-checks li::before{content:\"\";position:absolute;left:3px;top:.42em;width:10px;height:5px;border-left:1.75px solid var(--accent-text);border-bottom:1.75px solid var(--accent-text);transform:rotate(-45deg)}.ds-plan__cta{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;border:1px solid var(--line-2);border-radius:999px;background:rgb(255 255 255/.04);color:var(--text);font-size:.9375rem;font-weight:500;text-decoration:none;transition:background .2s var(--ease)}.ds-plan__cta:hover{background:rgb(255 255 255/.09);border-color:rgb(255 255 255/.24)}.ds-plan__cta:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}"
+    },
+    {
+      "name": "Header Navigation",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Sticky blurred dark bar: logo, muted section links, small primary button.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-nav__logo\" href=\"#\">ProperTech</a><nav class=\"ds-nav__links\"><a href=\"#\">Solutions</a><a href=\"#\">How it works</a><a href=\"#\">Packages</a><a href=\"#\">Contact</a></nav><a class=\"ds-nav__cta\" href=\"#\">Get in touch</a></header>",
+      "css": ".ds-nav{--bg:#08090b;--panel:#111318;--panel-2:#171a20;--line:rgb(255 255 255/.08);--line-2:rgb(255 255 255/.14);--text:#f3f4f6;--text-2:#c5c9d0;--muted:#9aa1ac;--accent:#2563eb;--accent-hover:#3b74f0;--accent-text:#7fb0ff;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font,Geist,ui-sans-serif,system-ui,sans-serif);display:flex;align-items:center;gap:24px;height:64px;padding:0 24px;background:rgb(8 9 11/.72);border-bottom:1px solid var(--line);backdrop-filter:saturate(1.4) blur(14px)}.ds-nav__logo{color:var(--text);font-weight:600;font-size:1.0625rem;letter-spacing:-.01em;text-decoration:none}.ds-nav__links{display:flex;gap:28px;margin-inline:auto}.ds-nav__links a{color:var(--muted);font-size:.9375rem;text-decoration:none;transition:color .2s}.ds-nav__links a:hover{color:var(--text)}.ds-nav a:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;border-radius:4px}.ds-nav__cta{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:999px;background:var(--accent);color:#fff;font-size:.875rem;font-weight:500;text-decoration:none}.ds-nav__cta:hover{background:var(--accent-hover)}"
+    },
+    {
+      "name": "Language Switch",
+      "kind": "custom",
+      "refersTo": "lang-switch",
+      "description": "EN / MN pill pair in the footer; active side on Control Graphite.",
+      "html": "<div class=\"ds-lang\" role=\"group\" aria-label=\"Language\"><button type=\"button\" aria-pressed=\"false\">EN</button><button type=\"button\" aria-pressed=\"true\">MN</button></div>",
+      "css": ".ds-lang{--bg:#08090b;--panel:#111318;--panel-2:#171a20;--line:rgb(255 255 255/.08);--line-2:rgb(255 255 255/.14);--text:#f3f4f6;--text-2:#c5c9d0;--muted:#9aa1ac;--accent:#2563eb;--accent-hover:#3b74f0;--accent-text:#7fb0ff;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font,Geist,ui-sans-serif,system-ui,sans-serif);display:inline-flex;padding:3px;border:1px solid var(--line-2);border-radius:999px}.ds-lang button{min-width:44px;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.8125rem;font-weight:500;cursor:pointer}.ds-lang button:hover{color:var(--text)}.ds-lang button:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px}.ds-lang button[aria-pressed=\"true\"]{background:var(--panel-2);color:var(--text)}"
+    },
+    {
+      "name": "Step",
+      "kind": "custom",
+      "refersTo": "step-number",
+      "description": "How-it-works step: hairline rule, circled Signal Blue numeral, title and body.",
+      "html": "<div class=\"ds-step\"><span class=\"ds-step__n\">1</span><h3>Send us your drawings or products</h3><p>Floor plans and sections for a building; product photos and dimensions for furniture.</p></div>",
+      "css": ".ds-step{--bg:#08090b;--panel:#111318;--panel-2:#171a20;--line:rgb(255 255 255/.08);--line-2:rgb(255 255 255/.14);--text:#f3f4f6;--text-2:#c5c9d0;--muted:#9aa1ac;--accent:#2563eb;--accent-hover:#3b74f0;--accent-text:#7fb0ff;--ease:cubic-bezier(.16,1,.3,1);font-family:var(--font,Geist,ui-sans-serif,system-ui,sans-serif);display:grid;gap:12px;max-width:340px;padding-top:24px;border-top:1px solid var(--line-2);color:var(--text)}.ds-step__n{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line-2);border-radius:50%;color:var(--accent-text);font-size:.875rem;font-weight:600;font-variant-numeric:tabular-nums}.ds-step h3{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;line-height:1.08}.ds-step p{margin:0;color:var(--text-2);line-height:1.6}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lit Product Bench",
+    "overview": "A near-black bench with the real thing set on it under good light. The page is the dark, precise product site of its category, played straight at the craft level of Matterport, Vercel and Linear: the ground recedes, the type is clean and tight, and the only full colour on screen belongs to the renders and demo captures, which are the product shots. Nothing is decorative. Every frame on the page holds something real from a working demo.\n\nDensity is calm and wide: one 1200px column, generous section padding that grows with the viewport, and content that alternates between a centred hero, mirrored picture-and-text rows, and simple three-up grids. Depth comes from two things only: lifted panels a step lighter than the ground, and one soft offset shadow under product frames. The one authored motion is in the hero: picking a wall, floor or light swatch crossfades the real Cycles render. Everything else arrives with a single restrained fade-up.\n\nThe site is bilingual, Mongolian first. Every visible string is rendered in both languages and the inactive one is hidden by `html[lang]`, so layout must hold for both, and Mongolian, which runs about 15% longer, takes slightly smaller headings.",
+    "keyCharacteristics": [
+      "Near-black ground, lifted dark panels, 1px white-alpha hairlines.",
+      "One action blue; the renders bring every other colour.",
+      "Geist for everything, Latin and Cyrillic, weights 400 / 500 / 600 only.",
+      "Product frames: thin border, 14px corners, soft offset shadow, natural proportions for UI captures.",
+      "Pill buttons; solid blue primary, hairline secondary.",
+      "One authored motion (the swatch crossfade) plus one fade-up reveal, both off under reduced motion."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Blue fills only actions. Signal Blue may mark focus, selection, pressed state, link hover, check ticks and step numerals, and nothing else: no blue glows, gradients, tinted sections, icons or decorative fields.",
+        "section": "colors"
+      },
+      {
+        "name": "The Renders Bring the Colour Rule",
+        "body": "The interface itself is colourless. Warm woods, greens and stone come only from the renders and demo captures, and the swatch chips' colours are product data taken from the demo (its WALLS / FLOORS / LIGHTS), not palette.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Geist at 400, 500 and 600 is the whole type system. No second family, no serif, no mono, no 700.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mongolian Notch Rule",
+        "body": "Under `html[lang=\"mn\"]`, the h1 is scaled to 0.86 and h2 to 0.92 of their tokens, because Mongolian runs about 15% longer. The legal pages opt out with their own fixed sizes.",
+        "section": "typography"
+      },
+      {
+        "name": "The Both Languages Rule",
+        "body": "Every visible string is written twice and rendered through `<T en mn>`; both spans ship, `html[lang]` hides one. Size every container for the longer (usually Mongolian) string.",
+        "section": "typography"
+      },
+      {
+        "name": "The Natural Proportions Rule",
+        "body": "Demo UI captures render at their own aspect ratio with `height: auto`; never force a ratio or `object-fit: cover` on them, because cropping cuts their text. Only the hero's render view has a fixed ratio (16:9, 4:3 on phones), because the renders are photographs made for it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Product-Shot Lift Rule",
+        "body": "Shadows lift product pictures, not cards. Package cards, doors and steps stay flat with hairlines.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Glow Rule",
+        "body": "Nothing glows. No coloured halo behind the hero frame or any card; the frame's shadow does the lifting.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the ground Bench Black (#08090b) and lift surfaces by one tonal step (Panel Graphite #111318, Control Graphite #171a20) with 1px white-alpha hairlines.",
+      "Do use Action Blue (#2563eb) only as the fill of a primary action, and Signal Blue (#7fb0ff) only for focus, pressed and hover state, check ticks and step numerals.",
+      "Do set everything in Geist at 400 / 500 / 600 with tight negative tracking on headings (-0.02em to -0.038em).",
+      "Do write every visible string in both languages through `<T en mn>` and size containers for the longer Mongolian line; scale Mongolian h1 by 0.86 and h2 by 0.92.",
+      "Do show demo UI captures at their natural proportions in a hairline frame with 14px corners and the Product lift shadow.",
+      "Do keep motion to the hero swatch crossfade (0.6s) and the one fade-up reveal (18px, 0.9s), both on cubic-bezier(0.16, 1, 0.3, 1), and both gated by reduced motion.",
+      "Do give standard buttons, swatches and the menu toggle a 44px minimum height; the header's small button (36px) and the language switch (32px high, 44px wide) are the only smaller targets, not a pattern to extend."
+    ],
+    "donts": [
+      "Don't put blue anywhere decorative: no glow behind the hero frame, no blue gradients, tinted bands or blue icons.",
+      "Don't add a second typeface, a serif, a mono or a 700 weight.",
+      "Don't force an aspect ratio or `object-fit: cover` on UI screenshots; it cuts their text.",
+      "Don't put a label or eyebrow over a heading; name the audience at the start of the lead instead.",
+      "Don't add shadows to cards, doors or steps; shadows belong to product pictures.",
+      "Don't add a new animation beside the swatch crossfade and the fade-up, or hide content in a way that depends on JavaScript running.",
+      "Don't colour the interface with anything but the neutrals and the one blue; colour comes from the renders."
+    ]
+  }
+}

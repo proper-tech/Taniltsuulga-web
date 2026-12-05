@@ -6,11 +6,8 @@ import { T } from "./lang";
 
 export const EMAIL = "propertech.official@gmail.com";
 // Mongolian mobile numbers; tel: links need the +976 country code to dial from abroad
-export const PHONES = ["9473 9222", "9526 9161"];
+export const PHONES = ["6060 1202"]; // one number since 2026-12-05 (was 9473 9222 and 9526 9161)
 export const INSTAGRAM = "propertech_official"; // tracking params from the share link stripped
-// The listing site's "post a listing" page (the ger360 prototype, ~/Desktop/listing-web-main, its #/post route).
-// ponytail: localhost only works on this Mac while that prototype runs; swap in its real address once deployed.
-export const POST_LISTING = "http://localhost:3000/#/post";
 
 // The ProperTech mark (the gold logo, 2026-11-11), traced flat: a hexagon shield with three arrows
 // (up, out left, out right), two towers with windows, a row of five stars and a centre line to the base.
@@ -59,63 +56,68 @@ export function Logo() {
   );
 }
 
-// Site header, shared by every page: nav links top left, logo centred, contact button top right.
-// Links point at "/#…" so they also work from the legal pages; on the homepage they just scroll.
-// Under 60rem the links fold into the phone menu (MobileNav) on the left.
-export function SiteHeader({ over = false }: { over?: boolean }) {
-  const links = (
-    <>
-      <a href="/#work"><T en="Work" mn="Бүтээл" /></a>
-      <a href="/#packages"><T en="Packages" mn="Багц" /></a>
-      <a href="/#contact"><T en="Contact" mn="Холбоо барих" /></a>
-    </>
-  );
-  const post = <T en="Post a listing" mn="Зар оруулах" />;
+// Site header, shared by every page (redesign 2026-12-05): logo left, section links, contact button right; a
+// sticky dark bar. Links point at "/#…" so they also work from the legal pages; on the homepage they just scroll.
+// Under 60rem the links fold into the phone menu (MobileNav), which sits at the right edge.
+// The old "Зар оруулах" (post a listing) button is gone: it linked to a localhost listing prototype that is not
+// part of the furniture / interiors / developers concept.
+// No "Contact" link: the button at the right goes to the same place (2026-12-05 cleanup).
+const NAV: [string, string, string][] = [
+  ["/#solutions", "Solutions", "Шийдлүүд"], ["/#how", "How it works", "Хэрхэн ажилладаг"],
+  ["/#packages", "Packages", "Багц"], ["/#faq", "Questions", "Асуулт"],
+];
+export function SiteHeader() {
+  const links = NAV.map(([href, en, mn]) => <a key={href} href={href}><T en={en} mn={mn} /></a>);
   return (
-    // over: floats transparently on top of the homepage video instead of sitting on the page as a sticky bar
-    <header className={`masthead${over ? " masthead--over" : ""}`} id="top">
+    <header className="masthead" id="top">
       <div className="container masthead__row">
-        <nav className="masthead__links" aria-label="Sections">{links}</nav>
-        {/* phones: no room for a second button in the bar, so "Зар оруулах" moves into the menu */}
-        <MobileNav>{links}<a className="mnav__post" href={POST_LISTING} target="_blank" rel="noopener">{post}</a></MobileNav>
         <Logo />
-        <div className="masthead__cta">
-          <a className="btn btn--quiet masthead__post" href={POST_LISTING} target="_blank" rel="noopener">{post}</a>
-          <a className="btn btn--primary" href="/#contact"><T en="Contact us" mn="Холбоо барих" /></a>
-        </div>
+        <nav className="masthead__links" aria-label="Sections">{links}</nav>
+        <a className="btn btn--primary btn--sm masthead__cta" href="/#contact"><T en="Get in touch" mn="Холбогдох" /></a>
+        <MobileNav>{links}</MobileNav>
       </div>
     </header>
   );
 }
 
-// Footer (2026-11-11, laid out like the listing-site footer you sent): four link columns, then the EN/MN switch (right-aligned, above
-// the closing line). (The logo + pitch row and the © line were removed 2026-11-14 at the owner's request.) Links go to "/#…" so they work from the legal pages too.
-const FOOT_DEMOS: [string, string][] = [["Unit picker", "Байр сонгогч"], ["360° virtual tour", "360° виртуал аялал"], ["Floor plans & walkthrough", "Давхрын зураг ба аялал"], ["Location & aerial", "Байршил, агаараас"]];
+// Footer: logo and one line on what we do, link columns, then the EN/MN switch and the policies.
+// The demo column links straight to the two demos this site hosts (the complex demo still runs only on this Mac).
+const FOOT_DEMOS: [string, string, string][] = [
+  ["/demos/furniture/index.html", "Furniture demo", "Тавилгын демо"],
+  ["/demos/interior/index.html", "Interior demo", "Интерьерийн демо"],
+];
 export function Footer() {
   return (
     <footer className="foot">
       <div className="container">
-        <div className="foot__cols">
-          <nav aria-label="Site"><p className="foot__h"><T en="Links" mn="Холбоос" /></p>
-            <a href="/#work"><T en="Work" mn="Бүтээл" /></a>
-            <a href="/#packages"><T en="Packages" mn="Багц" /></a>
-            <a href="/#contact"><T en="Contact" mn="Холбоо барих" /></a>
+        <div className="foot__top">
+          <div className="foot__brand">
+            <Logo />
+            <p><T en="Interactive 3D websites for furniture stores, interior-material sellers and property developers. Ulaanbaatar."
+                  mn="Тавилгын дэлгүүр, интерьерийн материал, барилгын компаниудад зориулсан интерактив 3D вэбсайт. Улаанбаатар." /></p>
+          </div>
+          <nav aria-label="Site"><p className="foot__h"><T en="Site" mn="Хуудас" /></p>
+            {NAV.map(([href, en, mn]) => <a key={href} href={href}><T en={en} mn={mn} /></a>)}
           </nav>
           <nav aria-label="Demos"><p className="foot__h"><T en="Demos" mn="Демо" /></p>
-            {FOOT_DEMOS.map(([en, mn]) => <a key={en} href="/#work"><T en={en} mn={mn} /></a>)}
+            {FOOT_DEMOS.map(([href, en, mn]) => <a key={href} href={href} target="_blank" rel="noopener"><T en={en} mn={mn} /></a>)}
           </nav>
           <div><p className="foot__h"><T en="Contact" mn="Холбоо барих" /></p>
             <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
             {PHONES.map(p => <a key={p} href={`tel:+976${p.replaceAll(" ", "")}`}>+976 {p}</a>)}
             <a href={`https://www.instagram.com/${INSTAGRAM}/`} target="_blank" rel="noopener">@{INSTAGRAM}</a>
           </div>
-          <nav aria-label="Legal"><p className="foot__h"><T en="Policies" mn="Бодлого" /></p>
+        </div>
+        <div className="foot__bottom">
+          {/* no year: with cacheComponents a bare new Date() in a prerendered component is a build error, and a
+              hardcoded year goes stale */}
+          <span>© ProperTech</span>
+          <nav aria-label="Legal">
             <Link href="/privacy"><T en="Privacy Policy" mn="Нууцлалын бодлого" /></Link>
             <Link href="/terms"><T en="User Agreement" mn="Үйлчилгээний нөхцөл" /></Link>
           </nav>
+          <LangToggle />
         </div>
-        <div className="foot__lang"><LangToggle /></div>
-        <div className="foot__rule" />
       </div>
     </footer>
   );

@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Silver тавилга — 3D шоурум</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<style>
+:root{
+  --red:#d71f28; --red-d:#b5161e; --ink:#1c1a17; --ink2:#4a4640; --muted:#8a847b; --line:#e9e4dc;
+  --bg:#f7f4ef; --card:#fff; --ok:#1d7f4a; --warn:#b26a00; --bad:#c42b2b;
+  --r:14px; --shadow:0 10px 40px -12px rgba(30,25,15,.28);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{position:fixed;inset:0}
+#gl{position:absolute;inset:0}
+#gl canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+
+/* top bar */
+.bar{position:absolute;top:14px;left:14px;right:14px;display:flex;align-items:center;gap:10px;z-index:20;pointer-events:none}
+.bar>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;background:#fffffff0;backdrop-filter:blur(8px);padding:8px 14px 8px 8px;border-radius:999px;box-shadow:var(--shadow);font-weight:800;letter-spacing:.06em}
+.brand i{width:30px;height:30px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.brand i b{width:13px;height:12px;border:3px solid #fff;border-top:0;border-radius:0 0 3px 3px}
+.brand small{font-weight:600;letter-spacing:0;color:var(--muted)}
+.tabs{margin:0 auto;display:flex;gap:4px;background:#fffffff0;backdrop-filter:blur(8px);padding:5px;border-radius:999px;box-shadow:var(--shadow)}
+.tabs button{border:0;background:none;padding:9px 18px;border-radius:999px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.tabs button.on{background:var(--ink);color:#fff}
+.cartbtn{position:relative;border:0;background:#fffffff0;box-shadow:var(--shadow);border-radius:999px;padding:10px 16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.cartbtn em{font-style:normal;background:var(--red);color:#fff;border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;padding:0 6px}
+.cartbtn em:empty{display:none}
+
+/* hotspots */
+.hs{pointer-events:auto;display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:5px 12px 5px 5px;box-shadow:0 6px 20px -6px #0006;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;transition:transform .2s}
+.hs:hover{transform:scale(1.05)}
+.hs i{width:22px;height:22px;border-radius:50%;background:var(--red);position:relative}
+.hs i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--red);opacity:.5;animation:pulse 1.8s infinite}
+.hs span{color:var(--muted);font-weight:600}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.dim{font:700 12px/1 system-ui;background:var(--ink);color:#fff;padding:5px 8px;border-radius:6px;white-space:nowrap}
+
+/* sheets and panels */
+.sheet{position:absolute;top:80px;right:14px;bottom:14px;width:370px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);z-index:15;display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 30px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet.open{transform:none}
+.sheet .x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:#ffffffdd;font-size:18px;z-index:2}
+.sheet .scroll{overflow:auto;flex:1}
+.ph{aspect-ratio:1/1;background:#ebe7e1 center/cover no-repeat}
+.body{padding:18px 20px 8px}
+.code{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.body h2{margin:2px 0 6px;font-size:24px;letter-spacing:-.01em}
+.price{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.price s{font-size:15px;color:var(--muted);font-weight:600;margin-left:8px}
+.ask{font-weight:700;color:var(--ink2)}
+.save{display:inline-block;background:#fde8e9;color:var(--red-d);font-weight:800;font-size:12px;padding:3px 8px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.dims div{background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center}
+.dims b{display:block;font-size:19px}.dims span{font-size:11.5px;color:var(--muted)}
+.notes{margin:4px 0 12px;padding-left:18px;color:var(--ink2);font-size:14px}
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;font-weight:700}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.acts{padding:12px 20px 18px;border-top:1px solid var(--line);display:grid;gap:8px}
+.row{display:flex;gap:8px}
+.btn{border:0;border-radius:12px;padding:13px 14px;font-weight:800;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.red{background:var(--red);color:#fff}.btn.red:hover{background:var(--red-d)}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.btn.line{border:1.5px solid var(--ink);background:#fff;color:var(--ink)}
+.btn.sm{padding:9px 12px;font-size:14px;border-radius:10px}
+.grow{flex:1}
+.fine{font-size:12px;color:var(--muted);text-align:center}
+
+/* floating tool chips */
+.chips{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;z-index:12;flex-wrap:wrap;justify-content:center}
+.chip{border:0;background:#fffffff2;box-shadow:var(--shadow);border-radius:999px;padding:11px 16px;font-weight:700;display:flex;gap:7px;align-items:center;white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff}
+.chip.red{background:var(--red);color:#fff}
+
+/* product rail (product mode) */
+.rail{position:absolute;left:14px;top:80px;bottom:14px;width:250px;z-index:12;display:flex;flex-direction:column;gap:8px;overflow:auto;padding-bottom:4px}
+.pc{display:flex;gap:10px;align-items:center;background:#fffffff2;border-radius:14px;padding:8px;border:2px solid transparent;cursor:pointer;box-shadow:0 4px 16px -8px #0003;text-align:left}
+.pc img{width:58px;height:58px;border-radius:10px;object-fit:cover;background:#ebe7e1;flex:none}
+.pc b{display:block;font-size:14px}.pc span{font-size:13px;color:var(--muted)}.pc em{font-style:normal;color:var(--ink);font-weight:800}
+.pc.on{border-color:var(--ink)}
+
+/* planner */
+.plan{position:absolute;left:14px;top:80px;width:290px;z-index:12;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:16px;max-height:calc(100% - 94px);overflow:auto}
+.plan h3{margin:0 0 4px;font-size:16px}.plan p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.inp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.inp label{font-size:11.5px;color:var(--muted)}
+.inp input{width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font:inherit;font-weight:700;text-align:center}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.add button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px;text-align:left;display:flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700}
+.add img{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none}
+.status{border-radius:12px;padding:11px 12px;font-size:13.5px;font-weight:700;margin-bottom:10px}
+.status.ok{background:#e6f4ec;color:var(--ok)}.status.bad{background:#fbe9e9;color:var(--bad)}.status.warn{background:#fff3df;color:var(--warn)}
+.status ul{margin:6px 0 0;padding-left:18px;font-weight:600}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 10px;font-weight:800}
+.tot b{font-size:20px}
+.seltool{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:13;display:none;gap:8px}
+.seltool.show{display:flex}
+
+/* cart */
+.cart .body h2{margin-bottom:12px}
+.ci{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci img{width:54px;height:54px;border-radius:10px;object-fit:cover;background:#eee}
+.ci .t{flex:1}.ci b{display:block;font-size:14px}.ci span{font-size:13px;color:var(--muted)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800}
+.empty{color:var(--muted);padding:30px 0;text-align:center}
+.toast{position:absolute;left:50%;top:84px;transform:translate(-50%,-20px);opacity:0;background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;z-index:40;transition:all .35s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* intro */
+#intro{position:absolute;inset:0;z-index:30;background:#1c1a17 center/cover no-repeat;transition:opacity 1.1s ease}
+#intro.gone{opacity:0;pointer-events:none}
+#intro .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,17,13,.72) 0%,rgba(20,17,13,.35) 45%,rgba(20,17,13,0) 70%)}
+#intro .copy{position:absolute;left:max(28px,6vw);bottom:max(40px,12vh);max-width:560px;color:#fff}
+#intro .kicker{display:inline-flex;gap:8px;align-items:center;font-weight:800;letter-spacing:.14em;font-size:12px;text-transform:uppercase;opacity:.9}
+#intro .kicker i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+#intro h1{font-size:clamp(34px,5.2vw,64px);line-height:1.02;margin:14px 0 14px;letter-spacing:-.025em}
+#intro p{font-size:17px;opacity:.88;margin:0 0 26px;max-width:470px}
+#intro .go{display:flex;gap:10px;flex-wrap:wrap}
+#intro .btn{padding:16px 22px;font-size:16px}
+#intro .bar2{height:3px;background:#ffffff33;border-radius:3px;overflow:hidden;width:240px;margin-top:18px}
+#intro .bar2 b{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+#intro .meta{margin-top:10px;font-size:12px;opacity:.7}
+.demo{position:absolute;right:14px;bottom:10px;font-size:11px;color:var(--muted);z-index:5}
+#intro .demo{color:#ffffffaa}
+
+/* AR */
+#ar{position:absolute;inset:0;z-index:50;background:#f7f4ef;display:none}
+#ar.show{display:block}
+#ar model-viewer{width:100%;height:100%;--poster-color:transparent}
+#ar .x{position:absolute;top:16px;right:16px;z-index:2}
+#ar .tip{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#fff;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);font-weight:700;font-size:14px;max-width:80vw;text-align:center}
+#ar .arb{position:absolute;left:50%;bottom:28px;transform:translateX(-50%)}
+
+@media (max-width:860px){
+  .bar{top:10px;left:10px;right:10px;flex-wrap:wrap}
+  .brand small{display:none}
+  .tabs{order:3;width:100%;justify-content:space-between}
+  .tabs button{flex:1;padding:9px 6px;font-size:13.5px}
+  .cartbtn{margin-left:auto}
+  .sheet{top:auto;left:0;right:0;bottom:0;width:auto;height:74%;border-radius:22px 22px 0 0;transform:translateY(105%)}
+  .sheet .ph{aspect-ratio:16/10}
+  .rail{top:112px;bottom:auto;left:0;right:0;width:auto;flex-direction:row;padding:0 10px;overflow-x:auto;overflow-y:hidden;height:80px}
+  .pc{flex:none;width:200px}
+  .plan{top:auto;bottom:0;left:0;width:100%;border-radius:20px 20px 0 0;max-height:46%;padding:12px 14px}
+  .plan p{display:none}
+  .chips{bottom:14px}
+  .seltool{bottom:auto;top:116px}
+  #intro .veil{background:linear-gradient(0deg,rgba(20,17,13,.85) 0%,rgba(20,17,13,.35) 55%,rgba(20,17,13,0) 80%)}
+  #intro .copy{left:22px;right:22px;bottom:34px}
+  #intro p{font-size:15px}
+  .demo{display:none}
+  .toast{top:122px}
+  .hs{font-size:12px;padding:4px 10px 4px 4px}.hs i{width:18px;height:18px}
+}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="gl"></div>
+  <div id="labels"></div>
+
+  <div class="bar">
+    <div class="brand"><i><b></b></i>SILVER <small>тавилгын дэлгүүр</small></div>
+    <nav class="tabs">
+      <button data-mode="showroom" class="on">Шоурум</button>
+      <button data-mode="product">3D бараа</button>
+      <button data-mode="planner">Өрөөгөө төлөвлөх</button>
+    </nav>
+    <button class="cartbtn" id="cartBtn">Сагс <em id="cartN"></em></button>
+  </div>
+
+  <!-- product rail for the 3D product mode -->
+  <div class="rail" id="rail" hidden></div>
+
+  <!-- planner panel -->
+  <div class="plan" id="plan" hidden>
+    <h3>Өрөөгөө төлөвлөх</h3>
+    <p>Өрөөнийхөө хэмжээг оруулаад бараагаа чирж байрлуул. Хаалга нээгдэх зай, давхцал, хананд багтах эсэхийг шууд шалгана.</p>
+    <div class="inp">
+      <div><label>Өргөн, см</label><input id="pw" type="number" value="360" min="150" max="1200" step="10"></div>
+      <div><label>Урт, см</label><input id="pd" type="number" value="420" min="150" max="1200" step="10"></div>
+      <div><label>Тааз, см</label><input id="ph" type="number" value="260" min="200" max="400" step="5"></div>
+    </div>
+    <div class="add" id="addList"></div>
+    <div class="status ok" id="pStatus">Бараа нэмээд эхлээрэй</div>
+    <div class="tot"><span>Төлөвлөгөөний дүн</span><b id="pTotal">0₮</b></div>
+    <button class="btn red" style="width:100%" id="pToCart">Бүгдийг сагсанд нэмэх</button>
+  </div>
+  <div class="seltool" id="selTool">
+    <button class="chip" id="rotBtn">⟳ 90° эргүүлэх</button>
+    <button class="chip" id="openPlanBtn">Хаалга нээх</button>
+    <button class="chip" id="delBtn">✕ Хасах</button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <!-- product sheet -->
+  <aside class="sheet" id="sheet">
+    <button class="x" id="sheetX" aria-label="Хаах">✕</button>
+    <div class="scroll" id="sheetBody"></div>
+    <div class="acts" id="sheetActs"></div>
+  </aside>
+
+  <!-- cart -->
+  <aside class="sheet cart" id="cart">
+    <button class="x" id="cartX" aria-label="Хаах">✕</button>
+    <div class="scroll"><div class="body" id="cartBody"></div></div>
+    <div class="acts" id="cartActs"></div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+  <div class="demo">Демо · Proper Tech · үнэ, хэмжээ Silver-ийн Facebook хуудаснаас (2026.12)</div>
+
+  <section id="intro">
+    <div class="veil"></div>
+    <div class="copy">
+      <div class="kicker"><i></i> Silver тавилгын дэлгүүр</div>
+      <h1>Тавилгаа гэрээсээ сонго. Өрөөндөө багтахыг нь шалга.</h1>
+      <p>Шоурумаар зугаалж, бараа бүрийг 3D-ээр нээж үзээд, өрөөнийхөө хэмжээгээр төлөвлөөд Messenger-ээр захиалаарай.</p>
+      <div class="go">
+        <button class="btn red" id="enter" disabled>Ачааллаж байна…</button>
+      </div>
+      <div class="bar2"><b id="prog"></b></div>
+      <div class="meta">Энэ зураг 3D загвараас Blender Cycles-ээр гаргасан. Дарахад яг энэ өрөө амьд 3D болно.</div>
+    </div>
+    <div class="demo">Демо · Proper Tech-ийн санал</div>
+  </section>
+
+  <section id="ar">
+    <button class="btn dark sm x" id="arX">✕ Хаах</button>
+    <div class="tip" id="arTip">Утсаараа нээвэл “Өрөөндөө харах” товч гарна</div>
+  </section>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+// ================================================================ data
+// Prices, codes and sizes as posted on Silver's Facebook page (photos, December 2026). Sizes in centimetres.
+const PRODUCTS = [
+  { id:'wardrobe', glb:'wardrobe', name:'Хувцасны шкаф', code:'H-W-6-24', w:240, d:58, h:240, price:1699000, old:1999000,
+    notes:['6 хаалгатай, дундах хоёр нь бараан шилтэй','Хоёр талдаа өлгүүртэй, дунд нь тавиуртай'], clear:0.45, icon:'шкаф' },
+  { id:'hall', glb:'hall', name:'Үүдний шүүгээ', code:'Y-XGG21', w:120, d:33, h:200, price:799000, old:999000,
+    notes:['Өлгүүр, зөөлөн суудал, шургуулгатай','Баруун талдаа тавиуртай шүүгээ, дээрээ хадгалах хэсэг'], clear:0.6 },
+  { id:'shoe', glb:'shoe100', name:'Шүүгээ', code:'HL-04-100', w:100, d:34, h:102, price:399000,
+    variants:[{ glb:'shoe100', w:100, price:399000, code:'HL-04-100' }, { glb:'shoe120', w:120, price:439000, code:'HL-04-120' }],
+    notes:['Эвхэгддэг тавиуртай хаалганууд','100 ба 120 см урттай'], clear:0.4 },
+  { id:'side', glb:'side', name:'Шүүгээ', code:'', w:80, d:32, h:100, price:399000,
+    notes:['Нэг хаалга, шургуулга, задгай тавиуртай','Хар хөлтэй'], clear:0.45 },
+  { id:'bed', glb:'bed', name:'Унтлагын ор', code:'S-136-180', w:180, d:200, h:115, price:null, bed:true, foot:[194, 217],
+    notes:['22 см матрастай','Гэрэлтэй толгой','Доороо бокстой, хажуудаа шургуулгатай'], clear:0.5 },
+];
+const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+const SHOWROOM_KEYS = { wardrobe:'wardrobe', bed:'bed', side:'side', hall:'hall', shoe120:'shoe' };
+const fmt = n => n.toLocaleString('en-US') + '₮';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
+const img = id => `img/studio_${id}.webp`;
+let SCENE = null;   // room layout and hero camera, written by the Blender build
+
+// ================================================================ renderer
+const host = $('#gl');
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.0;
+host.appendChild(renderer.domElement);
+const labelR = new CSS2DRenderer({ element: $('#labels') });
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#f7f4ef');
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = envTex;
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.autoRotateSpeed = 0.7;
+
+const hemi = new THREE.HemisphereLight('#fff7ea', '#cdbba0', 0.5); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff0dc', 1.4);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+const groups = { showroom:new THREE.Group(), product:new THREE.Group(), planner:new THREE.Group() };
+for (const g of Object.values(groups)) { g.visible = false; scene.add(g); }
+
+// ================================================================ loading
+const manager = new THREE.LoadingManager();
+const loader = new GLTFLoader(manager);
+const texLoader = new THREE.TextureLoader(manager);
+manager.onProgress = (u, a, b) => { $('#prog').style.width = Math.round(a / b * 100) + '%'; };
+const cache = {}, packs = {};
+// The models are stored as {gltf, bin}: glTF JSON plus base64 geometry, with textures as separate .jpg files.
+// They are joined back into an in-memory GLB here, because the host serves neither .glb nor data: URLs.
+function b64(s){ const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function glb(json, bin){
+  const enc = new TextEncoder().encode(JSON.stringify(json));
+  const jl = Math.ceil(enc.length / 4) * 4, bl = Math.ceil(bin.length / 4) * 4;
+  const out = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(out.buffer);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.length, true);
+  dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); out.set(enc, 20); out.fill(0x20, 20 + enc.length, 20 + jl);
+  dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); out.set(bin, 28 + jl);
+  return out.buffer;
+}
+function loadPack(name){
+  if (!packs[name]){ manager.itemStart(name); packs[name] = fetch(`glb/${name}.json`).then(r => r.json()).finally(() => manager.itemEnd(name)); }
+  return packs[name];
+}
+function loadGLB(name){
+  if (!cache[name]) cache[name] = loadPack(name).then(pk => new Promise((res, rej) =>
+    loader.parse(glb(pk.gltf, b64(pk.bin)), 'glb/', g => res(g.scene), rej)));
+  return cache[name];
+}
+// For AR the viewer needs one self-contained file, so the textures are folded back into the binary.
+async function standaloneGLB(name){
+  const pk = await loadPack(name), js = structuredClone(pk.gltf);
+  let bin = b64(pk.bin); const parts = [bin]; let len = bin.length;
+  for (const im of js.images || []){
+    const data = new Uint8Array(await (await fetch('glb/' + im.uri)).arrayBuffer());
+    const pad = (4 - len % 4) % 4; if (pad){ parts.push(new Uint8Array(pad)); len += pad; }
+    js.bufferViews.push({ buffer:0, byteOffset:len, byteLength:data.length });
+    im.bufferView = js.bufferViews.length - 1; im.mimeType = im.uri.endsWith('.png') ? 'image/png' : 'image/jpeg'; delete im.uri;
+    parts.push(data); len += data.length;
+  }
+  const all = new Uint8Array(len); let o = 0; for (const p of parts){ all.set(p, o); o += p.length; }
+  js.buffers = [{ byteLength:len }];
+  return new Blob([glb(js, all)], { type:'model/gltf-binary' });
+}
+// A model instance: its own copy of the nodes, shared materials, and a list of the parts that open.
+const OPEN_RE = /^OPEN_(ry|rx|tz|tx)_(-?\d+)(mm)?/;
+async function instance(name){
+  const src = await loadGLB(name);
+  const root = src.clone(true);
+  const movers = [];
+  root.traverse(n => {
+    if (n.isMesh){ n.castShadow = true; n.receiveShadow = true; }
+    const m = OPEN_RE.exec(n.name);
+    if (m){
+      const v = +m[2], amt = m[3] ? v / 1000 : THREE.MathUtils.degToRad(v);
+      movers.push({ n, op:m[1], amt, base: m[1][0] === 'r' ? n.rotation[m[1][1]] : n.position[m[1][1] === 'z' ? 'z' : 'x'] });
+    }
+  });
+  const it = { root, movers, t:0, target:0, glb:name };
+  animated.add(it);
+  return it;
+}
+const animated = new Set();
+function stepOpen(it, dt){
+  if (Math.abs(it.target - it.t) < 0.0005) return;
+  it.t += (it.target - it.t) * (reduce ? 1 : Math.min(1, dt * 4.5));
+  const k = it.t;
+  for (const m of it.movers){
+    if (m.op === 'ry') m.n.rotation.y = m.base + m.amt * k;
+    else if (m.op === 'rx') m.n.rotation.x = m.base + m.amt * k;
+    else if (m.op === 'tz') m.n.position.z = m.base + m.amt * k;
+    else m.n.position.x = m.base + m.amt * k;
+  }
+}
+
+// ================================================================ camera moves
+let fly = null;
+function flyTo(pos, target, dur = 1.3){
+  if (reduce){ camera.position.copy(pos); controls.target.copy(target); controls.update(); return; }
+  fly = { t:0, dur, p0:camera.position.clone(), p1:pos.clone(), t0:controls.target.clone(), t1:target.clone() };
+}
+function fitDistance(radius){
+  const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
+  return radius / Math.sin(Math.min(vf, hf));
+}
+
+// ================================================================ dimension lines
+function dimLines(p, W, H, D, yOff = 0){
+  const grp = new THREE.Group(); const mat = new THREE.LineBasicMaterial({ color:'#1c1a17' });
+  const seg = (a, b, text, tick) => {
+    grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), mat));
+    for (const e of [a, b]) grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([e.clone().addScaledVector(tick, -0.035), e.clone().addScaledVector(tick, 0.035)]), mat));
+    const el = document.createElement('div'); el.className = 'dim'; el.textContent = text;
+    const o = new CSS2DObject(el); o.position.copy(a).add(b).multiplyScalar(0.5); grp.add(o);
+  };
+  const o = 0.09, Y = new THREE.Vector3(0,1,0), X = new THREE.Vector3(1,0,0);
+  seg(new THREE.Vector3(-W/2, H + o, D/2), new THREE.Vector3(W/2, H + o, D/2), (p.bed ? 'матрас ' : '') + p.w + ' см', Y);
+  seg(new THREE.Vector3(W/2 + o, 0, D/2), new THREE.Vector3(W/2 + o, H, D/2), p.h + ' см', X);
+  seg(new THREE.Vector3(W/2 + o, 0.005, -D/2), new THREE.Vector3(W/2 + o, 0.005, D/2), (p.bed ? 'матрас ' : '') + p.d + ' см', Y);
+  grp.position.y = yOff;
+  return grp;
+}
+const footprint = p => p.bed ? [p.foot[0] / 100, p.h / 100, p.foot[1] / 100] : [p.w / 100, p.h / 100, p.d / 100];
+
+// ================================================================ SHOWROOM
+const show = { items:[], hotspots:[], ready:false, sel:null };
+async function buildShowroom(){
+  const g = groups.showroom;
+  const [room, decor, lm] = await Promise.all([
+    loadGLB('room'), loadGLB('decor'),
+    new Promise(r => texLoader.load('img/lightmap.webp', r)),
+  ]);
+  lm.colorSpace = THREE.SRGBColorSpace; lm.flipY = false; lm.channel = 1;
+  // The room shell carries Cycles-baked light (sun patch, soft shadows, bounce), so it is drawn unlit with its lightmap.
+  room.traverse(n => {
+    if (!n.isMesh) return;
+    const src = n.material;
+    n.material = new THREE.MeshBasicMaterial({ map:src.map || null, color:src.color, lightMap:lm, lightMapIntensity:SCENE.lightmapScale * Math.PI });
+  });
+  g.add(room, decor);
+  decor.traverse(n => { if (n.isMesh){ n.castShadow = true; n.receiveShadow = true; } });
+  for (const [key, [x, z, r]] of Object.entries(SCENE.layout)){
+    const it = await instance(key);
+    it.root.position.set(x, 0, z); it.root.rotation.y = r;
+    it.pid = SHOWROOM_KEYS[key]; it.root.userData.item = it;
+    g.add(it.root); show.items.push(it);
+    // A hotspot floats above each piece with its name and price.
+    const p = byId[it.pid];
+    const el = document.createElement('div'); el.className = 'hs';
+    el.innerHTML = `<i></i>${p.name}<span>${p.price ? fmt(key === 'shoe120' ? 439000 : p.price) : 'үнэ лавлах'}</span>`;
+    el.onclick = e => { e.stopPropagation(); selectShowroom(it); };
+    const box = new THREE.Box3().setFromObject(it.root);
+    const lab = new CSS2DObject(el); lab.position.set((box.min.x + box.max.x) / 2, box.max.y + 0.18, (box.min.z + box.max.z) / 2);
+    g.add(lab); show.hotspots.push(lab);
+  }
+  show.ready = true;
+}
+let fovAnim = null;
+function heroFov(){
+  if (mode === 'showroom' && camera.aspect < 1 && !fovAnim) return 86;
+  // The intro picture is 16:9 and covers the screen; match its crop so the photo and the live room line up.
+  const h = SCENE.hero, a = camera.aspect, A = 16 / 9;
+  return a > A ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(h.fov / 2)) * A / a)) : h.fov;
+}
+function heroView(){
+  const h = SCENE.hero;
+  camera.fov = heroFov(); camera.updateProjectionMatrix();
+  camera.position.set(...h.pos); controls.target.set(...h.target); controls.update();
+}
+function selectShowroom(it){
+  show.sel = it;
+  const box = new THREE.Box3().setFromObject(it.root), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  const r = Math.max(s.x, s.y, s.z) * 0.62 + 0.25;
+  const [rw, rd] = SCENE.room;
+  // Stand in front of the piece, inside the room.
+  const front = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0,1,0), it.root.rotation.y);
+  const side = window.innerWidth > 860 ? new THREE.Vector3(front.z, 0, -front.x).multiplyScalar(-r * 0.35) : new THREE.Vector3();
+  const pos = c.clone().addScaledVector(front, fitDistance(r) * 0.95).add(side); pos.y = Math.max(1.25, c.y + 0.35);
+  pos.x = THREE.MathUtils.clamp(pos.x, -rw/2 + 0.35, rw/2 - 0.35); pos.z = THREE.MathUtils.clamp(pos.z, 0.4, rd - 0.25);
+  flyTo(pos, c);
+  openSheet(byId[it.pid], it);
+}
+function clampRoom(){
+  if (mode !== 'showroom' || !SCENE) return;
+  const [rw, rd, rh] = SCENE.room, p = camera.position, t = controls.target;
+  p.x = THREE.MathUtils.clamp(p.x, -rw/2 + 0.25, rw/2 - 0.25); p.z = THREE.MathUtils.clamp(p.z, 0.25, rd - 0.2); p.y = THREE.MathUtils.clamp(p.y, 0.5, rh - 0.25);
+  t.x = THREE.MathUtils.clamp(t.x, -rw/2 + 0.1, rw/2 - 0.1); t.z = THREE.MathUtils.clamp(t.z, 0.1, rd - 0.1); t.y = THREE.MathUtils.clamp(t.y, 0.3, rh - 0.4);
+}
+
+// ================================================================ PRODUCT MODE
+const prod = { it:null, p:PRODUCTS[0], dims:null, showDims:true, spin:!reduce, ground:null };
+function setupProductStage(){
+  const g = groups.product;
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.ShadowMaterial({ opacity:0.2 }));
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; g.add(ground);
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g2 = c.getContext('2d');
+  const grd = g2.createRadialGradient(128, 128, 0, 128, 128, 128); grd.addColorStop(0, 'rgba(226,219,208,1)'); grd.addColorStop(0.55, 'rgba(232,226,217,.85)'); grd.addColorStop(1, 'rgba(247,244,239,0)');
+  g2.fillStyle = grd; g2.fillRect(0, 0, 256, 256);
+  const dt = new THREE.CanvasTexture(c); dt.colorSpace = THREE.SRGBColorSpace;
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.9, 96), new THREE.MeshStandardMaterial({ map:dt, transparent:true, roughness:0.95, depthWrite:false }));
+  disc.rotation.x = -Math.PI/2; disc.position.y = -0.001; disc.receiveShadow = true; g.add(disc);
+  prod.disc = disc;
+}
+async function showProduct(p, glb){
+  prod.p = p;
+  const name = glb || p.glb;
+  if (prod.it){ groups.product.remove(prod.it.root); animated.delete(prod.it); }
+  if (prod.dims){ groups.product.remove(prod.dims); prod.dims.traverse(n => n.isCSS2DObject && n.element.remove()); prod.dims = null; }
+  const it = await instance(name); prod.it = it;
+  groups.product.add(it.root);
+  const [W, H, D] = footprint(p);
+  prod.disc.scale.setScalar(Math.max(W, D) / 1.9 * 0.85 + 0.25);
+  if (prod.showDims){ prod.dims = dimLines(p, W, H, D); groups.product.add(prod.dims); prod.dims.traverse(n => { if (n.isCSS2DObject) n.visible = mode === 'product'; }); }
+  const r = Math.hypot(W, H, D) / 2 * 1.08;
+  const dir = new THREE.Vector3(0.62, 0.36, 1).normalize();
+  const tgt = new THREE.Vector3(0, H * 0.48, 0);
+  flyTo(tgt.clone().addScaledVector(dir, fitDistance(r)), tgt, 1.0);
+  controls.minDistance = 0.8; controls.maxDistance = 10;
+  document.querySelectorAll('.pc').forEach(e => e.classList.toggle('on', e.dataset.id === p.id));
+  chipsProduct();
+}
+function buildRail(){
+  const rail = $('#rail');
+  rail.innerHTML = PRODUCTS.map(p => `<button class="pc" data-id="${p.id}"><img src="${img(p.glb)}" alt=""><div><b>${p.name}</b><span>${p.bed ? 'Матрас ' : ''}${p.w}×${p.d}${p.bed ? '' : '×' + p.h} см<br><em>${p.price ? fmt(p.price) : 'үнэ лавлах'}</em></span></div></button>`).join('');
+  rail.querySelectorAll('.pc').forEach(b => b.onclick = () => { const p = byId[b.dataset.id]; showProduct(p, currentGlb(p)); openSheet(p, null); });
+}
+const currentGlb = p => p.variants ? p.variants.find(v => v.w === p.w).glb : p.glb;
+
+// ================================================================ PLANNER
+const plan = { items:[], sel:null, room:{ w:3.6, d:4.2, h:2.6 }, grp:new THREE.Group(), drag:null };
+groups.planner.add(plan.grp);
+function gridTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#f3eee6'; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = '#d8cfc2'; g.lineWidth = 2; g.strokeRect(0, 0, 256, 256);
+  g.strokeStyle = '#e6dfd4'; g.lineWidth = 1; g.beginPath(); g.moveTo(128, 0); g.lineTo(128, 256); g.moveTo(0, 128); g.lineTo(256, 128); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const planTex = gridTexture();
+function buildPlanRoom(){
+  const { w, d, h } = plan.room;
+  plan.grp.clear();
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map:planTex, roughness:0.95 }));
+  planTex.repeat.set(w / 1, d / 1);       // one square per metre, a line every 50 cm
+  floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; floor.name = 'planFloor'; plan.grp.add(floor);
+  plan.floor = floor;
+  const wm = new THREE.MeshStandardMaterial({ color:'#ffffff', roughness:1, transparent:true, opacity:0.96 });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wm); back.position.set(0, h/2, -d/2); back.receiveShadow = true;
+  const left = new THREE.Mesh(new THREE.PlaneGeometry(d, h), wm); left.rotation.y = Math.PI/2; left.position.set(-w/2, h/2, 0); left.receiveShadow = true;
+  plan.grp.add(back, left);
+  // The two near walls are drawn as low kerbs so the room can be seen into.
+  const kerb = new THREE.MeshStandardMaterial({ color:'#d9d1c5', roughness:1 });
+  const k1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.12, 0.1), kerb); k1.position.set(0, 0.06, d/2 + 0.05);
+  const k2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, d), kerb); k2.position.set(w/2 + 0.05, 0.06, 0);
+  plan.grp.add(k1, k2);
+  const lab = (t, x, z) => { const el = document.createElement('div'); el.className = 'dim'; el.textContent = t; const o = new CSS2DObject(el); o.position.set(x, 0.02, z); plan.grp.add(o); };
+  lab(Math.round(w * 100) + ' см', 0, d/2 + 0.32); lab(Math.round(d * 100) + ' см', w/2 + 0.38, 0);
+  plan.grp.traverse(n => { if (n.isCSS2DObject) n.visible = mode === 'planner'; });
+  for (const it of plan.items) plan.grp.add(it.holder);
+  sun.position.set(-w * 0.6, 6, d * 0.9); sun.target.position.set(0, 0, 0);
+  Object.assign(sun.shadow.camera, { left:-6, right:6, top:6, bottom:-6, near:0.5, far:20 }); sun.shadow.camera.updateProjectionMatrix();
+  evaluatePlan();
+}
+function planCamera(animate = true){
+  const { w, d } = plan.room;
+  const r = Math.hypot(w, d) / 2 + 0.4;
+  const tgt = new THREE.Vector3(0, 0.3, 0);
+  const pos = tgt.clone().addScaledVector(new THREE.Vector3(0.45, 1.25, 1).normalize(), fitDistance(r) * (innerWidth <= 860 ? 1.35 : 0.95));
+  if (animate) flyTo(pos, tgt, 1.1); else { camera.position.copy(pos); controls.target.copy(tgt); }
+  controls.minDistance = 2; controls.maxDistance = 22;
+}
+function zoneMesh(color, opacity){
+  return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color, transparent:true, opacity, depthWrite:false }));
+}
+async function addPlanItem(p){
+  const it = await instance(currentGlb(p));
+  const holder = new THREE.Group(); holder.add(it.root);
+  const [W, , D] = footprint(p);
+  const pad = zoneMesh('#1d7f4a', 0.22); pad.rotation.x = -Math.PI/2; pad.position.y = 0.004; pad.scale.set(W, D, 1); holder.add(pad);
+  const clr = zoneMesh('#b26a00', 0.16); clr.rotation.x = -Math.PI/2; clr.position.set(0, 0.003, D/2 + p.clear/2);
+  clr.scale.set(W, p.clear, 1);
+  if (p.bed){ clr.position.set(W/2 + p.clear/2, 0.003, 0.2); clr.scale.set(p.clear, 1.2, 1); }
+  holder.add(clr);
+  const item = { p:{ ...p }, it, holder, pad, clr, rot:0, W, D };
+  holder.userData.planItem = item;
+  // Drop the new piece against the back wall, in the first free spot.
+  const { w, d } = plan.room;
+  const free = () => !plan.items.some(o => overlap(rectOf(item), rectOf(o)) || overlap(rectOf(item), rectOf(o, true)) || overlap(rectOf(item, true), rectOf(o)));
+  let found = false;
+  for (let z = -d/2 + D/2; z <= d/2 - D/2 + 0.001 && !found; z += 0.1)
+    for (let x = -w/2 + W/2; x <= w/2 - W/2 + 0.001; x += 0.1){
+      item.holder.position.set(x, 0, z);
+      if (free()){ found = true; break; }
+    }
+  if (!found){ item.holder.position.set(0, 0, 0); toast('Өрөөнд сул зай алга — хэмжээгээ шалгаарай'); }
+  plan.items.push(item); plan.grp.add(holder);
+  selectPlan(item); evaluatePlan();
+}
+function rectOf(item, withClear = false){
+  const r = item.rot % 2 === 1;
+  const w = r ? item.D : item.W, d = r ? item.W : item.D;
+  const { x, z } = item.holder.position;
+  const R = { x0:x - w/2, x1:x + w/2, z0:z - d/2, z1:z + d/2 };
+  if (!withClear) return R;
+  const c = item.p.clear, rot = item.rot % 4;
+  // The clearance strip lies in front of the piece (or beside a bed, where its drawers are).
+  const front = item.p.bed ? [ [1,0], [0,-1], [-1,0], [0,1] ][rot] : [ [0,1], [1,0], [0,-1], [-1,0] ][rot];
+  if (front[0] === 1) return { x0:R.x1, x1:R.x1 + c, z0:R.z0, z1:R.z1 };
+  if (front[0] === -1) return { x0:R.x0 - c, x1:R.x0, z0:R.z0, z1:R.z1 };
+  if (front[1] === 1) return { x0:R.x0, x1:R.x1, z0:R.z1, z1:R.z1 + c };
+  return { x0:R.x0, x1:R.x1, z0:R.z0 - c, z1:R.z0 };
+}
+const overlap = (a, b) => a.x0 < b.x1 - 0.005 && a.x1 > b.x0 + 0.005 && a.z0 < b.z1 - 0.005 && a.z1 > b.z0 + 0.005;
+function evaluatePlan(){
+  const { w, d, h } = plan.room, issues = [], warns = [];
+  for (const it of plan.items){
+    const R = rectOf(it), C = rectOf(it, true);
+    let bad = false, warn = false;
+    if (R.x0 < -w/2 - 0.005 || R.x1 > w/2 + 0.005 || R.z0 < -d/2 - 0.005 || R.z1 > d/2 + 0.005){ bad = true; issues.push(`${it.p.name}: өрөөнөөс гарч байна`); }
+    if (it.p.h / 100 > h){ bad = true; issues.push(`${it.p.name}: таазнаас ${Math.round(it.p.h - h * 100)} см өндөр`); }
+    for (const o of plan.items) if (o !== it && overlap(R, rectOf(o))){ bad = true; if (plan.items.indexOf(o) > plan.items.indexOf(it)) issues.push(`${it.p.name} ба ${o.p.name} давхцаж байна`); }
+    const blocked = C.x0 < -w/2 - 0.005 || C.x1 > w/2 + 0.005 || C.z0 < -d/2 - 0.005 || C.z1 > d/2 + 0.005 || plan.items.some(o => o !== it && overlap(C, rectOf(o)));
+    if (blocked && !bad){ warn = true; warns.push(`${it.p.name}: ${it.p.bed ? 'шургуулга' : 'хаалга'} бүрэн нээгдэх зай хүрэхгүй (${Math.round(it.p.clear * 100)} см хэрэгтэй)`); }
+    it.pad.material.color.set(bad ? '#c42b2b' : warn ? '#b26a00' : '#1d7f4a');
+    it.pad.material.opacity = bad ? 0.42 : 0.22;
+    it.clr.material.color.set(blocked ? '#c42b2b' : '#b26a00');
+  }
+  const st = $('#pStatus');
+  if (!plan.items.length){ st.className = 'status ok'; st.textContent = 'Баруун талын жагсаалтаас бараа нэмээрэй'; }
+  else if (issues.length){ st.className = 'status bad'; st.innerHTML = `Анхаар:<ul>${issues.map(i => `<li>${i}</li>`).join('')}</ul>`; }
+  else if (warns.length){ st.className = 'status warn'; st.innerHTML = `Бүгд багтсан, гэхдээ:<ul>${warns.map(i => `<li>${i}</li>`).join('')}</ul>`; }
+  else { st.className = 'status ok'; st.textContent = `Бүх ${plan.items.length} бараа багтаж байна ✓ Хаалга, шургуулга чөлөөтэй нээгдэнэ.`; }
+  const tot = plan.items.reduce((s, i) => s + (i.p.price || 0), 0);
+  $('#pTotal').textContent = fmt(tot) + (plan.items.some(i => !i.p.price) ? ' +' : '');
+}
+function selectPlan(item){
+  plan.sel = item;
+  for (const it of plan.items) it.holder.children[1].material.opacity = it === item ? 0.4 : 0.22;
+  $('#selTool').classList.toggle('show', !!item && mode === 'planner');
+  $('#openPlanBtn').textContent = item && item.it.target ? 'Хаалга хаах' : 'Хаалга нээх';
+  evaluatePlan();
+}
+function buildAddList(){
+  $('#addList').innerHTML = PRODUCTS.map(p => `<button data-id="${p.id}"><img src="${img(p.glb)}" alt="">${p.name}${p.variants ? ' ' + p.w : ''}</button>`).join('');
+  $('#addList').querySelectorAll('button').forEach(b => b.onclick = () => addPlanItem(byId[b.dataset.id]));
+}
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+function pointer(e){ const r = renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ptr, camera); }
+function snap(item){
+  // Pieces within 12 cm of a wall or a neighbour snap flush against it.
+  const { w, d } = plan.room, R = rectOf(item), p = item.holder.position, s = 0.12;
+  if (Math.abs(R.x0 + w/2) < s) p.x += -w/2 - R.x0; else if (Math.abs(R.x1 - w/2) < s) p.x += w/2 - R.x1;
+  if (Math.abs(R.z0 + d/2) < s) p.z += -d/2 - R.z0; else if (Math.abs(R.z1 - d/2) < s) p.z += d/2 - R.z1;
+  for (const o of plan.items){
+    if (o === item) continue; const Q = rectOf(o), A = rectOf(item);
+    const zo = A.z0 < Q.z1 && A.z1 > Q.z0, xo = A.x0 < Q.x1 && A.x1 > Q.x0;
+    if (zo && Math.abs(A.x0 - Q.x1) < s) p.x += Q.x1 - A.x0; else if (zo && Math.abs(A.x1 - Q.x0) < s) p.x += Q.x0 - A.x1;
+    if (xo && Math.abs(A.z0 - Q.z1) < s) p.z += Q.z1 - A.z0; else if (xo && Math.abs(A.z1 - Q.z0) < s) p.z += Q.z0 - A.z1;
+  }
+}
+
+// ================================================================ pointer: select, drag, walk
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => {
+  downAt = [e.clientX, e.clientY];
+  if (mode !== 'planner') return;
+  pointer(e);
+  const hit = ray.intersectObjects(plan.items.map(i => i.holder), true)[0];
+  if (hit){
+    let n = hit.object; while (n && !n.userData.planItem) n = n.parent;
+    const item = n.userData.planItem; selectPlan(item);
+    const pt = new THREE.Vector3(); ray.ray.intersectPlane(floorPlane, pt);
+    plan.drag = { item, off: item.holder.position.clone().sub(pt) };
+    controls.enabled = false; renderer.domElement.setPointerCapture(e.pointerId);
+  }
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!plan.drag) return;
+  pointer(e); const pt = new THREE.Vector3();
+  if (ray.ray.intersectPlane(floorPlane, pt)){
+    const p = plan.drag.item.holder.position; p.x = pt.x + plan.drag.off.x; p.z = pt.z + plan.drag.off.z;
+    snap(plan.drag.item); evaluatePlan();
+  }
+});
+renderer.domElement.addEventListener('pointerup', e => {
+  const moved = downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6;
+  if (plan.drag){ plan.drag = null; controls.enabled = true; return; }
+  if (moved) return;
+  pointer(e);
+  if (mode === 'planner'){
+    const hit = ray.intersectObjects(plan.items.map(i => i.holder), true)[0];
+    if (!hit) selectPlan(null);
+  } else if (mode === 'showroom' && show.ready){
+    const hit = ray.intersectObjects(groups.showroom.children, true)[0];
+    if (!hit) return;
+    let n = hit.object; while (n && !n.userData.item) n = n.parent;
+    if (n) selectShowroom(n.userData.item);
+    else if (hit.face && hit.face.normal.y > 0.9 && hit.point.y < 0.05){
+      // Tap the floor to walk there, keeping the gaze direction.
+      const dir = controls.target.clone().sub(camera.position); dir.y = 0; dir.normalize();
+      const pos = hit.point.clone(); pos.y = 1.5; flyTo(pos, pos.clone().addScaledVector(dir, 1.6).setY(1.0), 1.1);
+    }
+  }
+});
+addEventListener('keydown', e => {
+  if (mode === 'planner' && plan.sel && (e.key === 'r' || e.key === 'R')) rotateSel();
+  if (mode === 'planner' && plan.sel && (e.key === 'Delete' || e.key === 'Backspace') && document.activeElement.tagName !== 'INPUT') deleteSel();
+});
+function rotateSel(){ const it = plan.sel; if (!it) return; it.rot = (it.rot + 1) % 4; it.holder.rotation.y = it.rot * Math.PI / 2; snap(it); evaluatePlan(); }
+function deleteSel(){ const it = plan.sel; if (!it) return; plan.grp.remove(it.holder); animated.delete(it.it); plan.items.splice(plan.items.indexOf(it), 1); selectPlan(null); }
+$('#rotBtn').onclick = rotateSel; $('#delBtn').onclick = deleteSel;
+$('#openPlanBtn').onclick = () => { const it = plan.sel; if (!it) return; it.it.target = it.it.target ? 0 : 1; selectPlan(it); };
+for (const id of ['pw', 'pd', 'ph']) $('#' + id).addEventListener('change', () => {
+  plan.room = { w:Math.max(1.5, +$('#pw').value / 100), d:Math.max(1.5, +$('#pd').value / 100), h:+$('#ph').value / 100 };
+  buildPlanRoom(); planCamera();
+});
+$('#pToCart').onclick = () => { if (!plan.items.length) return toast('Эхлээд бараа нэмээрэй'); for (const i of plan.items) addToCart(i.p, true); toast(`${plan.items.length} бараа сагсанд нэмэгдлээ`); };
+
+// ================================================================ product sheet
+function openSheet(p, liveItem){
+  closeCart();
+  const glb = currentGlb(p);
+  const save = p.old && p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
+  $('#sheetBody').innerHTML = `
+    <div class="ph" style="background-image:url(${img(glb)})"></div>
+    <div class="body">
+      <div class="code">${p.code ? 'Код ' + p.code : 'Silver тавилга'}</div>
+      <h2>${p.name}</h2>
+      ${p.price ? `<div class="price">${fmt(p.price)}${p.old ? `<s>${fmt(p.old)}</s><span class="save">−${save}%</span>` : ''}</div>` : `<div class="ask">Үнийг дэлгүүрээс лавлана уу</div>`}
+      ${p.variants ? `<div class="seg">${p.variants.map(v => `<button data-w="${v.w}" class="${v.w === p.w ? 'on' : ''}">${v.w} см · ${fmt(v.price)}</button>`).join('')}</div>` : ''}
+      <div class="dims">
+        <div><b>${p.w}</b><span>${p.bed ? 'матрасны өргөн' : 'урт'}, см</span></div>
+        <div><b>${p.d}</b><span>${p.bed ? 'матрасны урт' : 'гүн'}, см</span></div>
+        <div><b>${p.bed ? 22 : p.h}</b><span>${p.bed ? 'матрас зузаан' : 'өндөр'}, см</span></div>
+      </div>
+      <ul class="notes">${p.notes.map(n => `<li>${n}</li>`).join('')}</ul>
+      <div class="fine" style="text-align:left">Storepay-ээр хувааж төлөх боломжтой · хүргэлт, угсралттай</div>
+    </div>`;
+  const live = liveItem || (mode === 'product' ? prod.it : null);
+  $('#sheetActs').innerHTML = `
+    <div class="row">
+      ${live ? `<button class="btn ghost sm grow" id="sOpen">${live.target ? 'Хаалга хаах' : 'Хаалга нээх'}</button>` : ''}
+      ${mode !== 'product' ? `<button class="btn ghost sm grow" id="s3d">3D-ээр харах</button>` : ''}
+      <button class="btn ghost sm grow" id="sAR">AR · өрөөндөө</button>
+    </div>
+    <button class="btn red" id="sCart">Сагсанд нэмэх</button>`;
+  $('#sheetBody').querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+    const v = p.variants.find(v => v.w === +b.dataset.w); Object.assign(p, { w:v.w, price:v.price, code:v.code });
+    if (mode === 'product') showProduct(p, v.glb);
+    openSheet(p, mode === 'product' ? null : liveItem); buildRail();
+  });
+  if (live) $('#sOpen').onclick = e => { live.target = live.target ? 0 : 1; e.target.textContent = live.target ? 'Хаалга хаах' : 'Хаалга нээх'; };
+  if ($('#s3d')) $('#s3d').onclick = () => { prod.p = p; setMode('product'); openSheet(p, null); };
+  $('#sAR').onclick = () => openAR(p);
+  $('#sCart').onclick = () => addToCart(p);
+  $('#sheet').classList.add('open');
+}
+function closeSheet(){ $('#sheet').classList.remove('open'); }
+$('#sheetX').onclick = closeSheet;
+
+// ================================================================ cart → Messenger
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem('silverCart') || '[]'); } catch {}
+function saveCart(){ try { localStorage.setItem('silverCart', JSON.stringify(cart)); } catch {} $('#cartN').textContent = cart.reduce((s, c) => s + c.qty, 0) || ''; }
+function addToCart(p, quiet){
+  const key = p.id + (p.variants ? p.w : '');
+  const c = cart.find(c => c.key === key);
+  if (c) c.qty++; else cart.push({ key, id:p.id, glb:currentGlb(p), name:p.name + (p.variants ? ` ${p.w} см` : ''), code:p.code, price:p.price, qty:1 });
+  saveCart(); if (!quiet) toast(`${p.name} сагсанд нэмэгдлээ`);
+}
+function orderText(){
+  const lines = cart.map(c => `• ${c.name}${c.code ? ' (' + c.code + ')' : ''} × ${c.qty}${c.price ? ' — ' + fmt(c.price * c.qty) : ' — үнэ лавлах'}`);
+  const tot = cart.reduce((s, c) => s + (c.price || 0) * c.qty, 0);
+  return `Сайн байна уу! Дараах барааг захиалмаар байна:\n${lines.join('\n')}\nНийт: ${fmt(tot)}${cart.some(c => !c.price) ? ' + үнэ лавлах бараа' : ''}\nХүргэлт, угсралт хэрэгтэй. Storepay-ээр төлөх боломжтой юу?`;
+}
+function renderCart(){
+  const tot = cart.reduce((s, c) => s + (c.price || 0) * c.qty, 0);
+  $('#cartBody').innerHTML = `<h2>Таны сагс</h2>` + (cart.length ? cart.map((c, i) => `
+    <div class="ci"><img src="${img(c.glb)}" alt=""><div class="t"><b>${c.name}</b><span>${c.price ? fmt(c.price) : 'үнэ лавлах'}</span></div>
+    <div class="qty"><button data-i="${i}" data-d="-1">−</button><b>${c.qty}</b><button data-i="${i}" data-d="1">+</button></div></div>`).join('') +
+    `<div class="tot" style="margin-top:14px"><span>Нийт</span><b>${fmt(tot)}${cart.some(c => !c.price) ? ' +' : ''}</b></div>`
+    : `<div class="empty">Сагс хоосон байна.<br>Шоурумаас бараа сонгоорой.</div>`);
+  $('#cartBody').querySelectorAll('.qty button').forEach(b => b.onclick = () => {
+    const c = cart[+b.dataset.i]; c.qty += +b.dataset.d; if (c.qty <= 0) cart.splice(+b.dataset.i, 1); saveCart(); renderCart();
+  });
+  $('#cartActs').innerHTML = cart.length ? `
+    <button class="btn red" id="sendMsg">Messenger-ээр захиалах (демо)</button>
+    <a class="btn line" href="/#contact" target="_top">ProperTech-тэй холбогдох</a>
+    <div class="fine">Энэ бол демо: захиалга хаашаа ч илгээгдэхгүй. Жинхэнэ сайт дээр энэ товч захиалгыг дэлгүүрийн тань Messenger руу шууд илгээнэ.</div>` : '';
+  // ProperTech showcase copy (2026-12-05): the original copied the order and opened the real store's Messenger
+  // (and offered a call to its real number). On a public demo that let visitors send real orders to a real shop,
+  // so it now only shows the message the customer would send. Restore window.open(...) on the client's own site.
+  if ($('#sendMsg')) $('#sendMsg').onclick = () => {
+    const t = orderText();
+    $('#cartActs').querySelector('.fine').innerHTML = '<b>Илгээгдэх зурвас (демо):</b><br>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+    toast('Демо: захиалга илгээгдээгүй');
+  };
+}
+function openCart(){ closeSheet(); renderCart(); $('#cart').classList.add('open'); }
+function closeCart(){ $('#cart').classList.remove('open'); }
+$('#cartBtn').onclick = () => $('#cart').classList.contains('open') ? closeCart() : openCart();
+$('#cartX').onclick = closeCart;
+let toastT; function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
+
+// ================================================================ AR (model-viewer, loaded on demand)
+async function openAR(p){
+  if (!customElements.get('model-viewer')){
+    const s = document.createElement('script'); s.type = 'module';
+    s.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js';
+    document.head.appendChild(s);
+    await customElements.whenDefined('model-viewer');
+  }
+  const host = $('#ar'); host.querySelector('model-viewer')?.remove();
+  const mv = document.createElement('model-viewer');
+  mv.addEventListener('error', () => { $('#arTip').textContent = 'Энэ хөтөч AR загварыг нээж чадсангүй. Silver-ийн өөрийн сайт дээр шууд ажиллана.'; });
+  try { mv.setAttribute('src', URL.createObjectURL(await standaloneGLB(currentGlb(p)))); }
+  catch { $('#arTip').textContent = 'AR загварыг бэлдэж чадсангүй.'; }
+  for (const [k, v] of Object.entries({ ar:'', 'ar-modes':'webxr scene-viewer quick-look', 'ar-scale':'fixed', 'camera-controls':'', 'shadow-intensity':'1', exposure:'1', 'environment-image':'neutral', 'touch-action':'pan-y' })) mv.setAttribute(k, v);
+  mv.innerHTML = `<button slot="ar-button" class="btn red arb">Өрөөндөө харах (жинхэнэ хэмжээгээр)</button>`;
+  host.appendChild(mv); host.classList.add('show');
+  $('#arTip').textContent = `${p.name} · ${p.w}×${p.d} см — утсаараа нээвэл өрөөндөө жинхэнэ хэмжээгээр тавьж харна`;
+}
+$('#arX').onclick = () => $('#ar').classList.remove('show');
+
+// ================================================================ modes
+let mode = 'intro';
+function chips(html){ $('#chips').innerHTML = html; }
+function chipsProduct(){
+  chips(`<button class="chip ${prod.it && prod.it.target ? 'on' : ''}" id="cOpen">${prod.it && prod.it.target ? 'Хаалга хаах' : 'Хаалга нээх'}</button>
+         <button class="chip ${prod.showDims ? 'on' : ''}" id="cDims">Хэмжээ</button>
+         <button class="chip ${prod.spin ? 'on' : ''}" id="cSpin">Эргэх</button>
+         <button class="chip red" id="cAR">AR · өрөөндөө</button>`);
+  $('#cOpen').onclick = () => { prod.it.target = prod.it.target ? 0 : 1; chipsProduct(); };
+  $('#cDims').onclick = () => { prod.showDims = !prod.showDims; showProduct(prod.p, currentGlb(prod.p)); };
+  $('#cSpin').onclick = () => { prod.spin = !prod.spin; chipsProduct(); };
+  $('#cAR').onclick = () => openAR(prod.p);
+}
+function setMode(m){
+  const from = mode; mode = m;
+  for (const [k, g] of Object.entries(groups)) g.visible = k === m;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  $('#rail').hidden = m !== 'product'; $('#plan').hidden = m !== 'planner';
+  $('#selTool').classList.toggle('show', m === 'planner' && !!plan.sel);
+  for (const [k, g] of Object.entries(groups)) g.traverse(n => { if (n.isCSS2DObject) n.visible = k === m; });
+  if (from === 'planner' || m === 'planner') resize();
+  closeSheet();
+  fly = null; controls.autoRotate = false;
+  if (m === 'showroom'){
+    scene.background = new THREE.Color('#2a2622');
+    hemi.intensity = 0.22; scene.environmentIntensity = 0.38;
+    const [rw, rd] = SCENE.room;
+    sun.position.set(rw/2 + 3, 3.6, 2.2); sun.target.position.set(0.5, 0, 2.6); sun.intensity = 0.9;
+    Object.assign(sun.shadow.camera, { left:-5, right:5, top:4, bottom:-4, near:0.5, far:16 }); sun.shadow.camera.updateProjectionMatrix();
+    camera.fov = heroFov(); camera.updateProjectionMatrix();
+    controls.minDistance = 0.3; controls.maxDistance = 6; controls.maxPolarAngle = Math.PI * 0.62;
+    chips(`<button class="chip" id="cTour">Эхний байрлал руу</button><button class="chip" id="cAll">Бүх хаалга нээх</button>`);
+    $('#cTour').onclick = () => { const h = SCENE.hero; flyTo(new THREE.Vector3(...h.pos), new THREE.Vector3(...h.target)); };
+    $('#cAll').onclick = e => { const open = !show.items.some(i => i.target); show.items.forEach(i => i.target = open ? 1 : 0); e.target.textContent = open ? 'Бүх хаалга хаах' : 'Бүх хаалга нээх'; };
+    if (from === 'intro') heroView();
+    else { const h = SCENE.hero; flyTo(new THREE.Vector3(...h.pos), new THREE.Vector3(...h.target)); }
+  } else if (m === 'product'){
+    scene.background = new THREE.Color('#f7f4ef');
+    hemi.intensity = 0.5; scene.environmentIntensity = 0.8;
+    sun.position.set(-2.5, 5, 3.5); sun.target.position.set(0, 0.6, 0); sun.intensity = 1.6;
+    Object.assign(sun.shadow.camera, { left:-3, right:3, top:3, bottom:-3, near:0.5, far:15 }); sun.shadow.camera.updateProjectionMatrix();
+    camera.fov = 35; camera.updateProjectionMatrix(); controls.maxPolarAngle = Math.PI * 0.49;
+    showProduct(prod.p, currentGlb(prod.p));
+  } else if (m === 'planner'){
+    scene.background = new THREE.Color('#f7f4ef');
+    hemi.intensity = 0.55; scene.environmentIntensity = 0.75; sun.intensity = 1.5;
+    camera.fov = 40; camera.updateProjectionMatrix(); controls.maxPolarAngle = Math.PI * 0.45;
+    resize(); buildPlanRoom(); planCamera(); chips('');
+  }
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { if (mode !== 'intro') setMode(b.dataset.mode); });
+
+// ================================================================ loop
+// Panels cover part of the screen; shift the picture so the subject sits in the space that is left.
+function uiInsets(){
+  const sheetOpen = $('#sheet').classList.contains('open') || $('#cart').classList.contains('open');
+  if (innerWidth <= 860){
+    let t = 0, b = 0;
+    if (mode === 'product') t = 200;
+    if (sheetOpen) b = $('#sheet').offsetHeight * 0.92;
+    return [0, 0, t, b];
+  }
+  let l = 0, r = 0;
+  if (mode === 'product') l = 264;
+  if (mode === 'planner') l = 304;
+  if (sheetOpen) r = 384;
+  return [l, r, 0, 0];
+}
+const off = { x:0, y:0 };
+function applyOffset(dt){
+  const [l, r, t, b] = uiInsets(), tx = (l - r) / 2, ty = (b - t) / 2;
+  const k = dt ? Math.min(1, dt * 6) : 1;
+  off.x += (tx - off.x) * k; off.y += (ty - off.y) * k;
+  const w = host.clientWidth, h = host.clientHeight;
+  if (Math.abs(off.x) < 0.5 && Math.abs(off.y) < 0.5 && !tx && !ty){ if (camera.view && camera.view.enabled) camera.clearViewOffset(); return; }
+  camera.setViewOffset(w, h, -off.x, off.y, w, h);
+}
+function resize(){
+  // On phones the planner panel takes the lower half, so the 3D view shrinks to the space above it.
+  const shrink = innerWidth <= 860 && mode === 'planner' ? $('#plan').offsetHeight : 0;
+  host.style.bottom = shrink + 'px'; $('#labels').style.bottom = shrink + 'px';
+  const w = host.clientWidth, h = host.clientHeight;
+  renderer.setSize(w, h); labelR.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  if (mode === 'intro' && SCENE) heroView();
+}
+addEventListener('resize', resize);
+controls.addEventListener('start', () => { fly = null; if (mode === 'product' && prod.spin){ prod.spin = false; chipsProduct(); } });
+let last = performance.now();
+renderer.setAnimationLoop(now => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  for (const it of animated) stepOpen(it, dt);
+  if (fly){
+    fly.t = Math.min(1, fly.t + dt / fly.dur); const k = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - (-2 * fly.t + 2) ** 3 / 2;
+    camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.t0, fly.t1, k);
+    if (fly.t >= 1) fly = null;
+  }
+  controls.autoRotate = mode === 'product' && prod.spin && !fly;
+  if (fovAnim){
+    fovAnim.t = Math.min(1, fovAnim.t + dt / 1.6);
+    if (fovAnim.t > 0.45){ const k = (fovAnim.t - 0.45) / 0.55, e = k * k * (3 - 2 * k); camera.fov = fovAnim.a + (86 - fovAnim.a) * e; camera.updateProjectionMatrix(); }
+    if (fovAnim.t >= 1) fovAnim = null;
+  }
+  applyOffset(dt); controls.update(); clampRoom();
+  renderer.render(scene, camera); labelR.render(scene, camera);
+});
+
+// ================================================================ start
+(async () => {
+  SCENE = await fetch('scene.json').then(r => r.json());
+  $('#intro').style.backgroundImage = `url(img/hero.webp)`;
+  resize();
+  setupProductStage(); buildRail(); buildAddList(); saveCart();
+  groups.showroom.visible = true; heroView();
+  try {
+    await buildShowroom();
+    await Promise.all(['shoe100', 'side', 'hall'].map(loadGLB));
+  } catch (e) { console.error(e); $('#enter').textContent = 'Ачааллахад алдаа гарлаа'; return; }
+  const enter = $('#enter'); enter.disabled = false; enter.textContent = 'Шоурум руу орох →';
+  $('#prog').style.width = '100%';
+  enter.onclick = () => { $('#intro').classList.add('gone');
+    if (camera.aspect < 1) fovAnim = { t:0, a:0 };
+    setMode('showroom'); if (fovAnim) fovAnim.a = camera.fov; setTimeout(() => toast('Бараан дээр дарж үзээрэй · шалан дээр дарж алхана'), 900); };
+  // Add two pieces to the planner so it is not empty on first visit.
+  await addPlanItem(byId.wardrobe); await addPlanItem(byId.bed); selectPlan(null);
+})();
+</script>
+</body>
+</html>

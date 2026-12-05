@@ -15,8 +15,10 @@ const SECTIONS: Section[] = [
     ["This site introduces ProperTech’s services. Nothing on it is a binding offer. The scope, price and timeline of any project are agreed separately in a written contract, and that contract takes priority over this page."],
     ["Энэ сайт ProperTech-ийн үйлчилгээг танилцуулна. Сайт дээрх зүйлс заавал биелүүлэх санал биш. Аливаа төслийн хүрээ, үнэ, хугацааг тусдаа бичгээр байгуулсан гэрээгээр тохирох бөгөөд тэр гэрээ энэ хуудаснаас давуу хүчинтэй."]],
   ["Demos and images", "Демо болон зургууд",
-    ["The demos and renders show what our websites can do. They are illustrations of example projects, not exact representations of any real property, and they are not an offer to sell any apartment or building."],
-    ["Демо болон рендер зургууд нь манай вэбсайт юу хийж чадахыг харуулна. Эдгээр нь жишээ төслийн дүрслэл бөгөөд аливаа бодит үл хөдлөх хөрөнгийг яг таг харуулаагүй, ямар нэг байр, барилга худалдах санал биш."]],
+    ["The demos and renders show what our websites can do. They are example projects: the furniture, materials, prices, sizes and apartments shown in them are illustrations, not exact representations of any real product or property, and nothing in a demo is an offer to sell furniture, materials, an apartment or a building.",
+     "Using a demo’s cart, room planner or material calculator does not place an order with ProperTech."],
+    ["Демо болон рендер зургууд нь манай вэбсайт юу хийж чадахыг харуулна. Эдгээр нь жишээ төсөл бөгөөд тэнд харагдах тавилга, материал, үнэ, хэмжээ, байр нь дүрслэл юм. Аливаа бодит бараа, үл хөдлөх хөрөнгийг яг таг харуулаагүй бөгөөд демо дээрх юу ч тавилга, материал, байр, барилга худалдах санал биш.",
+     "Демоны сагс, өрөө төлөвлөгч, материалын тооцоолуурыг ашигласнаар ProperTech-д захиалга өгсөнд тооцогдохгүй."]],
   ["Ownership", "Өмчлөх эрх",
     ["The text, 3D renders, demos, code and logo on this site belong to ProperTech or are used with permission. Please don’t copy or reuse them without our written permission."],
     ["Энэ сайт дээрх текст, 3D рендер, демо, код болон лого нь ProperTech-ийн өмч эсвэл зөвшөөрөлтэйгөөр ашиглагдаж байна. Бидний бичгээр өгсөн зөвшөөрөлгүйгээр хуулбарлах, дахин ашиглахгүй байхыг хүсье."]],
@@ -33,15 +35,15 @@ const SECTIONS: Section[] = [
     ["This agreement is governed by the laws of Mongolia."],
     ["Энэхүү нөхцөлд Монгол Улсын хууль тогтоомж үйлчилнэ."]],
   ["Changes and contact", "Өөрчлөлт ба холбоо барих",
-    [`We may update this agreement; the date at the top shows the latest version. Questions: ${EMAIL}, +976 ${PHONES[0]} / +976 ${PHONES[1]}.`],
-    [`Бид энэ нөхцөлийг шинэчилж болох бөгөөд дээрх огноо хамгийн сүүлийн хувилбарыг заана. Асуулт байвал: ${EMAIL}, +976 ${PHONES[0]} / +976 ${PHONES[1]}.`]],
+    [`We may update this agreement; the date at the top shows the latest version. Questions: ${EMAIL}, ${PHONES.map(p => `+976 ${p}`).join(" / ")}.`],
+    [`Бид энэ нөхцөлийг шинэчилж болох бөгөөд дээрх огноо хамгийн сүүлийн хувилбарыг заана. Асуулт байвал: ${EMAIL}, ${PHONES.map(p => `+976 ${p}`).join(" / ")}.`]],
 ];
 
 export default function Terms() {
   return (
     <Legal
       title={["User Agreement", "Үйлчилгээний нөхцөл"]}
-      updated="2026-11-09"
+      updated="2026-12-05"
       intro={["These terms apply to everyone who visits the ProperTech website.",
                "Энэхүү нөхцөл нь ProperTech-ийн вэбсайтад зочилж буй бүх хүнд хамаарна."]}
       sections={SECTIONS}
