@@ -16,9 +16,10 @@ export type SurveyState =
   | { status: "error"; field: "business" | "needs" | "name" | "phone" | "email" | "send" }
   | { status: "done" };
 
-// Labels for the email body; the form shows its own bilingual labels
-const BUSINESS_MN: Record<string, string> = { developer: "Барилгын компани", furniture: "Тавилгын дэлгүүр", materials: "Интерьерийн материал", other: "Бусад" };
-const NEED_MN: Record<string, string> = { showroom: "3D шоурум", planner: "Өрөө төлөвлөгч", decorator: "Интерьер чимэглэгч", twin: "Дижитал ихэр", tour: "360° аялал", advice: "Зөвлөгөө" };
+// Labels for the email body, worded exactly as the form's options (Survey.tsx), Mongolian then English, so the
+// email reads the same whichever language the visitor used.
+const BUSINESS_MN: Record<string, string> = { developer: "Барилгын компани (Property developer)", furniture: "Тавилгын дэлгүүр (Furniture store)", materials: "Интерьерийн материал (Interior materials)", other: "Бусад (Something else)" };
+const NEED_MN: Record<string, string> = { showroom: "3D шоурум (3D showroom)", planner: "Өрөө төлөвлөгч (Room planner)", decorator: "Интерьер чимэглэгч (Interior decorator)", twin: "Цогцолборын дижитал ихэр (Digital twin of a complex)", tour: "360° аялал (360° tour)", advice: "Мэдэхгүй байна, зөвлөгөө авъя (Not sure yet, advise me)" };
 
 export async function sendSurvey(_prev: SurveyState, form: FormData): Promise<SurveyState> {
   if (String(form.get("website") ?? "")) return { status: "done" }; // honeypot: bots fill every field; pretend it worked
@@ -41,14 +42,18 @@ export async function sendSurvey(_prev: SurveyState, form: FormData): Promise<Su
   if (!key) { console.error("[survey] RESEND_API_KEY is not set; nothing was sent"); return { status: "error", field: "send" }; }
 
   const text = [
-    `Бизнес: ${BUSINESS_MN[business]}`,
-    `Хэрэгтэй: ${needs.map(n => NEED_MN[n]).join(", ")}`,
+    "Та ямар бизнес эрхэлдэг вэ? / What kind of business are you?",
+    `  → ${BUSINESS_MN[business]}`,
+    "",
+    "Танд юу хэрэгтэй вэ? / What do you need?",
+    ...needs.map(n => `  → ${NEED_MN[n]}`),
+    "",
     `Нэр: ${name}`,
     `Утас: ${phone}`,
-    email && `Имэйл: ${email}`,
-    company && `Байгууллага: ${company}`,
-    note && `\nНэмэлт:\n${note}`,
-  ].filter(Boolean).join("\n");
+    email ? `Имэйл: ${email}` : null,
+    company ? `Байгууллага: ${company}` : null,
+    note ? `\nНэмэлт:\n${note}` : null,
+  ].filter((l): l is string => l !== null).join("\n"); // null = an optional answer left empty; "" spacers stay
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
