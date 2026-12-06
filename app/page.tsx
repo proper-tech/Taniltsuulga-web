@@ -16,9 +16,9 @@ import Motion from "./Motion";
 import { T } from "./lang";
 import { EMAIL, PHONES, INSTAGRAM, SiteHeader, Footer } from "./parts";
 
-// The digital-twin showcase (a separate Next.js app, shown unnamed) is not linked: it is not deployed yet and its
-// old link pointed at a dev server on one Mac. Until it has a public address the developers tab asks for a
-// walkthrough instead (2026-12-06, owner). When it is deployed, give that solution a `demo` again.
+// The digital-twin showcase is a separate Next.js app with its own public address (COMPLEX below, 2026-12-06,
+// owner); the developers tab opens it in a new tab. The address and the site itself carry the client's name:
+// the owner chose to link it all the same, and nothing on this site spells that name out.
 // The decorator and furniture demos are static copies of github.com/proper-tech/Interior- and
 // github.com/proper-tech/furniture (their site/ folders, 2026-12-04) under public/demos/, so they deploy with
 // this app. Next does not serve a folder's index.html for "/demos/x/", hence the explicit index.html.
@@ -28,6 +28,7 @@ import { EMAIL, PHONES, INSTAGRAM, SiteHeader, Footer } from "./parts";
 // A fresh re-copy brings the real Messenger link back: re-apply that patch every time.
 const INTERIOR = "/demos/interior/index.html";
 const FURNITURE = "/demos/furniture/index.html";
+const COMPLEX = "https://sebotse-seven.vercel.app/";
 
 type L = [string, string]; // [English, Mongolian]
 
@@ -74,7 +75,7 @@ const SOLUTIONS: Solution[] = [
       ["Take a 360° tour of every apartment", "Байр бүрээр 360°-аар аялах"],
       ["Compare two apartments side by side", "Хоёр байрыг зэрэгцүүлж харьцуулах"],
     ],
-    cta: { href: "/?need=twin#contact", label: ["Ask for a walkthrough", "Танилцуулга хүсэх"] } },
+    demo: { href: COMPLEX, label: ["Open the complex demo", "Цогцолборын демо нээх"] } },
 ];
 
 // How a project runs. Steps 1-2 are the confirmed "built in-house from real drawings and products"; step 3 is
@@ -120,8 +121,8 @@ const FAQ: { q: L; a: L }[] = [
     a: ["It keeps your site online and maintained after launch. The setup fee covers building it; we quote both after seeing your project.",
         "Нээсний дараа сайтыг тань онлайнд ажиллуулж, арчлахад зориулагдана. Тохируулгын төлбөр нь бүтээх ажлыг хамарна; хоёуланг нь төслийг тань харсны дараа үнэлнэ."] },
   { q: ["Can I try it before talking to you?", "Ярилцахаасаа өмнө туршиж үзэж болох уу?"],
-    a: ["Yes. The furniture and interior demos on this page are working sites; open them in your browser, nothing to install.",
-        "Болно. Энэ хуудсан дахь тавилга, интерьерийн демо бол ажиллаж буй сайт; хөтөч дээрээ нээгээд үзээрэй, юу ч суулгах шаардлагагүй."] },
+    a: ["Yes. The furniture, interior and complex demos on this page are working sites; open them in your browser, nothing to install.",
+        "Болно. Энэ хуудсан дахь тавилга, интерьер, цогцолборын демо бол ажиллаж буй сайт; хөтөч дээрээ нээгээд үзээрэй, юу ч суулгах шаардлагагүй."] },
 ];
 
 export default function Home() {

@@ -36,7 +36,7 @@ Interactive 3D built in-house from the client's real drawings and real products,
   - **Interior decorator**: `public/demos/interior/` (copy of github.com/proper-tech/Interior-): wall panels × floors × day/evening in a live three.js room and 24 Cycles renders, plus a material calculator.
   - **Furniture showroom & room planner**: `public/demos/furniture/` (copy of github.com/proper-tech/furniture): walk-through showroom, each product in 3D with dimensions, AR on phones, room planner with fit/collision/door-clearance checks, cart to Messenger.
   - **360° virtual tour**: runs only on this Mac (`http://localhost:8930/tour.html`).
-  - **Residential-complex digital twin**: separate Next.js app (~/Desktop/Sebotse), 3D floor picker, 2D/3D plans, window views, 360° tour of every apartment, compare two apartments; not linked from the site since 2026-12-06 (it has no public address yet; the developers tab asks for a walkthrough instead).
+  - **Residential-complex digital twin**: separate Next.js app (~/Desktop/Sebotse), 3D floor picker, 2D/3D plans, window views, 360° tour of every apartment, compare two apartments; public at https://sebotse-seven.vercel.app/; the developers tab and the footer open it in a new tab (2026-12-06, owner).
 - Pricing model: a setup fee plus a monthly service fee (confirmed 2026-12-05). Amounts are not published: "pricing on request".
 - Stack: Next.js 16 App Router, plain CSS (no Tailwind), static/prerendered, no new dependencies without the owner's approval (approved 2026-12-06 for the two 3D animations: `three`, `@react-three/fiber`; and `@vercel/analytics` for cookieless visit counts).
 
@@ -52,7 +52,7 @@ Interactive 3D built in-house from the client's real drawings and real products,
 - Demo UI captures on the homepage (2026-12-05, client branding cropped out): `public/img/ui-room-planner.jpg`, `public/img/ui-calculator.jpg`, `public/img/ui-floor-plan.jpg`.
 - Removed in the 2026-12-05 redesign: the skyscraper hero film (`public/video/story-*.mp4`, in git history), the 360° living-room still `public/img/tour-living.jpg` (in git history) and the complex aerial `public/img/sebotse-aerial.webp` (never committed; its source is `~/Desktop/Sebotse/public/media/renders/aerial-gold.webp`).
 - Confirmed true claims: models are built in-house from real drawings and real products; it works before the thing is built (off-plan).
-- **No client may be named yet** (2026-12-05): not Silver тавилга, not Ширхэг, not Sebotse/Tenger Residence. Show the work anonymously.
+- **No client may be named yet** (2026-12-05): not Silver тавилга, not Ширхэг, not Sebotse/Tenger Residence. Show the work anonymously. Exception (2026-12-06, owner): the complex demo link goes to the client's own branded site, so that link does show the name; this site's own text still does not.
 - No testimonials, client logos, usage numbers or published prices exist. Do not invent any.
 
 ## Product Principles

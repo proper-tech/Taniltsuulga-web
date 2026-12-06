@@ -83,10 +83,11 @@ export function SiteHeader() {
 }
 
 // Footer: logo and one line on what we do, link columns, then the EN/MN switch and the policies.
-// The demo column links straight to the two demos this site hosts (the complex demo still runs only on this Mac).
+// The demo column links straight to the two demos this site hosts and to the complex demo at its own address.
 const FOOT_DEMOS: [string, string, string][] = [
   ["/demos/furniture/index.html", "Furniture demo", "Тавилгын демо"],
   ["/demos/interior/index.html", "Interior demo", "Интерьерийн демо"],
+  ["https://sebotse-seven.vercel.app/", "Complex demo", "Цогцолборын демо"],
 ];
 export function Footer() {
   return (
