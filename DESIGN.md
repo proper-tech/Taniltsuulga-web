@@ -156,7 +156,7 @@ components:
 
 A near-black bench with the real thing set on it under good light. The page is the dark, precise product site of its category, played straight at the craft level of Matterport, Vercel and Linear: the ground recedes, the type is clean and tight, and the only full colour on screen belongs to the renders and demo captures, which are the product shots. Nothing is decorative. Every frame on the page holds something real from a working demo.
 
-Density is calm and wide: one 1200px column, generous section padding that grows with the viewport, and content that alternates between a centred hero, mirrored picture-and-text rows, and simple three-up grids. Depth comes from two things only: lifted panels a step lighter than the ground, and one soft offset shadow under product frames. The one hands-on moment is in the hero: dragging across the before/after slider shows the same real Cycles room in two finishes. Everything else arrives with a single restrained fade-up.
+Density is calm and wide: one 1200px column, generous section padding that grows with the viewport, and content that alternates between a centred hero, mirrored picture-and-text rows, and simple three-up grids. Depth comes from two things only: lifted panels a step lighter than the ground, and one soft offset shadow under product frames. Two 3D moments say what the company does (2026-12-06, owner): in the hero a real product model is drawn as lines, built solid and can be dragged round; beside the how-it-works steps an isometric room assembles as the visitor scrolls. The before/after slider of two real Cycles renders lives in the interiors tab. Everything else arrives with a single restrained fade-up.
 
 The site is bilingual, Mongolian first. Every visible string is rendered in both languages and the inactive one is hidden by `html[lang]`, so layout must hold for both, and Mongolian, which runs about 15% longer, takes slightly smaller headings.
 
@@ -166,7 +166,7 @@ The site is bilingual, Mongolian first. Every visible string is rendered in both
 - Geist for everything, Latin and Cyrillic, weights 400 / 500 / 600 only.
 - Product frames: thin border, 14px corners, soft offset shadow, natural proportions for UI captures.
 - Pill buttons; solid blue primary, hairline secondary.
-- One hands-on moment (the hero's before/after slider) plus one fade-up reveal, the reveal off under reduced motion.
+- Two 3D stages (hero model, scroll-built room), the before/after slider in the interiors tab, and one fade-up reveal; all still under reduced motion.
 
 ## Colors
 
@@ -222,7 +222,7 @@ A single centred container (max 1200px) with side gutters of 40px, 24px under 60
 
 Sections breathe on a fluid scale: clamp(96px, 12vw, 160px) top and bottom for Solutions, Packages and Contact; clamp(80px, 10vw, 136px) for the How-it-works band. Section heads sit 56px above their grids. Inside components the rhythm is small and regular: 10px between list items, 12px between buttons, 14–20px inside cards, 28px card padding.
 
-Compositions used: a centred hero head over a full-width product frame holding the before/after slider; a tabbed showcase (7:5 picture and text) for the three kinds of business; a 5:7 text-and-3D-viewer pair; three-up step and plan grids; a 5:7 FAQ split; a 5:7 contact split (heading, lead and contact lines beside the survey). Responsive steps: 60rem (nav folds into the phone menu; tabs stack full width; showcase, try-it, plans, FAQ and contact go one column), 50rem (steps stack), 40rem (hero slider goes 4:3, survey fields go one column), 30rem (contact lines and footer go single column).
+Compositions used: a centred hero head over a full-width product frame holding the 3D model; a tabbed showcase (7:5 picture and text) for the three kinds of business; a 7:5 sticky room stage beside the three steps; three-up step and plan grids; a 5:7 FAQ split; a 5:7 contact split (heading, lead and contact lines beside the survey). Responsive steps: 60rem (nav folds into the phone menu; tabs stack full width; showcase, try-it, plans, FAQ and contact go one column), 50rem (steps stack), 40rem (hero slider goes 4:3, survey fields go one column), 30rem (contact lines and footer go single column).
 
 **The Natural Proportions Rule.** Demo UI captures render at their own aspect ratio with `height: auto`; never force a ratio or `object-fit: cover` on them, because cropping cuts their text. Only the hero's render view has a fixed ratio (16:9, 4:3 on phones), because the renders are photographs made for it.
 
@@ -259,9 +259,10 @@ Quiet, confident pills.
 - **Style:** list items in Body Silver, 28px left indent, 10px apart; before each, a drawn tick (10×5px, two 1.75px Signal Blue strokes rotated -45°). Used for "what your customers can do" and "setup builds" lists. No icon glyphs.
 
 ### Product frame (hero signature)
-- **Structure:** Panel Graphite, 1px Reading Hairline, 14px corners, Product lift shadow. A 38px top bar with three 10px dots (#2b2f36) and a Small-label caption ("propertech · interior"); inside it the before/after slider at 16:9 (4:3 under 40rem); a centred Muted caption below the frame.
-- **Before/after slider (2026-12-06, replaced the swatch dock):** two real interior renders of the same room stacked, the top one clipped to the slider value. A 2px white divider, a 40px white circle handle with a drawn double chevron and the Product lift shadow, Bench Black 72% labels in the bottom corners naming each finish. The control is an invisible native range input over the whole picture (drag, click, touch, arrow keys); its focus ring shows on the handle. The renders load eagerly; they are the first screen.
-- **Motion:** none of its own: the divider follows the pointer. It is the page's one hands-on moment.
+- **Structure:** Panel Graphite, 1px Reading Hairline, 14px corners, Product lift shadow. A 38px top bar with three 10px dots (#2b2f36) and a Small-label caption ("propertech · furniture"); inside it the 3D stage at 16:9 (4:3 under 40rem), its box reserved in CSS so nothing shifts; a centred Muted caption below the frame.
+- **3D model, "wireframe to reality" (2026-12-06, `app/three/HeroStage.tsx` + `HeroModel.tsx`):** the furniture demo's own bed (`public/models/bed.glb`) on a near-black bench (#0a0b0e) with a faint neutral pool of light. Its edges draw in as thin Paper White lines from the floor up (1.5s), then a horizontal plane rises through it (2.4s): solid, lit and textured below, lines above. It then turns slowly (0.2 rad/s), leans a few degrees toward the mouse, and a horizontal drag turns it; vertical swipes scroll the page. No blue, no glow, no bloom. The three.js chunk loads when the browser is idle and rendering stops off screen; pixel ratio is capped at 2 (1.5 under 60rem). Reduced motion: one still frame of the finished model. No WebGL: the demo's studio render of the bed.
+- **Before/after slider (now the picture of the Showcase's "Interior materials" tab, 16:9, 4:3 under 40rem, Reading Hairline border, 14px corners, Product lift shadow):** two real interior renders of the same room stacked, the top one clipped to the slider value. A 2px white divider, a 40px white circle handle with a drawn double chevron and the Product lift shadow, Bench Black 72% labels in the bottom corners naming each finish. The control is an invisible native range input over the whole picture (drag, click, touch, arrow keys); its focus ring shows on the handle. The renders load lazily.
+- **Motion:** none of its own: the divider follows the pointer.
 
 ### Shots (solution pictures)
 - **Style:** demo UI captures in a Panel Graphite box, Reading Hairline border, 14px corners, Product lift shadow, natural proportions.
@@ -278,11 +279,6 @@ Quiet, confident pills.
 - **Panel:** a 7fr shot (see Shots) beside 5fr text: Section-sub title, Body Silver lead at Lead size, a check list, one primary button into the demo. One column under 60rem, where the tablist becomes a full-width 10px-cornered stack.
 - **Behaviour:** ARIA tabs: arrow keys, Home and End move between tabs; only the active tab is tabbable; inactive panels are in the HTML but `hidden`.
 
-### Try-it pair (3D product + before/after)
-- **Layout:** a two-column grid on Night Panel (24px gap), each with a 1.375rem title, a Body Silver line and a 4:3 frame (Reading Hairline border, 14px corners). One column under 60rem.
-- **3D product:** Google model-viewer 4.4.0 (jsDelivr, injected only when the block is within 400px of the screen) showing `public/models/bed.glb` on a light studio ground (#eceae6, the demo render's own backdrop), auto-rotating at 18deg/s after 800ms, camera controls, AR on phones; the demo's studio render is the poster. A Panel Graphite caption bar below: product and size left, Muted gesture hint right.
-- **Before/after:** two real renders stacked; the top one clipped to the slider value. A 2px white divider, a 40px white circle handle with a drawn double chevron (Product lift shadow), Bench Black 72% tags in the bottom corners. The control is an invisible native range input over the whole frame (drag, click, touch, arrow keys); its focus ring shows on the handle.
-
 ### FAQ
 - **Layout:** 5fr heading beside a 7fr list (one column under 60rem); native `<details>` rows between hairlines, 20px vertical padding, question at 1.125rem/500 with a drawn chevron that turns over 0.25s; Signal Blue question on hover; Body Silver answer to 62ch.
 
@@ -294,6 +290,7 @@ Quiet, confident pills.
 
 ### Steps
 - **Style:** a Reading Hairline rule on top, 24px above a 32px circle numeral (Reading Hairline outline, Signal Blue tabular figures at 600), then Step title and Body Silver copy. The number carries the real order of the work.
+- **Room stage, "the room assembles itself" (2026-12-06, `app/three/RoomStage.tsx` + `RoomAssembly.tsx`):** a 4:3 Panel Graphite frame (Reading Hairline, 14px corners, Product lift shadow) holding an isometric room built from primitives in matte clay neutrals. One timeline follows the three steps: the floor plan is drawn in Paper White lines; the floor fills and two walls rise; rug, sofa, table, lamp and plant drop in with soft shadows; then the back wall turns sage, the floor oak and the lamp comes on. From 60rem up the stage is `position: sticky` beside a column of tall steps (46vh each) and the timeline is scrubbed by the scroll; the current step stays full strength and the other two dim to 60%. Below 60rem the stage sits above the steps and plays once (6s) when it comes into view. It draws only when its progress changes. Reduced motion: the finished room, one frame.
 
 ### Navigation
 - **Header:** sticky, 64px, 72% Bench Black with `saturate(1.4) blur(14px)`, hairline below. Logo (mark 26px + "ProperTech" at 600, 1.0625rem) left, links centred (Muted, UI type, 28px apart, Paper White on hover), small primary button right.
@@ -305,7 +302,7 @@ Quiet, confident pills.
 
 ### Language switch
 - **Style:** a pill outlined in Reading Hairline with 3px inner padding holding EN / MN pill buttons (44px min width, 32px high, Small label at 500, Muted).
-- **Active (`aria-pressed`):** Control Graphite fill, Paper White label. It lives only in the footer and remembers the choice.
+- **Active (`aria-pressed`):** Control Graphite fill, Paper White label. It lives in the header (in the phone menu under 60rem) and in the footer, and remembers the choice.
 
 ### Contact lines
 - **Style:** a definition list of rows on a 7rem : 1fr grid, 18px vertical padding, hairlines between; Muted labels, values at 1.125rem. Links have no underline at rest and turn Signal Blue and underlined on hover.
@@ -316,6 +313,21 @@ Quiet, confident pills.
 ### Focus and selection
 - **Focus:** every focusable element gets a 2px Signal Blue outline, 3px offset, 4px radius, on `:focus-visible` only.
 - **Selection:** text selection is Action Blue at 45% with white text; the caret is Signal Blue.
+
+### Interaction layer (2026-12-06, owner)
+Short responses on the things people touch; the last block of `globals.css`, with the behaviour in `Motion.tsx`, `Showcase.tsx`, `Compare.tsx` and `app/three/`. Entrances fill `backwards` only, so the resting state is always the plain page. Hover effects are mouse-only. All of it stops under reduced motion.
+- **Header:** the link of the section crossing mid-screen gets `aria-current` and a 1.5px Paper White underline that grows from the left (Signal Blue text in the phone menu); a 1px white-alpha line along the header's bottom edge shows how far down the page the visitor is (CSS scroll timeline, where supported).
+- **Hero:** headline, lead, button and frame slide up 14px from 40% opacity, 60ms apart (never from fully transparent: that delays the measured headline paint). A "Drag to turn" pill fades in over the model once it is built and leaves at the first touch.
+- **Buttons:** 1px lift under the mouse, 1px press nudge.
+- **Business tabs:** a Control Graphite pill slides to the selected tab (0.45s); the panel's picture fades in and its heading, lead, list lines and button step in 50ms apart.
+- **Before/after slider:** the first time it is seen the divider sways once to each side (1.5s) to show it moves; any touch cancels it. The handle grows 10% under the mouse.
+- **Room stage:** a horizontal drag swings the room up to about 30° and it eases back. From 60rem up a 2px rail beside the steps fills in Signal Blue with the scroll. Where the room plays by itself, a "Replay" pill (44px, Bench Black 72%) appears when it has finished.
+- **Package cards:** 4px lift and a Reading Hairline border under the mouse, with a faint neutral sheen (6% white) that follows the pointer. No shadow, no colour.
+- **Questions:** answers open and close over 0.4s where the browser can animate to a natural height; elsewhere at once.
+- **Survey:** chips give 3% under the finger; the thank-you card rises in.
+- **Reveals:** blocks entering together follow each other 90ms apart.
+
+**Strength pass (2026-12-06, owner: "make the effects stronger"), which overrides the smaller figures above and in "Scroll reveal":** reveals travel 48px from 97% scale, 130ms apart; the hero parts slide 36px; buttons lift 2px and swell 3%; tab panels slide in from the sides (picture from the left, text from the right); the slider hint sways 24% each way over 2.2s; the current step moves 10px forward with a filled Signal Blue numeral while the others dim to 38%; the step rail and the header's progress line are Signal Blue (3px and 2px); package cards lift 10px and take the shots' Signal Blue hover border with a 13% sheen (the card tilt and the light band on buttons were tried and removed the same day); an open question turns Signal Blue and questions indent 10px under the mouse; a chosen survey chip pops 8%; the hero model turns faster (0.3 rad/s) and leans further toward the mouse, and the room leans toward a hovering mouse.
 
 ### Scroll reveal
 - **Behaviour:** blocks marked `data-reveal` rise 18px and fade in over 0.9s on the house ease as they enter (8% bottom margin), once. The hidden state exists only under `html.js-motion`, which the pre-paint script adds unless the visitor asked for reduced motion, with a 4s failsafe; without JS everything is simply there. Under reduced motion all transitions and smooth scrolling collapse to near zero.
@@ -328,7 +340,7 @@ Quiet, confident pills.
 - **Do** set everything in Geist at 400 / 500 / 600 with tight negative tracking on headings (-0.02em to -0.038em).
 - **Do** write every visible string in both languages through `<T en mn>` and size containers for the longer Mongolian line; scale Mongolian h1 by 0.86 and h2 by 0.92.
 - **Do** show demo UI captures at their natural proportions in a hairline frame with 14px corners and the Product lift shadow.
-- **Do** keep motion to the hover lift on shots and the one fade-up reveal (18px, 0.9s), both on cubic-bezier(0.16, 1, 0.3, 1), and both gated by reduced motion.
+- **Do** keep motion to the two 3D stages, the hover lift on shots, the fade-up reveal (18px, 0.9s, cubic-bezier(0.16, 1, 0.3, 1)) and the interaction layer below, all gated by reduced motion.
 - **Do** give standard buttons, tabs, survey chips and the menu toggle a 44px minimum height; the header's small button (36px) and the language switch (32px high, 44px wide) are the only smaller targets, not a pattern to extend.
 
 ### Don't:
@@ -337,5 +349,5 @@ Quiet, confident pills.
 - **Don't** force an aspect ratio or `object-fit: cover` on UI screenshots; it cuts their text.
 - **Don't** put a label or eyebrow over a heading; name the audience at the start of the lead instead.
 - **Don't** add shadows to cards, tabs or steps; shadows belong to product pictures.
-- **Don't** add a new animation beside the shot hover and the fade-up, or hide content in a way that depends on JavaScript running.
+- **Don't** add a third 3D stage, or motion that is not a response to something the visitor did or a guide to where they are; and never hide content in a way that depends on JavaScript running.
 - **Don't** colour the interface with anything but the neutrals and the one blue; colour comes from the renders.

@@ -1,5 +1,6 @@
 // Privacy Policy. Written to match what the site actually does today: one form (the project survey, sent by
-// email through Resend, 2026-12-05), no accounts, analytics or tracking cookies; one localStorage key for the
+// email through Resend, 2026-12-05), no accounts or tracking cookies; cookieless visit counting through Vercel
+// Web Analytics (added 2026-12-06, owner); one localStorage key for the
 // language. The demos under public/demos/ (added 2026-12-04)
 // load three.js from cdn.jsdelivr.net and fonts from fonts.googleapis.com, and the furniture demo keeps its cart
 // in localStorage; the "Demo pages" section and the second "Stored in your browser" paragraph cover that.
@@ -20,10 +21,12 @@ const SECTIONS: Section[] = [
     [`ProperTech is a studio in Ulaanbaatar, Mongolia, that builds interactive 3D websites and platforms for furniture stores, interior-material sellers and property developers. ${CONTACT_EN}`],
     [`ProperTech бол Монгол Улсын Улаанбаатар хотод байрладаг, тавилгын дэлгүүр, интерьерийн материалын борлуулагч, үл хөдлөх хөрөнгийн бүтээн байгуулагчдад интерактив 3D вэбсайт, платформ хийдэг студи юм. ${CONTACT_MN}`]],
   ["What we collect", "Бид ямар мэдээлэл цуглуулдаг вэ",
-    ["This website has no sign-up, no advertising and no analytics or tracking cookies. Browsing it does not give us your name, email or phone number.",
+    ["This website has no sign-up, no advertising and no tracking cookies. Browsing it does not give us your name, email or phone number.",
+     "We count visits with Vercel Web Analytics, a service of our hosting provider Vercel. It sets no cookies and does not identify you: it records the page opened, the site you came from, the country, and the kind of device and browser, plus two anonymous events (a demo was opened; a survey was sent). We use these totals only to see how the site is used.",
      "The one form is the project survey at the bottom of the homepage. If you send it, we receive your answers (your kind of business and what you need), your name and phone number, and your email, company and note if you give them. They reach us as an email sent through Resend (resend.com), an email delivery service, which processes them only to deliver that email.",
      "If you contact us by email, phone or Instagram, we receive what you choose to send: usually your name, contact details, company and information about your project."],
-    ["Энэ вэбсайтад бүртгэл, зар сурталчилгаа, аналитик болон хянах күүки байхгүй. Сайтыг үзэхэд таны нэр, имэйл, утасны дугаар бидэнд ирэхгүй.",
+    ["Энэ вэбсайтад бүртгэл, зар сурталчилгаа, хянах күүки байхгүй. Сайтыг үзэхэд таны нэр, имэйл, утасны дугаар бидэнд ирэхгүй.",
+     "Бид сайтын хандалтыг хостинг үйлчилгээ үзүүлэгч Vercel-ийн Vercel Web Analytics-ээр тоолдог. Энэ нь күүки ашигладаггүй бөгөөд таныг таньдаггүй: нээсэн хуудас, ирсэн сайт, улс, төхөөрөмж болон хөтчийн төрөл, мөн нэргүй хоёр үйлдлийг (демо нээсэн; асуулга илгээсэн) бүртгэнэ. Эдгээр нийт тоог бид зөвхөн сайтыг хэрхэн ашиглаж байгааг харахад хэрэглэнэ.",
      "Сайт дахь цорын ганц маягт бол нүүр хуудасны доод талын төслийн асуулга. Үүнийг илгээвэл таны хариулт (бизнесийн төрөл, танд хэрэгтэй зүйл), нэр, утасны дугаар, мөн бөглөсөн бол имэйл, байгууллага, нэмэлт тайлбар бидэнд ирнэ. Эдгээр нь имэйл илгээх үйлчилгээ Resend (resend.com)-ээр дамжин имэйлээр ирэх бөгөөд Resend үүнийг зөвхөн тэр имэйлийг хүргэхэд боловсруулна.",
      "Та бидэнтэй имэйл, утас эсвэл Instagram-аар холбогдвол таны илгээхээр сонгосон мэдээлэл бидэнд ирнэ: ихэвчлэн нэр, холбоо барих мэдээлэл, байгууллага болон төслийн тухай мэдээлэл."]],
   ["Stored in your browser", "Таны хөтөчид хадгалагдах зүйл",
@@ -58,7 +61,7 @@ export default function Privacy() {
   return (
     <Legal
       title={["Privacy Policy", "Нууцлалын бодлого"]}
-      updated="2026-12-05"
+      updated="2026-12-06"
       intro={["This policy explains what information ProperTech collects through this website and how we use it.",
                "Энэхүү бодлого нь ProperTech энэ вэбсайтаар дамжуулан ямар мэдээлэл цуглуулж, хэрхэн ашигладгийг тайлбарлана."]}
       sections={SECTIONS}

@@ -7,6 +7,7 @@ import { useActionState, useEffect, useState } from "react";
 import { sendSurvey, type SurveyState } from "./actions/survey";
 import { T } from "./lang";
 import { PHONES } from "./parts";
+import { track } from "@vercel/analytics";
 
 type L = [string, string];
 const BUSINESS: [string, L][] = [
@@ -52,6 +53,9 @@ export default function Survey() {
     const need = new URLSearchParams(location.search).get("need");
     if (need && NEEDS.some(([id]) => id === need)) setValues(v => (v.needs.includes(need) ? v : { ...v, needs: [...v.needs, need] }));
   }, []);
+
+  // counted once per sent survey (Vercel Web Analytics, no personal data: only that one was sent)
+  useEffect(() => { if (state.status === "done") track("survey_sent"); }, [state.status]);
 
   if (state.status === "done") {
     return (

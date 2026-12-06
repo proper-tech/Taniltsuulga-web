@@ -1,26 +1,24 @@
 // ProperTech homepage. Redesign 2026-12-05: the dark product-site standard (quality bar Matterport, Vercel,
 // Linear), for the new concept: interactive 3D for furniture stores, interior-material sellers and property
-// developers. Static server component; client JS: the hero's before/after slider (Compare), the business tabs
-// (Showcase), the survey (Survey), the scroll reveals (Motion), the phone menu
-// and the EN/MN switch. (2026-12-06, owner: the slider replaced the hero's swatch frame.)
+// developers. Static server component; client JS: the hero's 3D model (three/HeroStage), the business tabs
+// (Showcase, which now holds the before/after slider in its interiors tab), the scroll-driven room beside the
+// steps (three/RoomStage), the survey (Survey), the scroll reveals (Motion), the phone menu and the EN/MN switch.
+// (2026-12-06, owner: two 3D animations added; the slider moved from the hero frame to the interiors tab.)
 // Second pass the same day (owner): one hero button, the audience "doors" and the separate contact block removed
 // (the survey replaces it), tabs instead of three stacked blocks and an FAQ added.
 // Every capability named here is one a demo below really has; no clients are named and no prices or numbers
 // are given (PRODUCT.md, "Evidence on Hand").
 import Showcase, { type Solution } from "./Showcase";
-import Compare from "./Compare";
+import HeroStage from "./three/HeroStage";
+import RoomStage from "./three/RoomStage";
 import Survey from "./Survey";
 import Motion from "./Motion";
 import { T } from "./lang";
 import { EMAIL, PHONES, INSTAGRAM, SiteHeader, Footer } from "./parts";
 
-// The digital-twin showcase: Sebotse (Tenger Residence), ~/Desktop/Sebotse, repo proper-tech/Proper-tech-demo-2.
-// It is a full Next.js app (715 MB of public/), so it is linked, not copied in. Shown unnamed (owner, 2026-12-05).
-// ponytail: its deployment (https://sebotse-seven.vercel.app, the repo's homepage) is delayed, so for now this
-// points at its dev server on this Mac ("sebotse-dev" in .claude/launch.json, port 3001). Like DEMOS above it
-// only works here; put the deployed address (or sebotse.mn) back before this site is deployed.
-const SEBOTSE = "http://localhost:3001/mn";
-
+// The digital-twin showcase (a separate Next.js app, shown unnamed) is not linked: it is not deployed yet and its
+// old link pointed at a dev server on one Mac. Until it has a public address the developers tab asks for a
+// walkthrough instead (2026-12-06, owner). When it is deployed, give that solution a `demo` again.
 // The decorator and furniture demos are static copies of github.com/proper-tech/Interior- and
 // github.com/proper-tech/furniture (their site/ folders, 2026-12-04) under public/demos/, so they deploy with
 // this app. Next does not serve a folder's index.html for "/demos/x/", hence the explicit index.html.
@@ -56,7 +54,7 @@ const SOLUTIONS: Solution[] = [
     head: ["Let customers choose finishes in a real room.", "Худалдан авагч материалаа бодит өрөөнд сонгоно."],
     lead: ["Your wall panels and flooring in a lit 3D room, priced for the customer’s own space.",
            "Таны ханын хавтан, шалыг гэрэлтэй 3D өрөөнд харуулж, худалдан авагчийн талбайгаар үнэлнэ."],
-    img: "/demos/interior/ren/sage_oakf_eve.webp", imgW: 1920, imgH: 1080,
+    img: "/demos/interior/ren/sage_oakf_eve.webp", imgW: 1920, imgH: 1080, compare: true,
     does: [
       ["Swap wall panels, flooring and lighting and watch the room change", "Ханын хавтан, шал, гэрлээ сольж өрөө өөрчлөгдөхийг харах"],
       ["Compare day and evening light on the same finish", "Нэг материалыг өдөр, оройн гэрэлд харьцуулах"],
@@ -76,7 +74,7 @@ const SOLUTIONS: Solution[] = [
       ["Take a 360° tour of every apartment", "Байр бүрээр 360°-аар аялах"],
       ["Compare two apartments side by side", "Хоёр байрыг зэрэгцүүлж харьцуулах"],
     ],
-    demo: { href: SEBOTSE, label: ["Open the complex demo", "Цогцолборын демо нээх"] } },
+    cta: { href: "/?need=twin#contact", label: ["Ask for a walkthrough", "Танилцуулга хүсэх"] } },
 ];
 
 // How a project runs. Steps 1-2 are the confirmed "built in-house from real drawings and products"; step 3 is
@@ -145,15 +143,15 @@ export default function Home() {
               <a className="btn btn--primary" href={INTERIOR} target="_blank" rel="noopener"><T en="Try the live demo" mn="Демо туршиж үзэх" /></a>
             </div>
           </div>
-          {/* the window frame holds the before/after slider: drag to see the same room in two finishes */}
+          {/* the window frame holds the 3D bed: drawn as lines, then built solid; drag to turn it */}
           <div className="container hero__frame">
             <div className="frame">
-              <div className="frame__bar" aria-hidden="true"><i /><i /><i /><span>propertech · interior</span></div>
-              <Compare hero />
+              <div className="frame__bar" aria-hidden="true"><i /><i /><i /><span>propertech · furniture</span></div>
+              <HeroStage />
             </div>
             <p className="frame__cap">
-              <T en="Drag across the room to compare two finishes. Real renders from our interior decorator demo."
-                 mn="Өрөөн дээгүүр чирж хоёр материалыг харьцуулаарай. Интерьер чимэглэгч демоны бодит рендер." />
+              <T en="A real product model from our furniture demo."
+                 mn="Манай тавилгын демоны бодит барааны 3D загвар." />
             </p>
           </div>
         </section>
@@ -168,16 +166,20 @@ export default function Home() {
         <section className="how" id="how">
           <div className="container">
             <h2 className="section-head" data-reveal><T en="From your drawings to a live 3D site" mn="Таны зургаас амьд 3D сайт хүртэл" /></h2>
-            <ol className="steps">
-              {STEPS.map((st, i) => (
-                <li key={st.head[0]} className="step" data-reveal>
-                  {/* the numbers carry the order the work happens in */}
-                  <span className="step__n">{i + 1}</span>
-                  <h3><T en={st.head[0]} mn={st.head[1]} /></h3>
-                  <p><T en={st.body[0]} mn={st.body[1]} /></p>
-                </li>
-              ))}
-            </ol>
+            {/* wide screens: the room stays in view beside the steps and builds as they scroll past */}
+            <div className="how__grid">
+              <div className="how__stage" data-reveal><RoomStage /></div>
+              <ol className="steps">
+                {STEPS.map((st, i) => (
+                  <li key={st.head[0]} className="step">
+                    {/* the numbers carry the order the work happens in */}
+                    <span className="step__n">{i + 1}</span>
+                    <h3><T en={st.head[0]} mn={st.head[1]} /></h3>
+                    <p><T en={st.body[0]} mn={st.body[1]} /></p>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
 
