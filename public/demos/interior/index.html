@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ширхэг — материалын шоурүм</title>
@@ -309,12 +310,16 @@ try{R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performan
 catch(e){loadTxt.textContent='Таны төхөөрөмж WebGL дэмжихгүй байна.';throw e}
 // Phones and weak machines skip ambient occlusion and bloom and render fewer pixels.
 const small=matchMedia('(max-width:820px)').matches||(navigator.hardwareConcurrency||8)<=4;
-R.setPixelRatio(Math.min(devicePixelRatio,small?1.5:1.75));
+// 1.5 everywhere (desktop was 1.75): with 4x multisampling on the composer below, 1.5 looks cleaner than 1.75 did
+// without it and costs about the same per frame.
+R.setPixelRatio(Math.min(devicePixelRatio,1.5));
 R.toneMapping=T.AgXToneMapping;R.toneMappingExposure=1.1;
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const aniso=Math.min(8,R.capabilities.getMaxAnisotropy());
 const S=new T.Scene();
-const cam=new T.PerspectiveCamera(42,1,.03,300);
+// near .1 (was .03): the camera never comes closer than 0.4 m to anything, and a tighter depth range keeps
+// distant edges and the ambient-occlusion pass from flickering.
+const cam=new T.PerspectiveCamera(42,1,.1,300);
 
 /* ---------- loading with real progress ---------- */
 const mgr=new T.LoadingManager();
@@ -411,8 +416,11 @@ const pl=new T.PointLight('#ffb070',0,9,2);pl.position.set(.9,2.08,-1.4);pl.cast
 /* ---------- sun through the window ---------- */
 const sun=new T.DirectionalLight('#fff3e2',4);sun.castShadow=true;
 sun.shadow.mapSize.set(small?2048:4096,small?2048:4096);
-Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.5,far:30});sun.shadow.bias=-.0003;sun.shadow.normalBias=.02;
+Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.5,far:30});sun.shadow.bias=-.0005;sun.shadow.normalBias=.004; // normalBias was .02: 2 cm on a 3.4 cm reed tore each reed's shadow edge into teeth
 sun.target.position.set(.4,1.2,-2.6);S.add(sun,sun.target);
+// Shadow maps are redrawn only when their light moves (the room itself never does): the 4096 px sun map every
+// frame was the heaviest thing on the page. `shadowKey` is compared in frame().
+sun.shadow.autoUpdate=false;pl.shadow.autoUpdate=false;let shadowKey='',lampLit=false,warm=30;
 // Bounce light: the city HDRI sees dark paving below, so the ceiling would read grey without light off the floor.
 const hemi=new T.HemisphereLight('#eef2f6','#d9c6ab',.55);S.add(hemi);
 
@@ -430,7 +438,9 @@ window._apply();
 /* ---------- post: ambient occlusion and a soft glow on desktop ---------- */
 let comp=null,ao=null,bloom=null;
 if(!small){
- comp=new EffectComposer(R);
+ // ProperTech showcase copy: the composer draws into its own target, which ignores the renderer's antialias flag,
+ // so edges came out stair-stepped and the thin branches broke into dots. Its target is now multisampled.
+ comp=new EffectComposer(R,new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType,samples:4}));
  comp.addPass(new RenderPass(S,cam));
  ao=new GTAOPass(S,cam,2,2);ao.updateGtaoMaterial({radius:.45,distanceExponent:1.6,thickness:1.2,scale:1.1,samples:16});ao.blendIntensity=.85;
  comp.addPass(ao);
@@ -477,6 +487,9 @@ function frame(now){
  const eveT=inCfg?(st.light===1?1:0):sm(cl((prog-.44)/.16))*(prog<.86?1:0);
  eveCur+=(eveT-eveCur)*(reduce?1:1-Math.exp(-dt*3));
  sun.position.set(-7,3.9-1.5*s-.9*eveCur,3.2-5*s);
+ const sk=sun.position.y.toFixed(3)+sun.position.z.toFixed(3);
+ if(sk!==shadowKey||warm>0){shadowKey=sk;sun.shadow.needsUpdate=true;if(warm>0){warm--;pl.shadow.needsUpdate=true}}
+ if(eveCur>.01&&!lampLit){lampLit=true;pl.shadow.needsUpdate=true}
  sun.color.copy(sunDay).lerp(sunEve,eveCur);sun.intensity=4-1.6*eveCur;
  S.environmentIntensity=.75-.55*eveCur;hemi.intensity=.55-.4*eveCur;
  skyM.color.copy(skyDay).lerp(skyEve,eveCur).multiplyScalar(1-.55*eveCur);

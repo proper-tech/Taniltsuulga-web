@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { LANG } from "./lang";
+import { SITE_URL } from "./site";
 import "./globals.css";
 
 // Redesign 2026-12-05 (dark product-site standard, quality bar Matterport / Vercel / Linear).
@@ -8,11 +10,22 @@ import "./globals.css";
 // headings now share a face. The old Hedvig + Lora pair (a serif with no Cyrillic, patched by Lora) is gone.
 const geist = Geist({ variable: "--font-geist", subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["400", "500", "600"] });
 
+// Mongolian first, then one English sentence, so a search in either language finds the page
+const DESCRIPTION =
+  "Үл хөдлөх хөрөнгө, тавилгын дэлгүүр, интерьерийн материалын компанид зориулсан интерактив 3D вэбсайт, платформ: бараагаа 3D-ээр үзүүлж, өрөөндөө байрлуулж, шал, ханаа бодит өрөөнд сонгуулна. " +
+  "Interactive 3D websites for furniture stores, interior-material sellers and property developers in Mongolia.";
+
 export const metadata: Metadata = {
   // Mongolian, to match the page (search results and the browser tab show these)
   title: "ProperTech | Үл хөдлөх, тавилга, интерьерийн 3D вэбсайт",
-  description:
-    "Үл хөдлөх хөрөнгө, тавилгын дэлгүүр, интерьерийн материалын компанид зориулсан интерактив 3D вэбсайт, платформ: бараагаа 3D-ээр үзүүлж, өрөөндөө байрлуулж, шал, ханаа бодит өрөөнд сонгуулна.",
+  description: DESCRIPTION,
+  // Link previews (Instagram, Facebook, Messenger are where visitors come from): the picture is
+  // app/opengraph-image.png, picked up by Next; metadataBase makes its address absolute.
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "ProperTech", locale: "mn_MN", alternateLocale: "en_US", url: "/",
+    title: "ProperTech | Интерактив 3D вэбсайт", description: DESCRIPTION },
+  twitter: { card: "summary_large_image" },
 };
 
 // the browser chrome (phone address bar, overscroll) matches the dark page
@@ -32,7 +45,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           `try{var l=localStorage.getItem("pt-lang");if(l==="en"||l==="mn")document.documentElement.lang=l}catch(e){}` +
           `var h=document.documentElement;if(!matchMedia("(prefers-reduced-motion: reduce)").matches){h.classList.add("js-motion");setTimeout(function(){if(!h.classList.contains("motion-ok"))h.classList.remove("js-motion")},4000)}` }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Vercel Web Analytics: cookieless visit counts; does nothing until it is switched on in the Vercel project */}
+        <Analytics />
+      </body>
     </html>
   );
 }

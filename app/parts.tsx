@@ -73,8 +73,10 @@ export function SiteHeader() {
       <div className="container masthead__row">
         <Logo />
         <nav className="masthead__links" aria-label="Sections">{links}</nav>
+        {/* the language switch is in reach from the first screen: here on wide screens, in the phone menu below */}
+        <div className="masthead__lang"><LangToggle /></div>
         <a className="btn btn--primary btn--sm masthead__cta" href="/#contact"><T en="Get in touch" mn="Холбогдох" /></a>
-        <MobileNav>{links}</MobileNav>
+        <MobileNav>{links}<LangToggle /></MobileNav>
       </div>
     </header>
   );
