@@ -10,11 +10,14 @@
 // view (and again whenever `run` changes; `onDone` fires at the end). "static": the finished room, one frame.
 // A horizontal drag swings the room up to about 30° either way and it eases back on release.
 // The canvas draws only when something changes (frameloop demand).
+// Materials (2026-12-07): a studio environment to reflect, cloth and paint with relief, and the finish as real
+// boards and reeds (studio.tsx) faded in over the clay.
 import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { Canvas, useFrame, useThree, type ThreeElements } from "@react-three/fiber";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import * as THREE from "three";
 import { clamp01, easeInOut, easeOut, seg } from "./hooks";
+import { StudioEnv, drawGrain, drawPlanks, drawReeds, drawWeave, useCanvasTexture } from "./studio";
 
 type Mode = "scroll" | "play" | "static";
 
@@ -82,6 +85,14 @@ function Scene({ host, mode, small, run, onDone }: Props) {
     floorA: new THREE.Color(CLAY.floor), floorB: new THREE.Color(FINISH.floor),
   }), []);
 
+  // the finish is real material, not a flat colour: boards on the floor, a reeded panel on the back wall; cloth
+  // has its weave and paint its grain
+  const planks = useCanvasTexture(1024, 512, drawPlanks, [1.6, 2.2], true);
+  const reeds = useCanvasTexture(512, 64, drawReeds, [1.5, 1], true);
+  const weave = useCanvasTexture(256, 256, drawWeave, [7, 4]);
+  const grain = useCanvasTexture(256, 256, drawGrain, [4, 3]);
+  const boards = useRef<THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>(null);
+  const panel = useRef<THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>(null);
   const planMat = useRef<THREE.LineBasicMaterial>(null);
   const planLines = useRef<THREE.LineSegments>(null);
   const floor = useRef<THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>(null);
@@ -203,8 +214,9 @@ function Scene({ host, mode, small, run, onDone }: Props) {
     const fin = easeInOut(seg(p, 0.86, 1));
     backMat.current?.color.lerpColors(colors.wallA, colors.wallB, fin);
     floor.current?.material.color.lerpColors(colors.floorA, colors.floorB, fin);
+    for (const m of [boards.current, panel.current]) if (m) { m.visible = fin > 0; m.material.opacity = fin; }
     if (shade.current) shade.current.emissiveIntensity = 1.1 * fin;
-    if (glow.current) glow.current.intensity = 2.4 * fin;
+    if (glow.current) glow.current.intensity = 1.5 * fin;
   });
 
   const shadowSize = small ? 512 : 1024;
@@ -213,8 +225,9 @@ function Scene({ host, mode, small, run, onDone }: Props) {
 
   return (
     <>
-      <hemisphereLight args={["#ffffff", "#b9b3aa", 1.5]} />
-      <directionalLight position={[5, 9, 3.5]} intensity={1.9} castShadow
+      <StudioEnv intensity={0.18} small={small} />
+      <hemisphereLight args={["#ffffff", "#b9b3aa", 0.8]} />
+      <directionalLight position={[5, 9, 3.5]} intensity={1.6} castShadow
         shadow-mapSize={[shadowSize, shadowSize]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
         <orthographicCamera attach="shadow-camera" args={[-5, 5, 5, -5, 1, 22]} />
       </directionalLight>
@@ -226,7 +239,11 @@ function Scene({ host, mode, small, run, onDone }: Props) {
 
       <mesh ref={floor} position-y={-0.06} receiveShadow visible={false}>
         <boxGeometry args={[W, 0.12, D]} />
-        <meshStandardMaterial color={CLAY.floor} transparent opacity={0} {...soft} />
+        <meshStandardMaterial color={CLAY.floor} transparent opacity={0} bumpMap={grain} bumpScale={0.25} {...soft} />
+      </mesh>
+      <mesh ref={boards} rotation-x={-Math.PI / 2} position-y={0.002} receiveShadow visible={false}>
+        <planeGeometry args={[W, D]} />
+        <meshStandardMaterial map={planks} transparent opacity={0} roughness={0.55} />
       </mesh>
 
       <group ref={wallL} visible={false}>
@@ -240,12 +257,16 @@ function Scene({ host, mode, small, run, onDone }: Props) {
           <boxGeometry args={[W - T, H, T]} />
           <meshStandardMaterial ref={backMat} color={CLAY.wall} {...soft} />
         </mesh>
+        <mesh ref={panel} position={[T / 2, H / 2, -D / 2 + T + 0.004]} receiveShadow visible={false}>
+          <planeGeometry args={[W - T, H]} />
+          <meshStandardMaterial map={reeds} transparent opacity={0} roughness={0.7} />
+        </mesh>
       </group>
 
       {/* rug */}
       <group ref={item(0)} visible={false}>
         <RoundedBox args={[2.7, 0.03, 1.8]} radius={0.012} position={[0.3, 0.016, 0.45]} receiveShadow>
-          <meshStandardMaterial color="#ece8df" roughness={1} />
+          <meshStandardMaterial color="#d6d0c5" roughness={1} bumpMap={weave} bumpScale={0.9} />
         </RoundedBox>
       </group>
 
@@ -253,19 +274,19 @@ function Scene({ host, mode, small, run, onDone }: Props) {
       <group ref={item(1)} visible={false}>
         <group position={[0.3, 0, -1.38]}>
           <RoundedBox args={[2.5, 0.34, 0.95]} radius={0.07} position={[0, 0.27, 0]} castShadow receiveShadow>
-            <meshStandardMaterial color="#b9b2a5" {...soft} />
+            <meshStandardMaterial color="#b9b2a5" bumpMap={weave} bumpScale={0.6} {...soft} />
           </RoundedBox>
           <RoundedBox args={[2.5, 0.62, 0.24]} radius={0.08} position={[0, 0.55, -0.355]} castShadow>
-            <meshStandardMaterial color="#b9b2a5" {...soft} />
+            <meshStandardMaterial color="#b9b2a5" bumpMap={weave} bumpScale={0.6} {...soft} />
           </RoundedBox>
           {[-1.14, 1.14].map(x => (
             <RoundedBox key={x} args={[0.22, 0.5, 0.95]} radius={0.08} position={[x, 0.42, 0]} castShadow>
-              <meshStandardMaterial color="#b9b2a5" {...soft} />
+              <meshStandardMaterial color="#b9b2a5" bumpMap={weave} bumpScale={0.6} {...soft} />
             </RoundedBox>
           ))}
           {[-0.56, 0.56].map(x => (
             <RoundedBox key={x} args={[1.02, 0.16, 0.66]} radius={0.06} position={[x, 0.5, 0.1]} castShadow receiveShadow>
-              <meshStandardMaterial color="#c6bfb3" {...soft} />
+              <meshStandardMaterial color="#c6bfb3" bumpMap={weave} bumpScale={0.6} {...soft} />
             </RoundedBox>
           ))}
           {[-1.1, 1.1].flatMap(x => [-0.36, 0.36].map(z => (
@@ -282,7 +303,7 @@ function Scene({ host, mode, small, run, onDone }: Props) {
         <group position={[0.3, 0, 0.45]}>
           <mesh position-y={0.38} castShadow receiveShadow>
             <cylinderGeometry args={[0.5, 0.5, 0.045, 48]} />
-            <meshStandardMaterial color="#a07c56" roughness={0.6} />
+            <meshStandardMaterial color="#a07c56" roughness={0.45} />
           </mesh>
           {[0, 1, 2].map(i => {
             const a = (i / 3) * Math.PI * 2 + 0.5;

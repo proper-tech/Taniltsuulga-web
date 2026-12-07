@@ -37,7 +37,26 @@
 /* ---- base -------------------------------------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 24px); scrollbar-color: #343941 var(--bg); overflow-x: clip; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--font); -webkit-font-smoothing: antialiased; caret-color: var(--accent-text); overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--font); -webkit-font-smoothing: antialiased; caret-color: var(--accent-text); overflow-x: clip; position: relative; }
+/* The page's background (2026-12-07, owner): a draughtsman's grid, the paper our work starts on. Fine lines every
+   40px and a heavier one every fifth, in Paper White, strongest behind the hero. Two layers: the grid itself
+   (::before), and over it a wash of the page's black (::after) that leaves the grid clear at the top centre and
+   covers it toward the sides and down the page. As the page scrolls the grid slides down at a fifth of the
+   speed, so it seems to lie further back than the content; the wash stays put, which is why the fade is a
+   second layer and not a mask on the grid. No colour and no glow (DESIGN.md: One Blue Rule, No Glow). */
+body::before, body::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; pointer-events: none; }
+body::before { top: -300px; height: min(1500px, 100%); /* with the 300px drift it ends where the wash ends, never below it */
+  --grid: rgb(255 255 255 / 0.07); --grid-5: rgb(255 255 255 / 0.13);
+  background-image: linear-gradient(var(--grid-5) 1px, transparent 1px), linear-gradient(90deg, var(--grid-5) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 200px 200px, 200px 200px, 40px 40px, 40px 40px; background-position: 50% 0; }
+body::after { top: 0; height: min(1500px, 100%); background: radial-gradient(120% 100% at 50% 0%, transparent 0%, transparent 34%, var(--bg) 80%); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grid-drift { to { transform: translateY(300px); } }
+    body::before { animation: grid-drift linear both; animation-timeline: scroll(root); animation-range: 0 1500px; will-change: transform; }
+  }
+}
 ::selection { background: rgb(37 99 235 / 0.45); color: #fff; }
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; border-radius: 4px; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
@@ -108,22 +127,6 @@ html[lang="mn"] h2 { font-size: calc(var(--text-h2) * 0.92); }
   .mnav { display: block; }
 }
 
-/* ---- hero -------------------------------------------------------------------------------------------- */
-/* no glow behind the frame: blue is only for actions, the frame's shadow does the lifting (finish review) */
-.hero { padding-top: clamp(64px, 9vw, 120px); }
-.hero__head { display: grid; justify-items: center; text-align: center; gap: 24px; }
-.hero h1 { font-size: var(--text-h1); max-width: 22ch; letter-spacing: -0.038em; } /* 22ch: both languages' headline in two lines */
-.hero__lead { max-width: 60ch; color: var(--text-2); font-size: var(--text-lead); }
-.hero .actions { justify-content: center; margin-top: 8px; }
-.hero__frame { margin-top: clamp(48px, 6vw, 72px); }
-
-.frame { margin: 0; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow-frame); overflow: hidden; }
-.frame__bar { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-bottom: 1px solid var(--line); }
-.frame__bar i { width: 10px; height: 10px; border-radius: 50%; background: #2b2f36; }
-.frame__bar span { margin-left: 10px; color: var(--muted); font-size: 0.8125rem; }
-.frame__cap { margin-top: 16px; text-align: center; color: var(--muted); font-size: 0.875rem; }
-/* the hero's before/after slider sits inside the frame: wide, no border of its own (2026-12-06) */
-
 /* 3D stages (app/three/). The box is sized here, before any script runs, so the canvas never shifts the page.
    Vertical swipes on a canvas scroll the page; only horizontal drags reach the hero model. */
 .stage3d { position: relative; width: 100%; overflow: hidden; }
@@ -131,6 +134,7 @@ html[lang="mn"] h2 { font-size: calc(var(--text-h2) * 0.92); }
 .stage3d--hero { aspect-ratio: 16 / 9; background: #0a0b0e; }
 .stage3d--hero canvas { cursor: grab; }
 .stage3d__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #eceae6; }
+.stage3d__poster--fill { object-fit: cover; }
 .stage3d--room { aspect-ratio: 4 / 3; }
 @media (max-width: 40rem) { .stage3d--hero { aspect-ratio: 4 / 3; } }
 
@@ -362,14 +366,9 @@ html.js-motion [data-reveal].is-in { opacity: 1; transform: none; }
 }
 .btn:active { transform: translateY(1px) scale(0.98); }
 
-/* hero: headline, lead, button and frame arrive one after another (only when scripts and motion are on) */
-/* They slide, they do not fade from nothing: text that starts fully transparent is not counted as painted by the
-   browser until much later, which made the headline's measured paint time (LCP) 5.5s instead of 0.9s. */
+/* the opening's lead and buttons slide in (they do not fade from nothing: text that starts fully transparent is
+   not counted as painted until much later, which once put the headline's paint time at 5.5s instead of 0.9s) */
 @keyframes hero-in { from { opacity: 0.3; transform: translateY(36px) scale(0.98); } }
-html.js-motion .hero__head > * { animation: hero-in 1s var(--ease) backwards; }
-html.js-motion .hero__head > :nth-child(2) { animation-delay: 0.1s; }
-html.js-motion .hero__head > :nth-child(3) { animation-delay: 0.2s; }
-html.js-motion .hero__frame { animation: hero-in 1.1s var(--ease) 0.3s backwards; }
 
 /* business tabs: a pill slides to the selected tab (Showcase.tsx measures it), and the panel's parts step in */
 .show__tabs { position: relative; }
@@ -428,7 +427,7 @@ html.js-motion .hero__frame { animation: hero-in 1.1s var(--ease) 0.3s backwards
   background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0px), rgb(255 255 255 / 0.13), transparent 70%); }
 @media (hover: hover) {
   /* lifts and takes the same hover border as the shots */
-  .plan:hover { transform: translateY(-10px); border-color: var(--accent-text); }
+  .plan:hover { transform: perspective(900px) translateY(-10px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); border-color: var(--accent-text); }
   .plan:hover::before { opacity: 1; }
 }
 
@@ -456,3 +455,148 @@ html.js-motion .hero__frame { animation: hero-in 1.1s var(--ease) 0.3s backwards
 html[lang] .missing h1 { font-size: var(--text-h2); max-width: 18ch; }
 .missing__lead { max-width: 52ch; color: var(--text-2); font-size: var(--text-lead); }
 .missing .actions { margin-top: 12px; }
+
+/* ==== 2026-12-07 redesign (owner: "a hook like that site's black hole, and the things round it") ==========
+   The page is chapters: a black opening with one live scene, a statement, a light chapter for the three kinds
+   of business, the room that builds itself, a light chapter for packages and questions, the form. Everything
+   below is additive: with no script and under reduced motion each chapter is plain content, one screen high. */
+
+/* ---- lines (lang.tsx TL, Motion.tsx): headings whose words rise out of clipped boxes, one line after another.
+   The boxes get a little room below so descenders are not cut; --l is the word's line, set by Motion.tsx. */
+html.js-motion [data-lines] .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+html.js-motion [data-lines] .w > span { display: inline-block; transform: translateY(112%); transition: transform 0.95s var(--ease); transition-delay: calc(var(--l, 0) * 110ms); }
+html.js-motion [data-lines].is-in .w > span { transform: none; }
+
+/* smooth wheel scrolling (Lenis, started by Motion.tsx on mouse devices): it drives the scroll itself */
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto !important; }
+html.lenis.lenis-stopped { overflow: hidden; }
+
+/* a primary button leans toward the mouse (Motion.tsx sets --bx/--by while the mouse is over it) */
+@media (hover: hover) { .btn--primary { translate: var(--bx, 0) var(--by, 0); transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease), translate 0.3s var(--ease); } }
+
+/* ---- 1 · the opening (three/Opening.tsx) ---- */
+.opening { margin-top: calc(-1 * var(--header-h)); background: var(--bg); } /* the stage runs up behind the header */
+.opening__track { height: 100vh; height: 100svh; }
+html.js-motion .opening__track { height: 440vh; }
+.opening__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.opening__scene { position: absolute; inset: 0; }
+.opening__scene canvas { display: block; touch-action: pan-y !important; }
+/* dark toward the bottom edge, so the headline and the lines read over the lit building */
+.opening__scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 60%, rgb(8 9 11 / 0.6) 88%, var(--bg) 100%); }
+/* the headline: as large as the screen allows, low on the left, over the scene */
+.opening__head { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(36px, 7vh, 80px); padding-inline: clamp(16px, 4vw, 64px); display: grid; gap: clamp(20px, 3vh, 36px);
+  pointer-events: none; transition: opacity 0.6s var(--ease), transform 0.9s var(--ease), visibility 0.6s; }
+.opening__head a { pointer-events: auto; }
+html[lang] .opening h1 { font-size: clamp(2.6rem, 7.6vw, 8.25rem); line-height: 0.98; letter-spacing: -0.05em; max-width: 16ch; text-wrap: balance; }
+html[lang="mn"] .opening h1 { font-size: clamp(2.3rem, 6.5vw, 7.25rem); max-width: 18ch; }
+.opening__sub { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; }
+.opening__sub p { max-width: 44ch; color: var(--text-2); font-size: var(--text-lead); }
+html.js-motion .opening__sub { animation: hero-in 1s var(--ease) 0.5s backwards; }
+.opening[data-line]:not([data-line="0"]) .opening__head { opacity: 0; visibility: hidden; transform: translateY(-40px); }
+/* the three lines that follow it, one at a time, centred at the bottom */
+.opening__line { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(56px, 11vh, 120px); margin: 0; padding-inline: var(--gutter); text-align: center; text-wrap: balance;
+  font-size: clamp(1.5rem, 3.1vw, 2.875rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; pointer-events: none;
+  opacity: 0; transform: translateY(28px); transition: opacity 0.5s var(--ease), transform 0.8s var(--ease); }
+.opening[data-line="1"] .opening__line[data-l="1"], .opening[data-line="2"] .opening__line[data-l="2"], .opening[data-line="3"] .opening__line[data-l="3"] { opacity: 1; transform: none; }
+.opening[data-line="2"] .opening__line[data-l="1"], .opening[data-line="3"] .opening__line:is([data-l="1"], [data-l="2"]) { transform: translateY(-28px); }
+.opening__hint { display: none; }
+html.js-motion .opening__hint { display: block; position: absolute; z-index: 2; right: clamp(16px, 4vw, 64px); top: 50%; color: var(--muted); font-size: 0.8125rem;
+  writing-mode: vertical-rl; transition: opacity 0.4s; pointer-events: none; }
+html.js-motion .opening__hint::after { content: ""; display: block; width: 1px; height: 40px; margin: 10px auto 0; background: linear-gradient(var(--muted), transparent); transform-origin: top; animation: hint-drop 1.8s var(--ease) infinite; }
+.opening[data-moved] .opening__hint { opacity: 0; }
+@keyframes hint-drop { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+@media (max-width: 40rem) { .opening__sub p { font-size: 1rem; } .opening__head { bottom: 28px; } }
+
+/* ---- 2 · the statement (Scrub.tsx): each word comes up to full strength as the reading point reaches it ---- */
+.statement { padding-block: clamp(96px, 16vw, 220px); }
+.scrub { max-width: 24em; font-size: clamp(1.625rem, 3.5vw, 3.375rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.16; text-wrap: balance; }
+html.js-motion .scrub span > span { opacity: clamp(0.16, calc((var(--p, 0) * (var(--n) + 5) - var(--i)) / 5), 1); transition: opacity 0.25s linear; }
+
+/* ---- light chapters: the same parts on paper instead of black ---- */
+.light { --bg: #efeeea; --bg-2: #e8e6e0; --panel: #faf9f6; --panel-2: #e2e0d9; --line: rgb(12 13 16 / 0.1); --line-2: rgb(12 13 16 / 0.2);
+  --text: #0c0d10; --text-2: #34373e; --muted: #666a72; --accent-text: var(--accent); background: var(--bg); color: var(--text); border: 0; }
+.light.packages { background: var(--bg); }
+.light.faq { padding-top: 0; }
+.light .btn:not(.btn--primary) { background: rgb(12 13 16 / 0.04); }
+.light .btn:not(.btn--primary):hover { background: rgb(12 13 16 / 0.08); border-color: rgb(12 13 16 / 0.3); }
+.light .plan::before { display: none; } /* the sheen is light on dark; on paper the card just lifts */
+.light ::selection { background: rgb(37 99 235 / 0.25); color: var(--text); }
+
+/* ---- 3 · the three kinds of business, pinned (Solutions.tsx) ---- */
+.sol__track { height: 330vh; margin-top: 24px; }
+.sol__stage { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); height: calc(100svh - var(--header-h));
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.sol__item { border-top: 1px solid var(--line-2); }
+.sol__item:last-child { border-bottom: 1px solid var(--line-2); }
+.sol__name { display: block; width: 100%; padding: 22px 0; border: 0; background: none; text-align: left; cursor: pointer;
+  font-size: clamp(1.5rem, 2.5vw, 2.375rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--muted); transition: color 0.4s var(--ease); }
+.sol__name:hover, .sol__item[aria-current] .sol__name { color: var(--text); }
+.sol__body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.6s var(--ease), opacity 0.4s var(--ease); }
+.sol__body > div { overflow: hidden; display: grid; gap: 18px; justify-items: start; }
+.sol__body > div > :last-child { margin-bottom: 28px; }
+.sol__item[aria-current] .sol__body { grid-template-rows: 1fr; opacity: 1; }
+.sol__head { color: var(--text-2); font-size: var(--text-lead); }
+.sol__view { position: relative; aspect-ratio: 16 / 10; max-height: 76vh; border-radius: var(--radius); overflow: hidden; background: #0a0b0e; box-shadow: 0 40px 80px -36px rgb(12 13 16 / 0.55); }
+.sol__media { position: absolute; inset: 0; opacity: 0; transform: scale(1.05); transition: opacity 0.6s var(--ease), transform 0.9s var(--ease); }
+.sol__media[data-on] { opacity: 1; transform: none; }
+.sol__media > img { width: 100%; height: 100%; object-fit: cover; }
+.sol__media > .cmp, .sol__media > .stage3d--hero { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
+
+/* ---- the name, as wide as the page, before the footer ---- */
+.wordmark { margin: 0; padding-top: clamp(48px, 8vw, 120px); overflow: hidden; text-align: center; white-space: nowrap; user-select: none;
+  font-size: 20.5vw; font-weight: 600; letter-spacing: -0.065em; line-height: 0.74; color: transparent; -webkit-text-stroke: 1px var(--line-2); }
+
+/* ---- sheets: a chapter of the other colour comes up over the one before it, with rounded shoulders ---- */
+.light, .light + :not(.light), .contact { position: relative; z-index: 1; border-radius: clamp(20px, 3vw, 40px) clamp(20px, 3vw, 40px) 0 0; margin-top: calc(-1 * clamp(20px, 3vw, 40px)); }
+.light + :not(.light), .contact { background: var(--bg); }
+.light + .light { border-radius: 0; margin-top: 0; }
+.statement { padding-bottom: calc(clamp(96px, 16vw, 220px) + 40px); } /* room for the next sheet's shoulders */
+
+/* ---- the moving line: what the demos do, large and outlined, drifting left without end ---- */
+.marquee { display: flex; overflow: hidden; padding-block: clamp(56px, 8vw, 104px) 0; white-space: nowrap; user-select: none; }
+.marquee p { flex: none; display: flex; margin: 0; animation: marquee 46s linear infinite; }
+.marquee span { padding-right: 0.9em; font-size: clamp(2.5rem, 6.4vw, 6rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.34); }
+.marquee span > span { padding: 0; }
+.marquee p > span:nth-child(3n + 1) { color: var(--text); -webkit-text-stroke: 0; }
+.marquee + .how { padding-top: clamp(56px, 8vw, 104px); }
+@keyframes marquee { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .marquee p { animation: none; } }
+
+/* ---- the name before the footer fills with ink from the left as it scrolls into view ---- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wordmark { background: linear-gradient(var(--text), var(--text)) no-repeat 0 0 / 0% 100%; -webkit-background-clip: text; background-clip: text;
+      animation: ink linear both; animation-timeline: view(); animation-range: entry 10% cover 55%; }
+    @keyframes ink { to { background-size: 100% 100%; } }
+  }
+}
+
+/* ---- small pictures set into the statement (Scrub.tsx) ---- */
+.scrub__pic { display: inline-block; width: 1.75em; height: 1.05em; margin: 0 0.06em; border-radius: 0.5em; object-fit: cover; vertical-align: -0.12em; background: var(--panel-2); }
+
+/* ---- the open solution's name gets an arrow that slides in before it ---- */
+.sol__name::before { content: "→"; display: inline-block; width: 0; opacity: 0; overflow: hidden; vertical-align: top; transition: width 0.5s var(--ease), opacity 0.4s var(--ease); }
+.sol__item[aria-current] .sol__name::before { width: 1.25em; opacity: 1; }
+
+/* ---- the demos' reel (Reel.tsx): pinned on wide screens, the row carried across by the scroll ---- */
+.reel { padding-block: clamp(72px, 9vw, 128px) 0; }
+.reel__row { display: flex; gap: clamp(16px, 2.4vw, 36px); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+.reel__row::-webkit-scrollbar { display: none; }
+.reel__lead { flex: none; width: min(78vw, 26rem); display: grid; gap: 20px; align-content: center; scroll-snap-align: start; }
+.reel__lead h2 { font-size: var(--text-h2); }
+.reel__lead p { color: var(--text-2); font-size: var(--text-lead); }
+.reel__card { flex: none; width: min(84vw, 62rem); display: grid; gap: 16px; color: inherit; text-decoration: none; scroll-snap-align: start; }
+.reel__pic { display: block; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--panel); border: 1px solid var(--line-2); }
+.reel__pic img { width: 112%; max-width: none; height: 100%; object-fit: cover; transition: scale 0.9s var(--ease); }
+.reel__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.reel__meta b { font-size: clamp(1.25rem, 2vw, 1.875rem); font-weight: 600; letter-spacing: -0.03em; }
+.reel__meta > span { color: var(--muted); font-size: 0.9375rem; white-space: nowrap; transition: color 0.3s; }
+.reel__meta > span::after { content: " ↗"; }
+@media (hover: hover) { .reel__card:hover .reel__pic img { scale: 1.04; } .reel__card:hover .reel__meta > span { color: var(--text); } }
+/* pinned: the stage holds one screen, the row is as long as it is and moves under it */
+.reel__track[data-pinned] .reel__stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: center; overflow: hidden; }
+.reel__track[data-pinned] .reel__row { overflow: visible; width: max-content; padding-inline: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); will-change: transform; }
+.reel__track[data-pinned] .reel__card { width: min(64vw, 62rem); }
+/* each picture drifts inside its frame as the row crosses: it starts pulled right and ends pulled left */
+.reel__track[data-pinned] .reel__pic img { transform: translateX(calc((var(--p, 0) * 3 - var(--i, 0)) * -3.4%)); }
