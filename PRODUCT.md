@@ -53,6 +53,7 @@ Interactive 3D built in-house from the client's real drawings and real products,
 - Removed in the 2026-12-05 redesign: the skyscraper hero film (`public/video/story-*.mp4`, in git history), the 360° living-room still `public/img/tour-living.jpg` (in git history) and the complex aerial `public/img/sebotse-aerial.webp` (never committed; its source is `~/Desktop/Sebotse/public/media/renders/aerial-gold.webp`).
 - Confirmed true claims: models are built in-house from real drawings and real products; it works before the thing is built (off-plan).
 - **No client may be named yet** (2026-12-05): not Silver тавилга, not Ширхэг, not Sebotse/Tenger Residence. Show the work anonymously. Exception (2026-12-06, owner): the complex demo link goes to the client's own branded site, so that link does show the name; this site's own text still does not.
+- **Sebotse may be shown by name** (2026-12-07, owner): its developer did not take the system, so the homepage's "Our work" section presents it as ProperTech's own demo project, never as a client. Its figures (155 apartments, 16 storeys, 94 heated parking spaces) are the capacity table on the architect's general plan; its pictures (`public/img/case-*.webp`) are that project's own plan render, 360° tour and window view. Silver тавилга and Ширхэг stay unnamed.
 - No testimonials, client logos, usage numbers or published prices exist. Do not invent any.
 
 ## Product Principles

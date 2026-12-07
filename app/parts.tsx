@@ -63,7 +63,7 @@ export function Logo() {
 // part of the furniture / interiors / developers concept.
 // No "Contact" link: the button at the right goes to the same place (2026-12-05 cleanup).
 const NAV: [string, string, string][] = [
-  ["/#solutions", "Solutions", "Шийдлүүд"], ["/#how", "How it works", "Хэрхэн ажилладаг"],
+  ["/#solutions", "Solutions", "Шийдлүүд"], ["/#work", "Our work", "Манай ажил"], ["/#how", "How it works", "Хэрхэн ажилладаг"],
   ["/#packages", "Packages", "Багц"], ["/#faq", "Questions", "Асуулт"],
 ];
 export function SiteHeader() {

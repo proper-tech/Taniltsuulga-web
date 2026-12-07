@@ -6,8 +6,9 @@
 // (2026-12-06, owner: two 3D animations added; the slider moved from the hero frame to the interiors tab.)
 // Second pass the same day (owner): one hero button, the audience "doors" and the separate contact block removed
 // (the survey replaces it), tabs instead of three stacked blocks and an FAQ added.
-// Every capability named here is one a demo below really has; no clients are named and no prices or numbers
-// are given (PRODUCT.md, "Evidence on Hand").
+// Every capability named here is one a demo below really has; no clients are named and no prices are given
+// (PRODUCT.md, "Evidence on Hand"). Sebotse is shown by name (2026-12-07, owner): its developer did not take the
+// system, so it is presented as our own demo project, never as a client; its figures are the architect's.
 import Showcase, { type Solution } from "./Showcase";
 import HeroStage from "./three/HeroStage";
 import RoomStage from "./three/RoomStage";
@@ -17,8 +18,7 @@ import { T } from "./lang";
 import { EMAIL, PHONES, INSTAGRAM, SiteHeader, Footer } from "./parts";
 
 // The digital-twin showcase is a separate Next.js app with its own public address (COMPLEX below, 2026-12-06,
-// owner); the developers tab opens it in a new tab. The address and the site itself carry the client's name:
-// the owner chose to link it all the same, and nothing on this site spells that name out.
+// owner); the developers tab and the Sebotse section open it in a new tab.
 // The decorator and furniture demos are static copies of github.com/proper-tech/Interior- and
 // github.com/proper-tech/furniture (their site/ folders, 2026-12-04) under public/demos/, so they deploy with
 // this app. Next does not serve a folder's index.html for "/demos/x/", hence the explicit index.html.
@@ -76,6 +76,20 @@ const SOLUTIONS: Solution[] = [
       ["Compare two apartments side by side", "Хоёр байрыг зэрэгцүүлж харьцуулах"],
     ],
     demo: { href: COMPLEX, label: ["Open the complex demo", "Цогцолборын демо нээх"] } },
+];
+
+// Our work: the Sebotse complex, shown as our own demo project (2026-12-07, owner). The figures are from the
+// capacity table on the architect's general plan (Sebotse's src/data/building.ts); the pictures are that
+// project's own output: a rendered apartment plan, a crop of a photographic 360° tour and a real window view.
+const CASE_FIGURES: { n: string; label: L }[] = [
+  { n: "155", label: ["apartments", "байр"] },
+  { n: "16", label: ["storeys", "давхар"] },
+  { n: "94", label: ["heated parking spaces", "дулаан зогсоол"] },
+];
+const CASE_SHOTS: { img: string; w: number; h: number; cap: L }[] = [
+  { img: "/img/case-plan.webp", w: 876, h: 960, cap: ["A plan for every apartment", "Байр бүрийн зураг"] },
+  { img: "/img/case-tour.webp", w: 1024, h: 861, cap: ["A 360° walk through every apartment", "Байр бүрээр 360° аялал"] },
+  { img: "/img/case-view.webp", w: 960, h: 540, cap: ["The real view from the windows", "Цонхноос харагдах бодит үзэмж"] },
 ];
 
 // How a project runs. Steps 1-2 are the confirmed "built in-house from real drawings and products"; step 3 is
@@ -164,6 +178,35 @@ export default function Home() {
           </div>
         </section>
 
+        <section className="case" id="work">
+          <div className="container">
+            <div className="case__head" data-reveal>
+              <p className="case__kicker"><T en="Our work" mn="Манай ажил" /></p>
+              <h2 className="section-head"><T en="Sebotse: a whole complex, open before it is finished." mn="Сэбоцэ: баригдаж дуусаагүй цогцолборыг бүтнээр нь нээж үзнэ." /></h2>
+              <p className="case__lead">
+                <T en="Our own demo project: two 16-storey towers on a podium in Ulaanbaatar, modelled from the architect’s drawings. Buyers pick a floor, open any apartment’s plan, walk through it in 360° and see the real view from its windows."
+                   mn="Манай өөрсдийн демо төсөл: Улаанбаатар дахь подиум дээрх 16 давхар хоёр цамхагийг архитекторын зургаас загварчилсан. Худалдан авагч давхраа сонгож, дурын байрны зургийг нээж, 360°-аар дотор нь алхаж, цонхноос нь харагдах бодит үзэмжийг хардаг." />
+              </p>
+              <dl className="case__figures">
+                {CASE_FIGURES.map(f => (
+                  <div key={f.n}><dt><T en={f.label[0]} mn={f.label[1]} /></dt><dd>{f.n}</dd></div>
+                ))}
+              </dl>
+            </div>
+            <div className="case__shots">
+              {CASE_SHOTS.map(c => (
+                <figure key={c.img} className="case__shot" data-reveal>
+                  <img src={c.img} alt="" width={c.w} height={c.h} loading="lazy" />
+                  <figcaption><T en={c.cap[0]} mn={c.cap[1]} /></figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="actions case__actions" data-reveal>
+              <a className="btn btn--primary" href={COMPLEX} target="_blank" rel="noopener"><T en="Open Sebotse" mn="Сэбоцэ-ийг нээх" /></a>
+            </div>
+          </div>
+        </section>
+
         <section className="how" id="how">
           <div className="container">
             <h2 className="section-head" data-reveal><T en="From your drawings to a live 3D site" mn="Таны зургаас амьд 3D сайт хүртэл" /></h2>
@@ -187,7 +230,7 @@ export default function Home() {
         <section className="packages" id="packages">
           <div className="container">
             <div className="packages__head" data-reveal>
-              <h2 className="section-head"><T en="Packages and pricing" mn="Багц ба үнэ" /></h2>
+              <h2 className="section-head"><T en="Packages" mn="Багц" /></h2>
               <p className="packages__model">
                 <T en="Every package is a one-time setup fee, then a monthly service fee that keeps your site online and maintained. We quote after seeing your project."
                    mn="Багц бүр нэг удаагийн тохируулгын төлбөр, дараа нь сайтыг тань онлайнд ажиллуулж, арчлах сарын үйлчилгээний төлбөртэй. Төслийг тань харсны дараа үнийн санал өгнө." />
