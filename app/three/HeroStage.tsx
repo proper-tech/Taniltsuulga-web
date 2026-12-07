@@ -1,8 +1,8 @@
 "use client";
-// The hero's 3D stage: reserves the picture's space (16:9, 4:3 on phones; see .stage3d--hero) and loads the
-// three.js scene (HeroModel) as its own chunk once the browser is idle, so it never delays the first paint.
-// Rendering stops while the stage is off screen. Without WebGL, or if the scene fails, the demo's own studio
-// render of the same bed is shown instead. Decorative: the canvas is hidden from assistive tech.
+// The bed's 3D stage (the furniture solution's picture, Solutions.tsx): reserves the picture's space and loads
+// the three.js scene (HeroModel) as its own chunk once the browser is idle. Rendering stops while the stage is
+// off screen or `paused` (another solution's picture is showing). Without WebGL, or if the scene fails, the
+// furniture demo's studio render of the same bed is shown instead. Decorative: hidden from assistive tech.
 // A small "drag to turn" hint fades in once the model has been built and leaves at the first touch.
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
@@ -11,11 +11,9 @@ import { T } from "../lang";
 
 const HeroModel = dynamic(() => import("./HeroModel"), { ssr: false });
 
-const Poster = () => (
-  <img className="stage3d__poster" src="/demos/furniture/img/studio_bed.webp" alt="" width={1100} height={1100} />
-);
+const Poster = () => <img className="stage3d__poster" src="/demos/furniture/img/studio_bed.webp" alt="" width={1100} height={1100} />;
 
-export default function HeroStage() {
+export default function HeroStage({ paused = false }: { paused?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const env = useEnv();
   const inView = useInView(ref);
@@ -35,7 +33,7 @@ export default function HeroStage() {
     <div ref={ref} className="stage3d stage3d--hero" aria-hidden="true" onPointerDown={() => setTouched(true)}>
       {env && !env.webgl ? <Poster /> : env && idle && (
         <CanvasBoundary fallback={<Poster />}>
-          <HeroModel active={inView} reduced={env.reduced} small={env.small} />
+          <HeroModel active={inView && !paused} reduced={env.reduced} small={env.small} />
         </CanvasBoundary>
       )}
       {env?.webgl && idle && (

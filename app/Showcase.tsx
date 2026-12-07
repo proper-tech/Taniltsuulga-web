@@ -6,11 +6,7 @@
 // A pill slides under the tabs to the selected one (measured from the button, so it follows both languages and
 // the stacked phone layout); until it has been measured the selected tab carries its own background.
 // A solution marked `compare` shows the before/after slider (Compare.tsx) as its picture instead.
-// Autoplay (2026-12-07, owner: "more cinematic"): while the showcase is on screen the tabs advance by themselves
-// every AUTO ms, like scenes in a trailer, with a gold line filling under the current tab. It stops for good the
-// moment the visitor touches, clicks, hovers or uses the keyboard anywhere in it, and never runs under reduced
-// motion. The panel change itself is the CSS wipe in globals.css ("cinematic showcase").
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { T } from "./lang";
 import Compare from "./Compare";
 
@@ -21,27 +17,8 @@ export type Solution = {
   cta?: { href: string; label: L };  // where there is no public demo: a same-tab link (to the survey)
 };
 
-const AUTO = 9000;
-
 export default function Showcase({ items }: { items: Solution[] }) {
   const [cur, setCur] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
-  const [auto, setAuto] = useState(false);   // autoplay allowed (set after mount: motion on, not yet touched)
-  const [seen, setSeen] = useState(false);   // showcase on screen
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !root.current) return;
-    setAuto(true);
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 });
-    io.observe(root.current);
-    return () => io.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!auto || !seen) return;
-    const t = window.setTimeout(() => setCur(c => (c + 1) % items.length), AUTO);
-    return () => clearTimeout(t);
-  }, [auto, seen, cur, items.length]);
-  const stop = () => auto && setAuto(false);
-  const playing = auto && seen;
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const list = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
@@ -60,8 +37,7 @@ export default function Showcase({ items }: { items: Solution[] }) {
   const go = (i: number) => { const n = (i + items.length) % items.length; setCur(n); tabs.current[n]?.focus(); };
 
   return (
-    <div ref={root} className={`show${playing ? " is-playing" : ""}`} style={{ "--auto": `${AUTO}ms` } as CSSProperties}
-      onPointerDown={stop} onKeyDown={stop} onMouseEnter={stop}>
+    <div className="show">
       <div ref={list} className={`show__tabs${pill ? " show__tabs--pill" : ""}`} role="tablist" aria-label="Solutions / Шийдлүүд"
         onKeyDown={e => {
           if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1); }
@@ -75,7 +51,6 @@ export default function Showcase({ items }: { items: Solution[] }) {
             aria-selected={cur === i} aria-controls={`panel-${s.id}`} tabIndex={cur === i ? 0 : -1}
             className="show__tab" onClick={() => setCur(i)}>
             <T en={s.tab[0]} mn={s.tab[1]} />
-            {playing && cur === i && <span key={cur} className="show__prog" aria-hidden="true" />}
           </button>
         ))}
       </div>

@@ -33,7 +33,7 @@ Interactive 3D built in-house from the client's real drawings and real products,
 ## Capabilities and Constraints
 
 - Working demos (real, clickable):
-  - **Interior decorator**: `public/demos/interior/` (copy of github.com/proper-tech/Interior-): wall panels × floors × day/evening in a live three.js room and 24 Cycles renders, plus a material calculator.
+  - **Interior decorator**: `public/demos/interior/` (copy of github.com/proper-tech/Interior-): wall panels × floors × day/evening in a live, furnished three.js room, plus a material calculator. (The room was refurnished on 2026-12-06 and the demo no longer shows Cycles stills; `ren/` keeps only the three renders of the earlier empty room that the homepage still uses, the other 21 combinations were removed on 2026-12-07 and are in git history.)
   - **Furniture showroom & room planner**: `public/demos/furniture/` (copy of github.com/proper-tech/furniture): walk-through showroom, each product in 3D with dimensions, AR on phones, room planner with fit/collision/door-clearance checks, cart to Messenger.
   - **360° virtual tour**: runs only on this Mac (`http://localhost:8930/tour.html`).
   - **Residential-complex digital twin**: separate Next.js app (~/Desktop/Sebotse), 3D floor picker, 2D/3D plans, window views, 360° tour of every apartment, compare two apartments; public at https://sebotse-seven.vercel.app/; the developers tab and the footer open it in a new tab (2026-12-06, owner).
@@ -48,7 +48,7 @@ Interactive 3D built in-house from the client's real drawings and real products,
 
 ## Evidence on Hand
 
-- Real renders: interior variants `public/demos/interior/ren/*.webp` (24 combinations, day/evening, plus phone crops; the homepage hero uses them), furniture showroom `public/demos/furniture/img/hero.webp` and studio shots `public/demos/furniture/img/studio_*.webp`.
+- Real renders: interior variants `public/demos/interior/ren/*.webp` (three of the original 24 combinations kept: the homepage's interiors tab uses them), furniture showroom `public/demos/furniture/img/hero.webp` and studio shots `public/demos/furniture/img/studio_*.webp`.
 - Demo UI captures on the homepage (2026-12-05, client branding cropped out): `public/img/ui-room-planner.jpg`, `public/img/ui-calculator.jpg`, `public/img/ui-floor-plan.jpg`.
 - Removed in the 2026-12-05 redesign: the skyscraper hero film (`public/video/story-*.mp4`, in git history), the 360° living-room still `public/img/tour-living.jpg` (in git history) and the complex aerial `public/img/sebotse-aerial.webp` (never committed; its source is `~/Desktop/Sebotse/public/media/renders/aerial-gold.webp`).
 - Confirmed true claims: models are built in-house from real drawings and real products; it works before the thing is built (off-plan).
@@ -62,3 +62,5 @@ Interactive 3D built in-house from the client's real drawings and real products,
 3. Three audiences, one studio: each gets its own clear path without diluting the others.
 4. Never fabricate proof: no invented clients, numbers or prices.
 5. Mongolian first, phone first.
+
+- **Homepage opening model (2026-12-07, owner):** the opening's 3D scene uses the real complex from the digital-twin demo project (`public/models/complex.glb`, copied from `~/Desktop/Proper-tech-demo-2/public/models/complex.glb`; its Draco decoder is in `public/draco/`, its sky in `public/img/ub-sphere-1k.jpg`). The points it is first drawn in are `public/models/complex-points.bin`, regenerated with `blender/complex_points.py` whenever the model is replaced. The page does not name the complex.

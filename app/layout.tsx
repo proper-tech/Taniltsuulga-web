@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Cormorant_Garamond, Tinos } from "next/font/google";
+import { Geist } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { LANG } from "./lang";
 import { SITE_URL } from "./site";
@@ -9,11 +9,6 @@ import "./globals.css";
 // One face for everything: Geist covers Latin and Cyrillic itself (incl. Ө ө Ү ү), so Mongolian and English
 // headings now share a face. The old Hedvig + Lora pair (a serif with no Cyrillic, patched by Lora) is gone.
 const geist = Geist({ variable: "--font-geist", subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["400", "500", "600"] });
-// Headings (2026-12-07, owner request): an elegant serif. Cormorant Garamond has Cyrillic incl. Ө ө Ү ү (cyrillic-ext).
-const serif = Cormorant_Garamond({ variable: "--font-serif", subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["500", "600", "700"], style: ["normal", "italic"] });
-// Headings (2026-12-07, owner): Times New Roman. Tinos is its metric twin with full Cyrillic (Ө ө Ү ү), for phones
-// that have no Times New Roman (Android); see --font-times in globals.css.
-const tinos = Tinos({ variable: "--font-tinos", subsets: ["latin", "cyrillic", "cyrillic-ext"], weight: ["400", "700"] });
 
 // Mongolian first, then one English sentence, so a search in either language finds the page
 const DESCRIPTION =
@@ -40,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // lang drives which language is shown (globals.css hides the other one)
     // suppressHydrationWarning: the script below may change lang before React hydrates; that's intended
-    <html lang={LANG} className={`${geist.variable} ${serif.variable} ${tinos.variable}`} suppressHydrationWarning>
+    <html lang={LANG} className={geist.variable} suppressHydrationWarning>
       <head>
         {/* Runs before first paint, so a returning English visitor never sees a flash of Mongolian.
             Second part: html.js-motion turns on the scroll reveals (Motion.tsx) unless the visitor asked for

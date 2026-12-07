@@ -1,42 +1,29 @@
 "use client";
 // "Wireframe to reality": the furniture demo's own bed (public/models/bed.glb, our model) is first drawn as
 // thin edge lines from the floor up, then a horizontal plane rises through it: below the plane the lit,
-// textured model, above it the lines. After that it turns slowly, leans a little toward the mouse and can be
-// dragged round (horizontal drags only: vertical swipes still scroll the page, see touch-action in globals.css).
+// textured model, above it the lines. After that it stands on the shared turntable (turntable.ts).
+// Lit by the shared studio (studio.tsx): an environment to reflect, a key light with soft shadows.
 // Under reduced motion it is one still frame of the finished model, drawn on demand; dragging still works.
 // Loaded only through HeroStage (dynamic import), so three.js stays out of the page's first load.
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { clamp01, easeInOut, easeOut } from "./hooks";
+import { usePoolTexture, useTurntable } from "./turntable";
+import { ShadowFloor, StudioEnv, StudioLights, canvasTexture, drawGrain, drawWeave } from "./studio";
 
 const DRAW = 1.5;   // seconds: the lines draw in
 const RISE = 2.4;   // seconds: the solid model rises through them
-const SPIN = 0.3;   // rad/s at rest
+// relief by the model's material name: which height map, how many repeats, how deep
+const RELIEF: Record<string, ["weave" | "grain", number, number]> = {
+  "Silver Mattress": ["weave", 10, 0.5], "Silver Linen": ["weave", 14, 0.6], "Silver Cream Leather": ["grain", 5, 0.35],
+};
 const LINE = 0xf3f4f6; // Paper White (DESIGN.md); no blue: blue is for actions only
-
-// soft, neutral pool of light on the bench under the model (radial fade to nothing)
-function useBenchTexture() {
-  return useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    const g = c.getContext("2d")!;
-    const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    grad.addColorStop(0, "rgba(255,255,255,0.2)");
-    grad.addColorStop(0.55, "rgba(255,255,255,0.06)");
-    grad.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 256, 256);
-    return new THREE.CanvasTexture(c);
-  }, []);
-}
 
 function Bed({ reduced }: { reduced: boolean }) {
   const gltf = useLoader(GLTFLoader, "/models/bed.glb");
-  const gl = useThree(s => s.gl);
-  const invalidate = useThree(s => s.invalidate);
-  const bench = useBenchTexture();
+  const bench = usePoolTexture();
 
   // The two clip planes live in state, apart from `built`: the memo below writes them onto the loaded model's
   // own materials, and React may run a memo twice and keep only the first result (StrictMode), which would
@@ -51,11 +38,22 @@ function Bed({ reduced }: { reduced: boolean }) {
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(root);
     const segs: { y: number; p: number[] }[] = [];
+    const textures: Record<string, THREE.Texture> = {};
     const a = new THREE.Vector3(), b = new THREE.Vector3();
     root.traverse(o => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
-      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) m.clippingPlanes = [planes.solid];
+      mesh.castShadow = mesh.receiveShadow = true;
+      for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        m.clippingPlanes = [planes.solid];
+        m.clipShadows = true; // the part not built yet casts no shadow
+        // the upholstery is modelled smooth: give cloth its weave and leather its grain
+        const std = m as THREE.MeshStandardMaterial, relief = RELIEF[m.name];
+        if (relief && !std.bumpMap) {
+          const t = textures[relief[0]] ??= canvasTexture(256, 256, relief[0] === "weave" ? drawWeave : drawGrain);
+          std.bumpMap = t.clone(); std.bumpMap.repeat.set(relief[1], relief[1]); std.bumpScale = relief[2];
+        }
+      }
       const edges = new THREE.EdgesGeometry(mesh.geometry, 24);
       const pos = edges.getAttribute("position");
       for (let i = 0; i < pos.count; i += 2) {
@@ -86,39 +84,8 @@ function Bed({ reduced }: { reduced: boolean }) {
   }, [gltf, planes]);
   useEffect(() => () => { built.lines.geometry.dispose(); built.lines.material.dispose(); }, [built]);
 
-  const spin = useRef<THREE.Group>(null);
-  const tilt = useRef<THREE.Group>(null);
-  const st = useRef({ t: 0, yaw: -0.65, vel: 0, drag: false, lastX: 0, tx: 0, ty: 0, px: 0, py: 0 });
-
-  useEffect(() => {
-    const el = gl.domElement, s = st.current;
-    const down = (e: PointerEvent) => { s.drag = true; s.lastX = e.clientX; s.vel = 0; el.setPointerCapture(e.pointerId); el.style.cursor = "grabbing"; };
-    const move = (e: PointerEvent) => {
-      if (s.drag) {
-        const d = (e.clientX - s.lastX) * 0.008;
-        s.lastX = e.clientX; s.yaw += d; s.vel = d * 60;
-      } else if (e.pointerType === "mouse" && !reduced) {
-        const r = el.getBoundingClientRect();
-        s.tx = ((e.clientX - r.left) / r.width) * 2 - 1;
-        s.ty = ((e.clientY - r.top) / r.height) * 2 - 1;
-      }
-      invalidate();
-    };
-    const up = () => { s.drag = false; el.style.cursor = ""; };
-    const leave = () => { s.tx = 0; s.ty = 0; };
-    el.addEventListener("pointerdown", down);
-    el.addEventListener("pointermove", move);
-    el.addEventListener("pointerup", up);
-    el.addEventListener("pointercancel", up);
-    el.addEventListener("pointerleave", leave);
-    return () => {
-      el.removeEventListener("pointerdown", down);
-      el.removeEventListener("pointermove", move);
-      el.removeEventListener("pointerup", up);
-      el.removeEventListener("pointercancel", up);
-      el.removeEventListener("pointerleave", leave);
-    };
-  }, [gl, invalidate, reduced]);
+  const { spin, tilt, step } = useTurntable(reduced, -0.65);
+  const st = useRef({ t: 0 });
 
   useFrame((_, delta) => {
     const s = st.current, dt = Math.min(delta, 0.05);
@@ -132,15 +99,7 @@ function Bed({ reduced }: { reduced: boolean }) {
     planes.solid.constant = h;
     planes.line.constant = -h;
 
-    if (!reduced && !s.drag) {
-      s.yaw += (SPIN + s.vel) * dt;
-      s.vel *= Math.exp(-3 * dt);
-    }
-    const k = 1 - Math.exp(-5 * dt);
-    s.px += (s.tx - s.px) * k;
-    s.py += (s.ty - s.py) * k;
-    if (spin.current) spin.current.rotation.y = s.yaw + s.px * 0.4;
-    if (tilt.current) tilt.current.rotation.x = s.py * 0.14;
+    step(dt);
   });
 
   return (
@@ -149,6 +108,7 @@ function Bed({ reduced }: { reduced: boolean }) {
         <circleGeometry args={[3.4, 64]} />
         <meshBasicMaterial map={bench} transparent depthWrite={false} toneMapped={false} />
       </mesh>
+      <ShadowFloor y={-0.002} radius={3.4} opacity={0.4} />
       <group ref={tilt}>
         <group ref={spin}>
           <group position={built.offset}>
@@ -161,28 +121,18 @@ function Bed({ reduced }: { reduced: boolean }) {
   );
 }
 
-// Three plain lights, no environment map and no shadow pass: generating an environment and blurring a contact
-// shadow cost several hundred ms of start-up on a phone, for a result that barely reads on the black bench.
-function Lighting() {
-  return (
-    <>
-      <hemisphereLight args={["#ffffff", "#5d626c", 1.1]} />
-      <directionalLight position={[-4, 6, 3]} intensity={1.7} color="#fff1df" />
-      <directionalLight position={[5, 3, -4]} intensity={0.55} color="#dfe8ff" />
-    </>
-  );
-}
-
 export default function HeroModel({ active, reduced, small }: { active: boolean; reduced: boolean; small: boolean }) {
   return (
     <Canvas
       dpr={[1, small ? 1.5 : 2]}
+      shadows="percentage"
       frameloop={reduced ? "demand" : active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       camera={{ fov: 30, near: 0.1, far: 50, position: [3.15, 2.05, 4.3] }}
       onCreated={({ camera, gl }) => { camera.lookAt(0, 0.42, 0); gl.localClippingEnabled = true; /* the rising plane clips per material */ }}
     >
-      <Lighting />
+      <StudioEnv intensity={0.32} small={small} />
+      <StudioLights reach={2.6} size={small ? 1024 : 2048} position={[-4, 6, 3]} power={0.68} />
       <Suspense fallback={null}>
         <Bed reduced={reduced} />
       </Suspense>
