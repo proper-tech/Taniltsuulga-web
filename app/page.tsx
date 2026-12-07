@@ -9,6 +9,7 @@
 // Every capability named here is one a demo below really has; no clients are named and no prices or numbers
 // are given (PRODUCT.md, "Evidence on Hand").
 import Showcase, { type Solution } from "./Showcase";
+import Reel from "./Reel";
 import HeroStage from "./three/HeroStage";
 import RoomStage from "./three/RoomStage";
 import Survey from "./Survey";
@@ -132,10 +133,12 @@ export default function Home() {
 
       <main>
         <section className="hero">
+          {/* cinematic opening (2026-12-07, owner): letterbox bars that draw back as the page arrives (CSS only) */}
+          <div className="cine-bars" aria-hidden="true"><i /><i /></div>
           <div className="container hero__head">
             {/* short enough for two lines on a 390px phone in both languages (finish review); the sub line below names
                 who "they" are */}
-            <h1><T en="Customers see it. Then they call you." mn="Бодитоор нь хараад, тантай холбогдоно." /></h1>
+            <h1><T en="Customers see it. Then they call you." mn="Бодитоор нь хараад, тантай холбогд." /></h1>
             <p className="hero__lead">
               <T en="Interactive 3D websites for furniture stores, interior-material sellers and property developers. Your customers open your real products and rooms in 3D before they buy."
                  mn="Тавилгын дэлгүүр, интерьерийн материалын борлуулагч, барилгын компанид зориулсан интерактив 3D вэбсайт. Худалдан авагч тань бодит бараа, өрөөг тань худалдан авахаасаа өмнө 3D-ээр нээж үзнэ." />
@@ -155,6 +158,15 @@ export default function Home() {
                  mn="Манай тавилгын демоны бодит барааны 3D загвар." />
             </p>
           </div>
+        </section>
+
+        {/* demo reel (2026-12-07, owner): real renders from the three demos, drifting past like a film strip */}
+        <section className="reel-band" aria-labelledby="reel-head">
+          <div className="container reel-band__head" data-reveal>
+            <p className="eyebrow"><T en="Real renders from our demos" mn="Манай демонуудын бодит рендер" /></p>
+            <h2 id="reel-head" className="section-head"><T en="Every room, every finish, as it really looks" mn="Өрөө бүр, материал бүр бодитоороо" /></h2>
+          </div>
+          <Reel />
         </section>
 
         <section className="solutions" id="solutions">

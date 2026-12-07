@@ -52,7 +52,7 @@ export default function Motion() {
           io.unobserve(el);
           timers.push(window.setTimeout(() => {
             el.removeAttribute("data-reveal"); el.classList.remove("is-in"); el.style.transitionDelay = "";
-          }, 1100 + delay));
+          }, 1800 + delay));
         }
       }, { rootMargin: "0px 0px -8% 0px" });
       document.querySelectorAll("[data-reveal]").forEach(el => io.observe(el));

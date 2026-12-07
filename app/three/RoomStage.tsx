@@ -1,15 +1,13 @@
 "use client";
-// The "how it works" 3D stage: reserves a 4:3 box (.stage3d--room) and mounts the room scene (RoomAssembly, its
-// own chunk) only when the box is within 400px of the screen. Decorative: hidden from assistive tech; the three
-// steps beside it carry the meaning. Without WebGL the box simply stays an empty panel.
-// The room can be dragged a little to either side to look round it (it swings back). Where it plays by itself
+// The "how it works" stage: reserves a 4:3 box (.stage3d--room) and mounts the photo-real sequence (RoomRender:
+// drawing -> clay model -> real render -> finishes) only when the box is within 400px of the screen. Decorative:
+// hidden from assistive tech; the three steps beside it carry the meaning. It needs no WebGL. (The earlier
+// box-built WebGL room, RoomAssembly, is kept in the folder but no longer used, owner 2026-12-07.) Where it plays by itself
 // (phones, tablets) a "Replay" pill appears when it has finished; it is a pointer-only extra, out of the tab order.
-import dynamic from "next/dynamic";
 import { useRef, useState, useEffect } from "react";
-import { CanvasBoundary, useEnv, useInView } from "./hooks";
+import { useEnv, useInView } from "./hooks";
+import RoomRender from "./RoomRender";
 import { T } from "../lang";
-
-const RoomAssembly = dynamic(() => import("./RoomAssembly"), { ssr: false });
 
 export default function RoomStage() {
   const ref = useRef<HTMLDivElement>(null);
@@ -23,11 +21,9 @@ export default function RoomStage() {
 
   return (
     <div ref={ref} className="stage3d stage3d--room" aria-hidden="true">
-      {env?.webgl && mounted && (
-        <CanvasBoundary fallback={null}>
-          {/* wide screens: scrubbed by the scroll; phones and tablets: plays once when it comes into view */}
-          <RoomAssembly host={ref} small={env.small} mode={mode} run={run} onDone={() => setDone(true)} />
-        </CanvasBoundary>
+      {env && mounted && (
+        // wide screens: scrubbed by the scroll; phones and tablets: plays once when it comes into view
+        <RoomRender host={ref} mode={mode} run={run} onDone={() => setDone(true)} />
       )}
       {mode === "play" && (
         <button type="button" tabIndex={-1} className={`stage3d__replay${done ? " is-on" : ""}`}
