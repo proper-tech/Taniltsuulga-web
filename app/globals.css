@@ -221,6 +221,21 @@ html[lang="mn"] h2 { font-size: calc(var(--text-h2) * 0.92); }
     transform: translateX(10px) scale(1.25); background: var(--accent-text); border-color: var(--accent-text); color: var(--bg); }
 }
 
+/* our work: Sebotse, a figure row and three shots of what the buyer sees */
+.case { padding-block: clamp(96px, 12vw, 160px); background: var(--bg-2); border-block: 1px solid var(--line); }
+.case__kicker { margin: 0 0 12px; color: var(--accent-text); font-size: 0.875rem; font-weight: 500; letter-spacing: 0.02em; }
+.case__lead { max-width: 62ch; margin-top: 20px; color: var(--text-2); font-size: var(--text-lead); }
+.case__figures { display: flex; flex-wrap: wrap; gap: 16px 56px; margin: 40px 0 0; }
+.case__figures div { display: flex; flex-direction: column-reverse; }
+.case__figures dt { color: var(--muted); font-size: 0.9375rem; }
+.case__figures dd { margin: 0; font-size: clamp(2.5rem, 3vw + 1rem, 3.5rem); font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; }
+.case__shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
+.case__shot { margin: 0; }
+.case__shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line-2); border-radius: var(--radius-sm); background: var(--panel); }
+.case__shot figcaption { margin-top: 12px; color: var(--text-2); font-size: 0.9375rem; }
+.case__actions { margin-top: 40px; }
+@media (max-width: 60rem) { .case__shots { grid-template-columns: 1fr; } }
+
 .packages { padding-block: clamp(96px, 12vw, 160px); background: var(--bg-2); border-block: 1px solid var(--line); }
 .packages__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: end; }
 .packages__model { color: var(--text-2); }
