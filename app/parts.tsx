@@ -6,7 +6,7 @@ import { T } from "./lang";
 
 export const EMAIL = "propertech.official@gmail.com";
 // Mongolian mobile numbers; tel: links need the +976 country code to dial from abroad
-export const PHONES = ["6060 1202"]; // one number since 2026-12-05 (was 9473 9222 and 9526 9161)
+export const PHONES = ["6060 0212"]; // since 2026-12-08 (was 6060 1202; before 2026-12-05, 9473 9222 and 9526 9161)
 export const INSTAGRAM = "propertech_official"; // tracking params from the share link stripped
 
 // The Tusgal XP mark (the gold logo, 2026-11-11, from when the studio was ProperTech), traced flat: a hexagon shield

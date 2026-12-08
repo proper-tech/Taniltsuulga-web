@@ -28,7 +28,7 @@ Interactive 3D built in-house from the client's real drawings and real products,
 
 - The site is bilingual: Mongolian (default) and English, via the `<T en mn>` component in `app/lang.tsx`; every visible string needs both.
 - Prospects arrive mostly on phones from social media; Instagram @propertech_official is an active channel.
-- Contact today: email propertech.official@gmail.com, phone +976 6060 1202, Instagram. A callback form sending email through Resend is planned but not set up yet (Vercel project `mnk2/propertech-site` linked; Resend integration terms accepted, no resource provisioned).
+- Contact today: email propertech.official@gmail.com, phone +976 6060 0212, Instagram. A callback form sending email through Resend is planned but not set up yet (Vercel project `mnk2/propertech-site` linked; Resend integration terms accepted, no resource provisioned).
 
 ## Capabilities and Constraints
 
