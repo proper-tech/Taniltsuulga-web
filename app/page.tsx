@@ -185,9 +185,13 @@ export default function Home() {
           </div>
         </section>
 
-        {/* the three demos as a reel: scrolling down carries the pictures across (Reel) */}
+        {/* the demos' renders on a slowly turning drum; a card on the near side opens its demo (Reel) */}
         <section className="reel">
-          <Reel items={SOLUTIONS} />
+          <div className="container reel__head" data-reveal>
+            <h2><T en="Three demos. All three are working sites." mn="Гурван демо. Гурвуулаа ажиллаж буй сайт." /></h2>
+            <p><T en="Open them in your browser. There is nothing to install." mn="Хөтөч дээрээ нээгээд үзээрэй. Юу ч суулгах шаардлагагүй." /></p>
+          </div>
+          <Reel />
         </section>
 
         {/* what the three demos let a customer do, as one line that never stops moving: every item is in a demo */}

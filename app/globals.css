@@ -579,24 +579,55 @@ html.js-motion .scrub span > span { opacity: clamp(0.16, calc((var(--p, 0) * (va
 .sol__name::before { content: "→"; display: inline-block; width: 0; opacity: 0; overflow: hidden; vertical-align: top; transition: width 0.5s var(--ease), opacity 0.4s var(--ease); }
 .sol__item[aria-current] .sol__name::before { width: 1.25em; opacity: 1; }
 
-/* ---- the demos' reel (Reel.tsx): pinned on wide screens, the row carried across by the scroll ---- */
-.reel { padding-block: clamp(72px, 9vw, 128px) 0; }
-.reel__row { display: flex; gap: clamp(16px, 2.4vw, 36px); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
-.reel__row::-webkit-scrollbar { display: none; }
-.reel__lead { flex: none; width: min(78vw, 26rem); display: grid; gap: 20px; align-content: center; scroll-snap-align: start; }
-.reel__lead h2 { font-size: var(--text-h2); }
-.reel__lead p { color: var(--text-2); font-size: var(--text-lead); }
-.reel__card { flex: none; width: min(84vw, 62rem); display: grid; gap: 16px; color: inherit; text-decoration: none; scroll-snap-align: start; }
-.reel__pic { display: block; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--panel); border: 1px solid var(--line-2); }
-.reel__pic img { width: 112%; max-width: none; height: 100%; object-fit: cover; transition: scale 0.9s var(--ease); }
-.reel__meta { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
-.reel__meta b { font-size: clamp(1.25rem, 2vw, 1.875rem); font-weight: 600; letter-spacing: -0.03em; }
-.reel__meta > span { color: var(--muted); font-size: 0.9375rem; white-space: nowrap; transition: color 0.3s; }
-.reel__meta > span::after { content: " ↗"; }
-@media (hover: hover) { .reel__card:hover .reel__pic img { scale: 1.04; } .reel__card:hover .reel__meta > span { color: var(--text); } }
-/* pinned: the stage holds one screen, the row is as long as it is and moves under it */
-.reel__track[data-pinned] .reel__stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; align-items: center; overflow: hidden; }
-.reel__track[data-pinned] .reel__row { overflow: visible; width: max-content; padding-inline: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); will-change: transform; }
-.reel__track[data-pinned] .reel__card { width: min(64vw, 62rem); }
-/* each picture drifts inside its frame as the row crosses: it starts pulled right and ends pulled left */
-.reel__track[data-pinned] .reel__pic img { transform: translateX(calc((var(--p, 0) * 3 - var(--i, 0)) * -3.4%)); }
+/* ---- the demos' drum (Reel.tsx; brought over from the gold/black redesign, 37d2ee2, at the owner's request, in
+   this page's own colours) ----
+   A low, wide drum seen from outside and from above: .cf__tilt leans it back (the far side rises behind the near
+   side), .cf__spin turns it forever with a CSS animation (compositor only, no script per frame), .cf__off adds the
+   arrows' / drag's extra turn. Each landscape card stands on the drum at its angle (--i) facing out; its back face
+   is a dark, mirrored copy, so the far side reads as the drum's dark back. */
+.reel { padding-block: clamp(72px, 9vw, 128px) 0; overflow: hidden; }
+.reel__head { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.reel__head h2 { font-size: var(--text-h2); max-width: 20ch; }
+.reel__head p { color: var(--text-2); font-size: var(--text-lead); max-width: 46ch; }
+.cf { --W: clamp(280px, 28vw, 440px); --H: calc(var(--W) * 9 / 16); --R: calc(var(--W) * 2.07);
+  position: relative; margin-top: clamp(24px, 3vw, 40px); overflow: hidden; }
+.cf__stage { position: relative; height: calc(var(--H) * 2.3); perspective: 3400px; perspective-origin: 50% 46%;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.cf.is-dragging .cf__stage { cursor: grabbing; }
+.cf__tilt { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; transform: rotateX(-3.5deg); }
+.cf__spin { transform-style: preserve-3d; animation: cf-spin 54s linear infinite; animation-play-state: paused; will-change: transform; }
+@keyframes cf-spin { to { transform: rotateY(-360deg); } }
+.cf.is-live .cf__spin { animation-play-state: running; }
+.cf.is-dragging .cf__spin { animation-play-state: paused; } /* hover only slows it (Reel.tsx) */
+.cf__off { transform-style: preserve-3d; transform: rotateY(var(--off, 0deg)); transition: transform 1s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.cf.is-dragging .cf__off { transition: none; }
+.cf__card { position: absolute; left: calc(var(--W) * -0.5); top: calc(var(--H) * -0.5); width: var(--W); height: var(--H);
+  transform-style: preserve-3d; transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(var(--R)); }
+.cf__face { position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius-sm); border: 1px solid var(--line-2);
+  background: #0d0e11; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.8); }
+.cf__face img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.cf__card.is-product .cf__face { background: #eceae6; }
+.cf__card.is-product .cf__face img { object-fit: contain; }
+.cf__face--back { transform: rotateY(180deg); border-color: var(--line); box-shadow: none; }
+.cf__face--back::after { content: ""; position: absolute; inset: 0; background: #050608; opacity: 0.72; }
+.cf__tag { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 0.35em 0.9em; border-radius: 999px;
+  background: rgb(8 9 11 / 0.72); border: 1px solid var(--line-2); backdrop-filter: blur(3px); color: var(--text);
+  font-size: max(0.75rem, calc(var(--W) * 0.03)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .cf__card:hover .cf__face:not(.cf__face--back) { border-color: rgb(255 255 255 / 0.5); } }
+.cf__card:focus-visible { outline: none; }
+.cf__card:focus-visible .cf__face { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+/* arrows: two pills under the drum, outlined and filled */
+.cf__nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: clamp(28px, 3.5vw, 48px); }
+.cf__btn { display: grid; place-items: center; width: 84px; height: 46px; border-radius: 999px; cursor: pointer; color: var(--text);
+  transition: border-color 0.2s, background-color 0.2s, transform 0.2s var(--ease); }
+.cf__btn--prev { border: 1px solid var(--line-2); background: rgb(255 255 255 / 0.04); }
+.cf__btn--prev:hover { background: rgb(255 255 255 / 0.09); border-color: rgb(255 255 255 / 0.24); }
+.cf__btn--next { border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+.cf__btn--next:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.cf__btn:active { transform: scale(0.95); }
+@media (max-width: 40rem) {
+  .cf { --W: 58vw; }
+  .cf__tag { left: 8px; bottom: 8px; max-width: calc(100% - 16px); }
+  .cf__stage { perspective: 1600px; height: calc(var(--H) * 2.5); }
+  .cf__btn { width: 72px; height: 44px; }
+}
