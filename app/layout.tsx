@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { LANG } from "./lang";
 import { SITE_URL } from "./site";
 import "./globals.css";
+import Cursor from "./Cursor";
 
 // Redesign 2026-12-05 (dark product-site standard, quality bar Matterport / Vercel / Linear).
 // One face for everything: Geist covers Latin and Cyrillic itself (incl. Ө ө Ү ү), so Mongolian and English
@@ -17,14 +18,14 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   // Mongolian, to match the page (search results and the browser tab show these)
-  title: "ProperTech | Үл хөдлөх, тавилга, интерьерийн 3D вэбсайт",
+  title: "Тусгал XP | Үл хөдлөх, тавилга, интерьерийн 3D вэбсайт",
   description: DESCRIPTION,
   // Link previews (Instagram, Facebook, Messenger are where visitors come from): the picture is
   // app/opengraph-image.png, picked up by Next; metadataBase makes its address absolute.
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: "ProperTech", locale: "mn_MN", alternateLocale: "en_US", url: "/",
-    title: "ProperTech | Интерактив 3D вэбсайт", description: DESCRIPTION },
+  openGraph: { type: "website", siteName: "Тусгал XP", locale: "mn_MN", alternateLocale: "en_US", url: "/",
+    title: "Тусгал XP | Интерактив 3D вэбсайт", description: DESCRIPTION },
   twitter: { card: "summary_large_image" },
 };
 
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         {children}
+        <Cursor />
         {/* Vercel Web Analytics: cookieless visit counts; does nothing until it is switched on in the Vercel project */}
         <Analytics />
       </body>

@@ -1,6 +1,6 @@
-# ProperTech site
+# Тусгал XP site (formerly ProperTech)
 
-The marketing site for ProperTech: interactive 3D websites for furniture stores, interior-material sellers and
+The marketing site for Тусгал XP (Tusgal XP): interactive 3D websites for furniture stores, interior-material sellers and
 property developers. Mongolian first, English second.
 
 - **Stack:** Next.js 16 (App Router), React 19, plain CSS in `app/globals.css`, three.js through

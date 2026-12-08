@@ -1,4 +1,4 @@
-// ProperTech homepage. Redesign 2026-12-07 (owner: "a hook like that site's black hole, and the things round it"):
+// Tusgal XP homepage (the studio was called ProperTech until 2026-12-08). Redesign 2026-12-07 (owner: "a hook like that site's black hole, and the things round it"):
 // the page is chapters. 1 the opening, a black full-screen stage where dust falls together into a building of
 // light and scrolling makes it solid (three/Opening); 2 one statement that lights up as it is read (Scrub);
 // 3 a light chapter for the three kinds of business, pinned on wide screens, with a live picture per solution
@@ -12,6 +12,8 @@ import { type Solution } from "./Showcase";
 import Solutions from "./Solutions";
 import Scrub from "./Scrub";
 import Reel from "./Reel";
+import Wordmark from "./Wordmark";
+import Depth from "./Depth";
 import Opening from "./three/Opening";
 import RoomStage from "./three/RoomStage";
 import Survey from "./Survey";
@@ -27,7 +29,7 @@ import { EMAIL, PHONES, INSTAGRAM, SiteHeader, Footer } from "./parts";
 // this app. Next does not serve a folder's index.html for "/demos/x/", hence the explicit index.html.
 // ponytail: copied, not linked; re-copy site/ when either repo changes.
 // The furniture copy is patched for showcasing (2026-12-05): its cart no longer opens the real store's Messenger,
-// and the store's phone and branch address are gone (search "ProperTech showcase copy" in its index.html).
+// and the store's phone and branch address are gone (search "ProperTech showcase copy", the old name in its index.html).
 // A fresh re-copy brings the real Messenger link back: re-apply that patch every time.
 const INTERIOR = "/demos/interior/index.html";
 const FURNITURE = "/demos/furniture/index.html";
@@ -172,13 +174,21 @@ export default function Home() {
             from us" (FAQ): drawings, dimensions, samples; modelled in-house. */}
         <section className="statement">
           <div className="container">
-            <Scrub en="We model buildings [[/img/complex-aerial.webp]] from the architect’s drawings, furniture [[/demos/furniture/img/studio_bed.webp]] from its real dimensions and materials [[/demos/interior/tex/oak_d.jpg]] from their samples, all in-house. So your customers see the thing itself, not a picture of it."
-                   mn="Бид барилгыг [[/img/complex-aerial.webp]] архитекторын зургаас, тавилгыг [[/demos/furniture/img/studio_bed.webp]] бодит хэмжээнээс нь, материалыг [[/demos/interior/tex/oak_d.jpg]] дээжээс нь өөрсдөө 3D-ээр бүтээдэг. Тиймээс худалдан авагч тань зураг биш, яг авах гэж буй зүйлээ хардаг." />
+            <p className="eyebrow"><T en="What we do" mn="Бид юу хийдэг вэ" /></p>
+            <Scrub en="*Buildings* [[/img/complex-aerial.webp]] from the architect’s drawings. *Furniture* [[/img/inline/bed.webp]] at its real size. *Materials* [[/img/inline/materials.webp]] from the actual sample. All made in-house, so your customers see exactly what they will get."
+                   mn="*Барилга* [[/img/complex-aerial.webp]] архитекторын зургаас. *Тавилга* [[/img/inline/bed.webp]] бодит хэмжээгээрээ. *Материал* [[/img/inline/materials.webp]] жинхэнэ дээжээс. Бүгдийг өөрсдөө 3D-ээр бүтээдэг тул худалдан авагч тань авах гэж буй зүйлээ яг байгаагаар нь хардаг." />
           </div>
         </section>
 
-        {/* 3 · The three kinds of business: a light chapter, pinned on wide screens (Solutions) */}
-        <section className="solutions light" id="solutions">
+        {/* the demos' renders hang in depth around one sentence and come toward the reader as the page scrolls */}
+        <Depth />
+
+        {/* 3 · The three kinds of business: a graphite chapter, pinned on wide screens (Solutions) */}
+        <section className="solutions chapter" id="solutions">
+          {/* a graphite chapter with a slow aurora and a glow that follows the mouse (globals.css "chapter", Motion.tsx 3b) */}
+          <div className="chapter__fx" aria-hidden="true">
+            <div className="chapter__sky"><i className="chapter__aurora" /><i className="chapter__glow" /></div>
+          </div>
           <div className="container">
             <h2 className="section-head" data-lines><TL en="3D for your kind of business" mn="Таны бизнест тохирох 3D" /></h2>
             <Solutions items={SOLUTIONS} />
@@ -223,7 +233,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="packages light" id="packages">
+        <section className="packages chapter" id="packages">
+          <div className="chapter__fx" aria-hidden="true">
+            <div className="chapter__sky"><i className="chapter__aurora" /><i className="chapter__glow" /></div>
+          </div>
           <div className="container">
             <div className="packages__head" data-reveal>
               <h2 className="section-head" data-lines><TL en="Packages and pricing" mn="Багц ба үнэ" /></h2>
@@ -238,7 +251,7 @@ export default function Home() {
                   <h3><T en={p.name[0]} mn={p.name[1]} /></h3>
                   <p className="plan__for"><T en={p.for[0]} mn={p.for[1]} /></p>
                   <p className="plan__label"><T en="Setup builds" mn="Тохируулгаар бүтээнэ" /></p>
-                  <ul className="checks">{p.setup.map(([en, mn]) => <li key={en}><T en={en} mn={mn} /></li>)}</ul>
+                  <ul className="checks" data-stagger>{p.setup.map(([en, mn]) => <li key={en}><T en={en} mn={mn} /></li>)}</ul>
                   <a className="btn plan__cta" href={`/?need=${p.need}#contact`}><T en="Get a quote" mn="Үнийн санал авах" /></a>
                 </article>
               ))}
@@ -246,10 +259,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="faq light" id="faq">
+        <section className="faq chapter" id="faq">
+          <div className="chapter__fx" aria-hidden="true">
+            <div className="chapter__sky"><i className="chapter__aurora" /><i className="chapter__glow" /></div>
+          </div>
           <div className="container faq__grid">
             <h2 className="section-head" data-lines><TL en="Questions" mn="Түгээмэл асуулт" /></h2>
-            <div className="faq__list" data-reveal>
+            <div className="faq__list" data-reveal data-stagger>
               {FAQ.map(f => (
                 <details key={f.q[0]} className="qa">
                   <summary><T en={f.q[0]} mn={f.q[1]} /></summary>
@@ -269,7 +285,7 @@ export default function Home() {
                 <T en="Answer a few questions and we’ll call you. Prefer to talk now? Call or write to us directly."
                    mn="Хэдэн асуултад хариулбал бид тан руу залгана. Шууд ярих бол утсаар эсвэл зурвасаар холбогдоорой." />
               </p>
-              <dl className="lines">
+              <dl className="lines" data-stagger>
                 <div><dt><T en="Phone" mn="Утас" /></dt>
                   <dd>{PHONES.map(p => <a key={p} href={`tel:+976${p.replaceAll(" ", "")}`}>+976 {p}</a>)}</dd></div>
                 <div><dt><T en="Email" mn="Имэйл" /></dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
@@ -282,7 +298,12 @@ export default function Home() {
       </main>
 
       {/* the name, as large as the page is wide, closing it */}
-      <p className="wordmark" aria-hidden="true">ProperTech</p>
+      {/* what the name means, just over the name and its reflection (2026-12-08, owner) */}
+      <p className="wordmark__note">
+        <T en="Tusgal is Mongolian for “reflection”: your project, reflected exactly, online."
+           mn="Тусгал: таны төслийн яг тусгал, онлайнаар." />
+      </p>
+      <Wordmark />
       <Footer />
       {/* last, so its effect runs after the whole page has hydrated */}
       <Motion />

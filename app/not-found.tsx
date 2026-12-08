@@ -4,7 +4,7 @@ import { T } from "./lang";
 import { SiteHeader, Footer } from "./parts";
 import Motion from "./Motion";
 
-export const metadata: Metadata = { title: "Хуудас олдсонгүй | ProperTech" };
+export const metadata: Metadata = { title: "Хуудас олдсонгүй | Тусгал XP" };
 
 export default function NotFound() {
   return (

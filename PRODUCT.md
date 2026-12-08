@@ -42,7 +42,7 @@ Interactive 3D built in-house from the client's real drawings and real products,
 
 ## Brand Commitments
 
-- Name: ProperTech. Logo: the hexagon-shield mark with two towers, three arrows and five stars (`Mark` in `app/parts.tsx`), drawn in currentColor.
+- Name: Тусгал XP (Tusgal XP in English text; renamed from ProperTech on 2026-12-08, owner). The email and Instagram still use the old name for now. Logo: the hexagon-shield mark with two towers, three arrows and five stars (`Mark` in `app/parts.tsx`), drawn in currentColor.
 - Voice: plain, direct, concrete; Mongolian first.
 - Visual direction (chosen 2026-12-05): the category standard, played straight: a dark, precise product-marketing site in the class of Matterport, Vercel and Linear. Their craft level is the quality bar.
 

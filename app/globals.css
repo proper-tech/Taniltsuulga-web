@@ -1,4 +1,4 @@
-/* ProperTech, redesign 2026-12-05: the dark product-site standard (quality bar Matterport, Vercel, Linear).
+/* Tusgal XP (formerly ProperTech), redesign 2026-12-05: the dark product-site standard (quality bar Matterport, Vercel, Linear).
    One file: tokens, base, components, sections. Replaces the cream "Felt and stone" theme and its
    tokens.css / base.css. Colour is reserved: near-black grounds, white text, one action blue; the renders
    bring every other colour. */
@@ -105,7 +105,11 @@ html[lang="mn"] h2 { font-size: calc(var(--text-h2) * 0.92); }
 .masthead__links a { color: var(--muted); font-size: 0.9375rem; text-decoration: none; transition: color 0.2s; }
 .masthead__links a:hover { color: var(--text); }
 .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em; text-decoration: none; }
-.logo .mark { width: 26px; height: auto; }
+.logo .mark { width: 30px; height: auto; flex: none; }
+.logo > span { line-height: 1; }
+/* the footer gives the name room to be read: larger mark and name */
+.foot__brand .logo { gap: 14px; font-size: 1.375rem; letter-spacing: -0.02em; }
+.foot__brand .logo .mark { width: 42px; }
 
 /* phone menu: <details> under 60rem */
 .mnav { display: none; position: relative; }
@@ -237,7 +241,7 @@ html[lang="mn"] h2 { font-size: calc(var(--text-h2) * 0.92); }
 .plan__cta { margin-top: 12px; width: 100%; }
 @media (max-width: 60rem) { .packages__head { grid-template-columns: 1fr; } .plans { grid-template-columns: 1fr; } }
 
-.contact { padding-block: clamp(96px, 12vw, 160px); background: var(--bg-2); border-top: 1px solid var(--line); }
+.contact { padding-block: clamp(96px, 12vw, 160px) clamp(24px, 3vw, 48px); /* short below: the big name follows straight on */ background: var(--bg-2); border-top: 1px solid var(--line); }
 .contact__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 96px); align-items: start; }
 .contact h2 { font-size: var(--text-h2); max-width: 16ch; }
 .contact__lead { margin-block: 20px 32px; color: var(--text-2); font-size: var(--text-lead); max-width: 44ch; }
@@ -512,12 +516,28 @@ html.js-motion .opening__hint::after { content: ""; display: block; width: 1px; 
 .statement { padding-block: clamp(96px, 16vw, 220px); }
 .scrub { max-width: 24em; font-size: clamp(1.625rem, 3.5vw, 3.375rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.16; text-wrap: balance; }
 html.js-motion .scrub span > span { opacity: clamp(0.16, calc((var(--p, 0) * (var(--n) + 5) - var(--i)) / 5), 1); transition: opacity 0.25s linear; }
+/* a small label over the statement, with a line that draws in */
+.eyebrow { display: inline-flex; align-items: center; gap: 14px; margin-bottom: clamp(20px, 2.4vw, 32px); color: var(--muted);
+  font-size: 0.875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.eyebrow::before { content: ""; width: 40px; height: 1px; background: var(--accent-text); }
+/* the three things we make come up in the accent as they are reached */
+.scrub__em { font-style: normal; color: var(--text); transition: color 0.6s var(--ease); }
+html.js-motion .scrub span > span { --k: clamp(0, calc((var(--p, 0) * (var(--n) + 5) - var(--i)) / 5), 1); }
+html.js-motion .scrub__em { color: color-mix(in oklab, var(--accent-text) calc(var(--k) * 100%), var(--text)); }
+/* each picture grows and turns into place as its word is reached; under the mouse it opens up over the line */
+.scrub__pic { position: relative; transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease); transform-origin: 50% 60%; }
+html.js-motion .scrub__pic { scale: calc(0.35 + 0.65 * var(--k)); rotate: calc((1 - var(--k)) * -10deg); transition: scale 0.3s linear, rotate 0.3s linear, transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+@media (hover: hover) {
+  .scrub span:has(> .scrub__pic) { position: relative; }
+  .scrub span:has(> .scrub__pic):hover { z-index: 2; }
+  .scrub__pic:hover { transform: translateY(-12%) scale(2.6); box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.12); }
+}
 
 /* ---- light chapters: the same parts on paper instead of black ---- */
 .light { --bg: #efeeea; --bg-2: #e8e6e0; --panel: #faf9f6; --panel-2: #e2e0d9; --line: rgb(12 13 16 / 0.1); --line-2: rgb(12 13 16 / 0.2);
   --text: #0c0d10; --text-2: #34373e; --muted: #666a72; --accent-text: var(--accent); background: var(--bg); color: var(--text); border: 0; }
 .light.packages { background: var(--bg); }
-.light.faq { padding-top: 0; }
+.light.faq, .chapter.faq { padding-top: 0; }
 .light .btn:not(.btn--primary) { background: rgb(12 13 16 / 0.04); }
 .light .btn:not(.btn--primary):hover { background: rgb(12 13 16 / 0.08); border-color: rgb(12 13 16 / 0.3); }
 .light .plan::before { display: none; } /* the sheen is light on dark; on paper the card just lifts */
@@ -544,12 +564,12 @@ html.js-motion .scrub span > span { opacity: clamp(0.16, calc((var(--p, 0) * (va
 .sol__media > .cmp, .sol__media > .stage3d--hero { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; }
 
 /* ---- the name, as wide as the page, before the footer ---- */
-.wordmark { margin: 0; padding-top: clamp(48px, 8vw, 120px); overflow: hidden; text-align: center; white-space: nowrap; user-select: none;
+.wordmark { margin: 0; padding-top: 0.03em; /* just enough that the tops of the capitals are not clipped */ padding-bottom: 0.22em; /* room for the tails of g and у (the old name had none) */ overflow: hidden; text-align: center; white-space: nowrap; user-select: none;
   font-size: 20.5vw; font-weight: 600; letter-spacing: -0.065em; line-height: 0.74; color: transparent; -webkit-text-stroke: 1px var(--line-2); }
 
 /* ---- sheets: a chapter of the other colour comes up over the one before it, with rounded shoulders ---- */
-.light, .light + :not(.light), .contact { position: relative; z-index: 1; border-radius: clamp(20px, 3vw, 40px) clamp(20px, 3vw, 40px) 0 0; margin-top: calc(-1 * clamp(20px, 3vw, 40px)); }
-.light + :not(.light), .contact { background: var(--bg); }
+.light, .chapter, .light + :not(.light), .chapter + :not(.light), .contact { position: relative; z-index: 1; border-radius: clamp(20px, 3vw, 40px) clamp(20px, 3vw, 40px) 0 0; margin-top: calc(-1 * clamp(20px, 3vw, 40px)); }
+.light + :not(.light), .chapter + :not(.light), .contact { background: var(--bg); }
 .light + .light { border-radius: 0; margin-top: 0; }
 .statement { padding-bottom: calc(clamp(96px, 16vw, 220px) + 40px); } /* room for the next sheet's shoulders */
 
@@ -572,8 +592,16 @@ html.js-motion .scrub span > span { opacity: clamp(0.16, calc((var(--p, 0) * (va
   }
 }
 
+/* ---- the same name as liquid metal (Wordmark.tsx): the canvas lies on the outline, which stays as the empty mould ---- */
+.wordmark { position: relative; }
+.wordmark__gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+.wordmark.is-gl .wordmark__gl { display: block; }
+.wordmark.is-gl { background: none; animation: none; }
+/* with the liquid name, the room below holds its reflection (Wordmark.tsx: tusgal, the name) */
+.wordmark.is-gl { padding-bottom: 0.52em; }
+
 /* ---- small pictures set into the statement (Scrub.tsx) ---- */
-.scrub__pic { display: inline-block; width: 1.75em; height: 1.05em; margin: 0 0.06em; border-radius: 0.5em; object-fit: cover; vertical-align: -0.12em; background: var(--panel-2); }
+.scrub__pic { display: inline-block; width: 1.75em; height: 1.05em; margin: 0 0.06em; border-radius: 0.3em; object-fit: cover; vertical-align: -0.12em; background: var(--panel-2); }
 
 /* ---- the open solution's name gets an arrow that slides in before it ---- */
 .sol__name::before { content: "→"; display: inline-block; width: 0; opacity: 0; overflow: hidden; vertical-align: top; transition: width 0.5s var(--ease), opacity 0.4s var(--ease); }
@@ -631,3 +659,124 @@ html.js-motion .scrub span > span { opacity: clamp(0.16, calc((var(--p, 0) * (va
   .cf__stage { perspective: 1600px; height: calc(var(--H) * 2.5); }
   .cf__btn { width: 72px; height: 44px; }
 }
+
+/* ---- the ring that follows the mouse (Cursor.tsx): grows on links, says "Open" / "Drag" over the demos ---- */
+.cursor { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+.cursor.is-on { opacity: 1; }
+.cursor::before { content: ""; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.55); mix-blend-mode: difference;
+  transition: scale 0.35s var(--ease), background 0.25s, border-color 0.25s, opacity 0.2s; }
+.cursor span { position: absolute; left: 0; top: 0; translate: -50% -50%; font-size: 0.8125rem; font-weight: 500; color: #fff;
+  letter-spacing: 0.01em; white-space: nowrap; opacity: 0; scale: 0.6; transition: opacity 0.2s, scale 0.35s var(--ease); }
+.cursor[data-mode="link"]::before { scale: 1.6; background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.35); }
+.cursor[data-mode="open"]::before, .cursor[data-mode="drag"]::before { scale: 3.1; background: var(--accent); border-color: var(--accent); mix-blend-mode: normal; }
+.cursor[data-mode="open"] span, .cursor[data-mode="drag"] span { opacity: 1; scale: 1; }
+.cursor[data-mode="hide"]::before { opacity: 0; }
+.cursor.is-down::before { scale: 0.8; }
+.cursor.is-down[data-mode="open"]::before, .cursor.is-down[data-mode="drag"]::before { scale: 2.7; }
+
+/* ---- rolling labels (Motion.tsx, 2e): each letter rolls up on hover and its copy rolls in from below ---- */
+.roll { display: inline-block; clip-path: inset(0 -0.15em); white-space: pre; }
+.roll__c { display: inline-block; text-shadow: 0 1.35em currentColor; transition: translate 0.5s var(--ease); transition-delay: calc(var(--i) * 14ms); }
+:is(a, button):hover > .roll .roll__c, :is(a, button):hover > span > .roll .roll__c, :is(a, button):hover > span > span > .roll .roll__c { translate: 0 -1.35em; }
+
+/* ---- the header steps aside on the way down (Motion.tsx, 2f) ---- */
+.masthead { transition: translate 0.45s var(--ease); }
+.masthead.is-away { translate: 0 -100%; }
+
+/* ---- the fly-through (Depth.tsx): renders hang in depth round a sentence and come toward the reader ---- */
+.depth { position: relative; height: 340vh; }
+.depth__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 900px; perspective-origin: 50% 50%;
+  background: #010204; }
+/* deep space: two slow clouds of nebula (pre-softened gradients, moved on the compositor) and a vignette */
+.depth__stage::before, .depth__stage::after { content: ""; position: absolute; inset: -25%; pointer-events: none; will-change: transform; }
+.depth__stage::before {
+  background:
+    radial-gradient(30% 24% at 70% 34%, rgb(56 110 255 / 0.075), transparent 70%),
+    radial-gradient(20% 16% at 62% 44%, rgb(120 170 255 / 0.035), transparent 70%),
+    radial-gradient(28% 22% at 28% 68%, rgb(118 76 230 / 0.06), transparent 70%);
+  animation: nebula-a 46s ease-in-out infinite alternate; }
+.depth__stage::after {
+  background:
+    radial-gradient(24% 18% at 36% 30%, rgb(255 170 120 / 0.025), transparent 70%),
+    radial-gradient(38% 28% at 54% 58%, rgb(40 70 160 / 0.045), transparent 72%),
+    radial-gradient(70% 62% at 50% 50%, transparent 50%, rgb(0 0 0 / 0.9) 100%);
+  animation: nebula-b 60s ease-in-out infinite alternate; }
+@keyframes nebula-a { to { transform: translate3d(-4%, 3%, 0) rotate(6deg) scale(1.08); } }
+@keyframes nebula-b { to { transform: translate3d(3%, -2%, 0) rotate(-4deg) scale(1.05); } }
+.depth__space { z-index: 1; }
+html:not(.js-motion) .depth__stage::before, html:not(.js-motion) .depth__stage::after { animation: none; }
+.depth__sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+html:not(.js-motion) .depth__sky { display: none; }
+.depth__space { position: absolute; inset: 0; transform-style: preserve-3d; }
+.depth__pic { position: absolute; aspect-ratio: 4 / 3; opacity: 0; will-change: transform, opacity; transform: translate3d(-50%, -50%, -3000px);
+  border-radius: var(--radius-sm); overflow: hidden; backface-visibility: hidden; contain: layout paint;
+  outline: 1px solid rgb(170 200 255 / 0.22); outline-offset: -1px; }
+.depth__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.depth__pic:not(.is-ready) { visibility: hidden !important; }
+.depth__words { position: absolute; left: 50%; top: 50%; margin: 0; translate: -50% -50%; width: min(92vw, 22ch); text-align: center;
+  font-size: clamp(2.25rem, 5.2vw, 5rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance;
+  z-index: 1; }
+/* a still, soft dark pool behind the sentence keeps it readable over the pictures (cheaper than a big text-shadow) */
+.depth__words::before { content: ""; position: absolute; inset: -30% -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(8 9 11 / 0.85), rgb(8 9 11 / 0)); }
+.depth__sub { display: block; margin-top: 0.6em; font-size: var(--text-lead); font-weight: 400; letter-spacing: 0; color: var(--muted); }
+html[lang="mn"] .depth__words { font-size: clamp(2rem, 4.6vw, 4.4rem); }
+/* without motion: no pinning, the sentence with a few pictures round it, still */
+html:not(.js-motion) .depth { height: auto; padding-block: clamp(96px, 12vw, 160px); }
+html:not(.js-motion) .depth__stage { position: relative; height: auto; min-height: 70vh; perspective: none; }
+html:not(.js-motion) .depth__pic { transform: translate(-50%, -50%) scale(0.7); opacity: 0.5; }
+html:not(.js-motion) .depth__pic:nth-child(n+7) { display: none; }
+@media (max-width: 40rem) { .depth__pic { width: 42vw !important; } }
+
+/* ---- what the name means, over the big name (page.tsx) ---- */
+.wordmark__note { margin: 0 auto; padding: clamp(24px, 3vw, 48px) var(--gutter) clamp(12px, 1.6vw, 24px); max-width: 44ch;
+  text-align: center; color: var(--muted); font-size: var(--text-lead); line-height: 1.5; text-wrap: balance; }
+
+/* ---- graphite chapter (the solutions, 2026-12-08, owner: "the white part, darker, fitting, with a nice
+   animation"): a sheet one step lighter than the page, so it still reads as its own chapter, with a slow aurora
+   in the accent blue and a soft light that follows the mouse. Both move by transform only. ---- */
+.chapter { --bg: #0e1014; --bg-2: #12151a; --panel: #161920; --panel-2: #1c2028; background: var(--bg);
+  border-top: 1px solid rgb(255 255 255 / 0.07); }
+.chapter > .container { position: relative; z-index: 1; }
+.chapter__fx { position: absolute; inset: 0; overflow: clip; pointer-events: none; border-radius: inherit; }
+.chapter__sky { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.chapter__aurora, .chapter__glow { position: absolute; display: block; will-change: transform; }
+.chapter__aurora { inset: -30%;
+  background:
+    radial-gradient(28% 22% at 30% 30%, rgb(37 99 235 / 0.10), transparent 70%),
+    radial-gradient(24% 20% at 72% 62%, rgb(99 102 241 / 0.07), transparent 70%),
+    radial-gradient(22% 16% at 58% 22%, rgb(56 189 248 / 0.04), transparent 70%);
+  animation: aurora 38s ease-in-out infinite alternate; }
+@keyframes aurora {
+  50% { transform: translate3d(6%, -4%, 0) rotate(8deg) scale(1.08); }
+  100% { transform: translate3d(-5%, 5%, 0) rotate(-6deg) scale(1.02); } }
+.chapter__glow { left: 0; top: 0; width: 46vmax; height: 46vmax; margin: -23vmax 0 0 -23vmax; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgb(96 150 255 / 0.13), rgb(96 150 255 / 0.05) 45%, transparent 100%);
+  transition: opacity 0.6s var(--ease); }
+.chapter.is-lit .chapter__glow { opacity: 1; }
+/* a faint grid, like a drawing board, that the light reveals as it passes */
+.chapter__sky::after { content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 64px 64px; -webkit-mask-image: radial-gradient(60% 60% at 50% 45%, #000, transparent 80%); mask-image: radial-gradient(60% 60% at 50% 45%, #000, transparent 80%); }
+/* two graphite chapters in a row are one surface: no second shoulder, no seam; each one's light fades out at
+   its ends so the join cannot be seen */
+.chapter + .chapter { border-radius: 0; margin-top: 0; border-top: 0; }
+.packages.chapter { border-bottom: 0; }
+.chapter__fx { -webkit-mask-image: linear-gradient(transparent, #000 160px, #000 calc(100% - 160px), transparent);
+  mask-image: linear-gradient(transparent, #000 160px, #000 calc(100% - 160px), transparent); }
+.chapter .sol__view { box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.08); }
+html:not(.js-motion) .chapter__aurora { animation: none; }
+
+
+/* ---- staggered lists, answers, contact links (2026-12-08) ---------------------------------------------
+   Same rules as the interaction layer: backwards fill only, so nothing stays hidden; hover is mouse-only;
+   all of it collapses under reduced motion (base rule), and without JS the lists are simply there. */
+@keyframes stagger-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes tick-draw { from { opacity: 0; transform: rotate(-45deg) scale(0.2); } 60% { transform: rotate(-45deg) scale(1.25); } }
+@keyframes answer-in { from { opacity: 0; transform: translateY(-6px); } }
+html.js-motion [data-stagger].is-on > * { animation: stagger-in 0.7s var(--ease) backwards; animation-delay: calc(0.25s + var(--i, 0) * 70ms); }
+html.js-motion .checks[data-stagger].is-on > li::before { animation: tick-draw 0.5s var(--ease) backwards; animation-delay: calc(0.45s + var(--i, 0) * 70ms); }
+.qa[open] > p { animation: answer-in 0.45s var(--ease) 0.08s backwards; }
+.lines a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.35s var(--ease), color 0.2s var(--ease); }
+@media (hover: hover) { .lines a:hover { text-decoration: none; background-size: 100% 1px; } }

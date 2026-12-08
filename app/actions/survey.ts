@@ -60,7 +60,7 @@ export async function sendSurvey(_prev: SurveyState, form: FormData): Promise<Su
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.SURVEY_FROM ?? "ProperTech <onboarding@resend.dev>",
+        from: process.env.SURVEY_FROM ?? "Tusgal XP <onboarding@resend.dev>",
         to: [process.env.SURVEY_TO ?? EMAIL],
         reply_to: email || undefined,
         subject: `Шинэ хүсэлт: ${BUSINESS_MN[business]}, ${name}`,

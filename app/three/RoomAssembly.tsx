@@ -1,9 +1,12 @@
 "use client";
 // "Room assembles itself": an isometric room that follows the three how-it-works steps on one 0..1 timeline.
-//   0.00-0.20  the floor plan is drawn as lines            (step 1: send us your drawings)
-//   0.18-0.42  the floor fills in and the two walls rise   (step 2: we build it in 3D)
-//   0.40-0.86  rug, sofa, table, lamp and plant drop in
-//   0.86-1.00  the wall and floor take a finish, the lamp comes on (step 3: live, and customers choose finishes)
+//   0.00-0.12  the floor plan is drawn as lines            (step 1: send us your drawings)
+//   0.10-0.29  the floor fills in and the two walls rise   (step 2: we build it in 3D)
+//   0.24-0.62  rug, sofa, table, lamp and plant drop in
+//   0.62-0.80  the wall and floor take a finish, the lamp comes on (step 3: live, and customers choose finishes)
+//   0.80-1.00  the finished room holds
+// (Retimed 2026-12-08, owner: "the 3D room sometimes looks empty": the bare floor and walls used to stand alone
+// from 0.42 to 0.48 and the furniture took until 0.86, so a reader resting mid-way saw an empty box.)
 // Everything is built from boxes and cylinders here: no model files, nothing to download.
 // mode "scroll": progress follows the page scroll across the .how__grid around the stage, and the current step
 // is written to that grid as data-step (globals.css dims the other steps). "play": runs once when it comes into
@@ -155,7 +158,7 @@ function Scene({ host, mode, small, run, onDone }: Props) {
       const r = grid.getBoundingClientRect(), vh = window.innerHeight;
       // 0 when the grid's top reaches 45% of the screen, 1 when its bottom reaches 90%
       s.target = clamp01((vh * 0.45 - r.top) / Math.max(1, r.height - vh * 0.45));
-      grid.dataset.step = s.target < 0.2 ? "1" : s.target < 0.86 ? "2" : "3";
+      grid.dataset.step = s.target < 0.12 ? "1" : s.target < 0.62 ? "2" : "3";
       grid.style.setProperty("--how-p", s.target.toFixed(3)); // fills the rail beside the steps
       invalidate();
     };
@@ -188,9 +191,9 @@ function Scene({ host, mode, small, run, onDone }: Props) {
     if (room.current) room.current.rotation.y = t.yaw;
 
     // 1 · the drawing
-    const fill = seg(p, 0.18, 0.3);
+    const fill = seg(p, 0.1, 0.18);
     if (planLines.current && planMat.current) {
-      planLines.current.geometry.setDrawRange(0, Math.floor((easeOut(seg(p, 0, 0.18)) * planCount) / 2) * 2);
+      planLines.current.geometry.setDrawRange(0, Math.floor((easeOut(seg(p, 0, 0.12)) * planCount) / 2) * 2);
       planMat.current.opacity = 0.75 * (1 - fill);
       planLines.current.visible = fill < 1;
     }
@@ -201,17 +204,17 @@ function Scene({ host, mode, small, run, onDone }: Props) {
       const k = easeInOut(seg(p, a, b));
       g.visible = k > 0; g.scale.y = Math.max(0.001, k);
     };
-    rise(wallL.current, 0.24, 0.38);
-    rise(wallB.current, 0.28, 0.42);
+    rise(wallL.current, 0.14, 0.26);
+    rise(wallB.current, 0.17, 0.29);
     // furniture, one after another
     items.current.forEach((g, i) => {
       if (!g) return;
-      const k = seg(p, 0.4 + i * 0.085, 0.52 + i * 0.085);
+      const k = seg(p, 0.24 + i * 0.07, 0.34 + i * 0.07);
       g.visible = k > 0;
       g.position.y = (1 - easeOut(k)) * 1.5;
     });
     // 3 · the finish
-    const fin = easeInOut(seg(p, 0.86, 1));
+    const fin = easeInOut(seg(p, 0.62, 0.8));
     backMat.current?.color.lerpColors(colors.wallA, colors.wallB, fin);
     floor.current?.material.color.lerpColors(colors.floorA, colors.floorB, fin);
     for (const m of [boards.current, panel.current]) if (m) { m.visible = fin > 0; m.material.opacity = fin; }

@@ -4,7 +4,9 @@
 // paragraph; each word knows its place (--i of --n) and globals.css ("scrub") does the rest, so React never
 // re-renders. Without the script, or under reduced motion, the whole statement is simply at full strength.
 // Small pictures can sit in the sentence beside the words they belong to (a habit of the studio sites on
-// awwwards the owner pointed at): they light up with the words.
+// awwwards the owner pointed at): they grow into place as their word is reached, and a picture under the mouse
+// opens up over the line (2026-12-08). A word written *like this* is one of the things we make: it comes up in the
+// accent colour.
 import { useEffect, useRef } from "react";
 
 export default function Scrub({ en, mn }: { en: string; mn: string }) {
@@ -31,7 +33,8 @@ export default function Scrub({ en, mn }: { en: string; mn: string }) {
     const w = s.split(" ");
     return w.map((x, i) => (
       <span key={i} style={{ "--i": i, "--n": w.length } as React.CSSProperties}>
-        {x.startsWith("[[") ? <img className="scrub__pic" src={x.slice(2, -2)} alt="" loading="lazy" /> : x}{" "}
+        {x.startsWith("[[") ? <img className="scrub__pic" src={x.slice(2, -2)} alt="" loading="lazy" />
+          : x.startsWith("*") ? <em className="scrub__em">{x.replaceAll("*", "")}</em> : x}{" "}
       </span>
     ));
   };

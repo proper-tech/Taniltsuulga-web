@@ -12,6 +12,11 @@
 //  2c. Smooth scrolling: on mouse devices the wheel is smoothed (Lenis, loaded on its own so it never delays the
 //      page), which is what lets the pinned chapters glide. Touch screens keep their own native scrolling.
 //  2d. Pull: a primary button leans a few pixels toward the mouse while it is near (--bx/--by). Mouse only.
+//  2e. Rolling labels: the header links and the buttons have their letters split into spans; on hover each letter
+//      rolls up and the same letter rolls in from below, one after another (the move on crz.studio's buttons).
+//      Mouse only, and only where the letters are plain text.
+//  2g. Staggered lists: items of a list marked data-stagger arrive one after another as it enters.
+//  2f. The header slides away while the page is scrolled down and comes back as soon as it is scrolled up.
 //  3. Card sheen: a package card knows where the mouse is over it (--mx/--my, used by .plan::before) and leans a
 //     few degrees toward it (--rx/--ry). Mouse only.
 //  4. Counting: opening a demo is reported to Vercel Web Analytics as a "demo_open" event (no cookies, no personal
@@ -108,6 +113,96 @@ export default function Motion() {
       };
       document.addEventListener("pointermove", pull, { passive: true });
       cleanups.push(() => document.removeEventListener("pointermove", pull));
+    }
+
+    // 2e · rolling labels
+    if (html.classList.contains("js-motion") && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const split = (root: HTMLElement) => {
+        if ("roll" in root.dataset) return;
+        root.dataset.roll = "";
+        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes: Text[] = [];
+        while (walk.nextNode()) if ((walk.currentNode.textContent ?? "").trim()) nodes.push(walk.currentNode as Text);
+        for (const n of nodes) {
+          const box = document.createElement("span");
+          box.className = "roll";
+          [...(n.textContent ?? "")].forEach((ch, i) => {
+            const c = document.createElement("span");
+            c.className = "roll__c"; c.textContent = ch; c.style.setProperty("--i", String(i));
+            box.append(c);
+          });
+          n.replaceWith(box);
+        }
+      };
+      document.querySelectorAll<HTMLElement>(".masthead__links a, .btn").forEach(el => {
+        if (!el.querySelector("svg, img")) split(el);
+      });
+    }
+
+    // 2g · lists marked data-stagger: their items arrive one after another (70ms apart) as the list enters; a
+    //      package card's ticks draw themselves in. The class stays on, and the animations fill backwards only,
+    //      so the resting state is the plain list (globals.css, "staggered lists").
+    if (html.classList.contains("js-motion")) {
+      const io = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          [...el.children].forEach((c, i) => (c as HTMLElement).style.setProperty("--i", String(i)));
+          el.classList.add("is-on");
+          io.unobserve(el);
+        }
+      }, { rootMargin: "0px 0px -8% 0px" });
+      document.querySelectorAll("[data-stagger]").forEach(el => io.observe(el));
+      cleanups.push(() => io.disconnect());
+    }
+
+    // 2f · the header steps aside on the way down
+    if (html.classList.contains("js-motion")) {
+      const head = document.querySelector<HTMLElement>(".masthead");
+      if (head) {
+        let last = scrollY, raf = 0;
+        const check = () => {
+          raf = 0;
+          const y = scrollY, d = y - last;
+          if (Math.abs(d) < 6) return;
+          // keep it while the phone menu is open or focus is inside it
+          const busy = head.contains(document.activeElement) || !!document.querySelector(".mnav[open], .mnav.is-open");
+          head.classList.toggle("is-away", d > 0 && y > 320 && !busy);
+          last = y;
+        };
+        const on = () => { if (!raf) raf = requestAnimationFrame(check); };
+        addEventListener("scroll", on, { passive: true });
+        cleanups.push(() => { removeEventListener("scroll", on); cancelAnimationFrame(raf); head.classList.remove("is-away"); });
+      }
+    }
+
+    // 3b · the graphite chapter's light follows the mouse, a moment behind
+    if (html.classList.contains("js-motion") && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      for (const sec of document.querySelectorAll<HTMLElement>(".chapter")) {
+        const sky = sec.querySelector<HTMLElement>(".chapter__sky"), glow = sec.querySelector<HTMLElement>(".chapter__glow");
+        if (!sky || !glow) continue;
+        let tx = 0, ty = 0, x = 0, y = 0, raf = 0, mx = -1, my = -1;
+        const aim = () => { if (mx < 0) return; const r = sky.getBoundingClientRect(); tx = mx - r.left; ty = my - r.top; };
+        const tick = () => {
+          x += (tx - x) * 0.12; y += (ty - y) * 0.12;
+          glow.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+          raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(tick) : 0;
+        };
+        const move = (e: PointerEvent) => {
+          if (e.pointerType !== "mouse") return;
+          const first = mx < 0;
+          mx = e.clientX; my = e.clientY; aim();
+          if (first) { x = tx; y = ty; }
+          sec.classList.add("is-lit");
+          if (!raf) raf = requestAnimationFrame(tick);
+        };
+        const leave = () => { sec.classList.remove("is-lit"); mx = my = -1; };
+        const scrolled = () => { aim(); if (!raf && mx >= 0) raf = requestAnimationFrame(tick); };
+        sec.addEventListener("pointermove", move, { passive: true });
+        sec.addEventListener("pointerleave", leave);
+        addEventListener("scroll", scrolled, { passive: true });
+        cleanups.push(() => { sec.removeEventListener("pointermove", move); sec.removeEventListener("pointerleave", leave); removeEventListener("scroll", scrolled); cancelAnimationFrame(raf); });
+      }
     }
 
     // 3 · card sheen follows the mouse

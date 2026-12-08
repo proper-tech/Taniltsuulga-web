@@ -11,15 +11,15 @@ import type { Metadata } from "next";
 import Legal, { type Section } from "../Legal";
 import { EMAIL, PHONES } from "../parts";
 
-export const metadata: Metadata = { title: "Нууцлалын бодлого | ProperTech" };
+export const metadata: Metadata = { title: "Нууцлалын бодлого | Тусгал XP" };
 
 const CONTACT_EN = `Email ${EMAIL} or call ${PHONES.map(p => `+976 ${p}`).join(" / ")}.`;
 const CONTACT_MN = `${EMAIL} хаягаар имэйл бичих эсвэл ${PHONES.map(p => `+976 ${p}`).join(" / ")} дугаарт залгана уу.`;
 
 const SECTIONS: Section[] = [
   ["Who we are", "Бид хэн бэ",
-    [`ProperTech is a studio in Ulaanbaatar, Mongolia, that builds interactive 3D websites and platforms for furniture stores, interior-material sellers and property developers. ${CONTACT_EN}`],
-    [`ProperTech бол Монгол Улсын Улаанбаатар хотод байрладаг, тавилгын дэлгүүр, интерьерийн материалын борлуулагч, үл хөдлөх хөрөнгийн бүтээн байгуулагчдад интерактив 3D вэбсайт, платформ хийдэг студи юм. ${CONTACT_MN}`]],
+    [`Tusgal XP is a studio in Ulaanbaatar, Mongolia, that builds interactive 3D websites and platforms for furniture stores, interior-material sellers and property developers. ${CONTACT_EN}`],
+    [`Тусгал XP бол Монгол Улсын Улаанбаатар хотод байрладаг, тавилгын дэлгүүр, интерьерийн материалын борлуулагч, үл хөдлөх хөрөнгийн бүтээн байгуулагчдад интерактив 3D вэбсайт, платформ хийдэг студи юм. ${CONTACT_MN}`]],
   ["What we collect", "Бид ямар мэдээлэл цуглуулдаг вэ",
     ["This website has no sign-up, no advertising and no tracking cookies. Browsing it does not give us your name, email or phone number.",
      "We count visits with Vercel Web Analytics, a service of our hosting provider Vercel. It sets no cookies and does not identify you: it records the page opened, the site you came from, the country, and the kind of device and browser, plus two anonymous events (a demo was opened; a survey was sent). We use these totals only to see how the site is used.",
@@ -62,8 +62,8 @@ export default function Privacy() {
     <Legal
       title={["Privacy Policy", "Нууцлалын бодлого"]}
       updated="2026-12-06"
-      intro={["This policy explains what information ProperTech collects through this website and how we use it.",
-               "Энэхүү бодлого нь ProperTech энэ вэбсайтаар дамжуулан ямар мэдээлэл цуглуулж, хэрхэн ашигладгийг тайлбарлана."]}
+      intro={["This policy explains what information Tusgal XP collects through this website and how we use it.",
+               "Энэхүү бодлого нь Тусгал XP энэ вэбсайтаар дамжуулан ямар мэдээлэл цуглуулж, хэрхэн ашигладгийг тайлбарлана."]}
       sections={SECTIONS}
     />
   );

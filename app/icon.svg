@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -9 128 128">
-  <!-- Browser-tab icon: the ProperTech mark (same coordinates as Mark in app/parts.tsx), simplified for 16-32 px:
+  <!-- Browser-tab icon: the Tusgal XP mark (same coordinates as Mark in app/parts.tsx), simplified for 16-32 px:
        thicker lines, no windows. Felt white on a charcoal tile so it reads on light and dark tab bars. -->
   <rect x="-14" y="-9" width="128" height="128" rx="22" fill="#2a2622"/>
   <path fill="none" stroke="#f6f2ea" stroke-width="5" stroke-linejoin="miter" d="M43.8 11.4L50 2l6.2 9.4M50 2v58M31.4 60V27.6l15.3-8.1M53.3 19.5l15.3 8.1V60M31.4 42.9l-13.3 6.6v45.7L50 108l31.9-12.8V49.5l-13.3-6.6M28.1 30.5L10.5 41v34.2M71.9 30.5L89.5 41v34.2M18.1 75.2L2.4 84.8M81.9 75.2l15.7 9.6M50 76.5V108"/>

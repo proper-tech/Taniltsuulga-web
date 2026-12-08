@@ -1,5 +1,5 @@
 ---
-name: ProperTech
+name: Tusgal XP
 description: Interactive 3D websites for furniture stores, interior-material sellers and property developers; a dark, precise product site where the real renders are the product shots.
 colors:
   bg: "#08090b"
@@ -148,7 +148,7 @@ components:
     textColor: "{colors.text}"
 ---
 
-# Design System: ProperTech
+# Design System: Tusgal XP (formerly ProperTech)
 
 ## Overview
 
