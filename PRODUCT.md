@@ -27,8 +27,8 @@ Interactive 3D built in-house from the client's real drawings and real products,
 ## Operating Context
 
 - The site is bilingual: Mongolian (default) and English, via the `<T en mn>` component in `app/lang.tsx`; every visible string needs both.
-- Prospects arrive mostly on phones from social media; Instagram @propertech_official is an active channel.
-- Contact today: email propertech.official@gmail.com, phone +976 6060 0212, Instagram. A callback form sending email through Resend is planned but not set up yet (Vercel project `mnk2/propertech-site` linked; Resend integration terms accepted, no resource provisioned).
+- Prospects arrive mostly on phones from social media; Instagram @tusgal_xp is an active channel.
+- Contact today: email contact@tusgalxp.com, phone +976 6060 0212, Instagram. A callback form sending email through Resend is planned but not set up yet (Vercel project `mnk2/propertech-site` linked; Resend integration terms accepted, no resource provisioned).
 
 ## Capabilities and Constraints
 
@@ -42,7 +42,7 @@ Interactive 3D built in-house from the client's real drawings and real products,
 
 ## Brand Commitments
 
-- Name: Тусгал XP (Tusgal XP in English text; renamed from ProperTech on 2026-12-08, owner). The email and Instagram still use the old name for now. Logo: the hexagon-shield mark with two towers, three arrows and five stars (`Mark` in `app/parts.tsx`), drawn in currentColor.
+- Name: Тусгал XP (Tusgal XP in English text; renamed from ProperTech on 2026-12-08, owner). The email (contact@tusgalxp.com) and Instagram (@tusgal_xp) use the new name since 2026-12-09. Logo: the hexagon-shield mark with two towers, three arrows and five stars (`Mark` in `app/parts.tsx`), drawn in currentColor.
 - Voice: plain, direct, concrete; Mongolian first.
 - Visual direction (chosen 2026-12-05): the category standard, played straight: a dark, precise product-marketing site in the class of Matterport, Vercel and Linear. Their craft level is the quality bar.
 

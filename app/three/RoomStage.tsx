@@ -4,6 +4,8 @@
 // steps beside it carry the meaning. Without WebGL the box simply stays an empty panel.
 // The room can be dragged a little to either side to look round it (it swings back). Where it plays by itself
 // (phones, tablets) a "Replay" pill appears when it has finished; it is a pointer-only extra, out of the tab order.
+// The photo-real render that used to fade in over the finished room (public/img/room-photo*.webp, 2026-12-09) was
+// taken off the same day (owner: the room should be seen assembling step by step, not end on a picture).
 import dynamic from "next/dynamic";
 import { useRef, useState, useEffect } from "react";
 import { CanvasBoundary, useEnv, useInView } from "./hooks";
@@ -19,13 +21,14 @@ export default function RoomStage() {
   useEffect(() => { if (near) setMounted(true); }, [near]);
   const [run, setRun] = useState(0);       // bump to play again
   const [done, setDone] = useState(false); // the self-playing run has finished
-  const mode = env?.reduced ? "static" : env?.small ? "play" : "scroll";
+  // every screen builds the room with the scroll (2026-12-09, owner); "play" and its Replay pill are no longer used
+  const mode = env?.reduced ? "static" : "scroll";
 
   return (
     <div ref={ref} className="stage3d stage3d--room" aria-hidden="true">
       {env?.webgl && mounted && (
         <CanvasBoundary fallback={null}>
-          {/* wide screens: scrubbed by the scroll; phones and tablets: plays once when it comes into view */}
+          {/* scrubbed by the scroll, on wide screens and phones alike */}
           <RoomAssembly host={ref} small={env.small} mode={mode} run={run} onDone={() => setDone(true)} />
         </CanvasBoundary>
       )}

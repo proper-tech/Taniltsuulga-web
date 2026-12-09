@@ -28,15 +28,19 @@ export default function Scrub({ en, mn }: { en: string; mn: string }) {
     addEventListener("resize", on);
     return () => { removeEventListener("scroll", on); removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, []);
-  // a word written [[/path/to/picture]] becomes that picture, set into the line like a word
+  // a word written [[/path/to/picture]] becomes that picture, set into the line like a word; anything written
+  // right after the brackets (a comma, a case ending) stays as text instead of ending up in the picture's path
   const words = (s: string) => {
     const w = s.split(" ");
-    return w.map((x, i) => (
-      <span key={i} style={{ "--i": i, "--n": w.length } as React.CSSProperties}>
-        {x.startsWith("[[") ? <img className="scrub__pic" src={x.slice(2, -2)} alt="" loading="lazy" />
-          : x.startsWith("*") ? <em className="scrub__em">{x.replaceAll("*", "")}</em> : x}{" "}
-      </span>
-    ));
+    return w.map((x, i) => {
+      const pic = /^\[\[(.+?)\]\](.*)$/.exec(x);
+      return (
+        <span key={i} style={{ "--i": i, "--n": w.length } as React.CSSProperties}>
+          {pic ? <><img className="scrub__pic" src={pic[1]} alt="" loading="lazy" />{pic[2]}</>
+            : x.startsWith("*") ? <em className="scrub__em">{x.replaceAll("*", "")}</em> : x}{" "}
+        </span>
+      );
+    });
   };
   return <p ref={ref} className="scrub"><span lang="en">{words(en)}</span><span lang="mn">{words(mn)}</span></p>;
 }

@@ -1,7 +1,7 @@
 "use client";
 // A ring that follows the mouse (2026-12-08; the habit of the awwwards sites the owner pointed at, agrobex and
-// crz among them). It trails the pointer slightly, grows over anything clickable, and over the demos says what a
-// click does: "Open" on a link that opens a demo in a new tab, "Drag" on the turning drum (Reel.tsx). It squeezes
+// crz among them). It trails the pointer slightly, grows over anything clickable, and on the 3D drum says what a
+// click does: "Open" on a card of the drum (Reel.tsx), "Drag" on the drum between cards. It squeezes
 // while the button is held. The system cursor stays: the ring is an addition, never a replacement, so nothing is
 // harder to aim. Mouse only (no ring on touch screens) and only with motion allowed (html.js-motion).
 import { useEffect, useRef } from "react";
@@ -36,7 +36,8 @@ export default function Cursor() {
       el.classList.add("is-on");
       const t = e.target as HTMLElement;
       if (t.closest?.("input, textarea, select")) set("hide");
-      else if (t.closest?.('a[target="_blank"][href*="/demos/"], a[target="_blank"][href^="https://sebotse"]')) set("open");
+      // the blue "Open" circle belongs to the 3D drum only (owner, 2026-12-09); demo links elsewhere get the plain ring
+      else if (t.closest?.(".cf__card")) set("open");
       else if (t.closest?.(".cf__stage")) set("drag");
       else if (t.closest?.("a, button, label, [role='button'], summary")) set("link");
       else set("");
