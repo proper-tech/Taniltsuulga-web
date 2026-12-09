@@ -27,6 +27,11 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Тусгал XP", locale: "mn_MN", alternateLocale: "en_US", url: "/",
     title: "Тусгал XP | Интерактив 3D вэбсайт", description: DESCRIPTION },
   twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  // Google Search Console ownership check (HTML tag method): paste only the content="…" value from Search Console
+  // into GOOGLE_SITE_VERIFICATION in the Vercel project's environment variables, then redeploy and press Verify.
+  // Not needed if the site is verified as a Domain property through DNS.
+  ...(process.env.GOOGLE_SITE_VERIFICATION && { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }),
 };
 
 // the browser chrome (phone address bar, overscroll) matches the dark page

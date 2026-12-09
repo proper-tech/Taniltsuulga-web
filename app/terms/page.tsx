@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Legal, { type Section } from "../Legal";
 import { EMAIL, PHONES } from "../parts";
 
-export const metadata: Metadata = { title: "Үйлчилгээний нөхцөл | Тусгал XP" };
+export const metadata: Metadata = { title: "Үйлчилгээний нөхцөл | Тусгал XP", alternates: { canonical: "/terms" } };
 
 const SECTIONS: Section[] = [
   ["Accepting these terms", "Нөхцөлийг хүлээн зөвшөөрөх",

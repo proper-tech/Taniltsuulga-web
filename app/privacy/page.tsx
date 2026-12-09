@@ -11,7 +11,7 @@ import type { Metadata } from "next";
 import Legal, { type Section } from "../Legal";
 import { EMAIL, PHONES } from "../parts";
 
-export const metadata: Metadata = { title: "Нууцлалын бодлого | Тусгал XP" };
+export const metadata: Metadata = { title: "Нууцлалын бодлого | Тусгал XP", alternates: { canonical: "/privacy" } };
 
 const CONTACT_EN = `Email ${EMAIL} or call ${PHONES.map(p => `+976 ${p}`).join(" / ")}.`;
 const CONTACT_MN = `${EMAIL} хаягаар имэйл бичих эсвэл ${PHONES.map(p => `+976 ${p}`).join(" / ")} дугаарт залгана уу.`;
