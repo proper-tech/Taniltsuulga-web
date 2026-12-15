@@ -33,7 +33,7 @@ import { EMAIL, PHONES, INSTAGRAM, SiteHeader, Footer } from "./parts";
 // A fresh re-copy brings the real Messenger link back: re-apply that patch every time.
 const INTERIOR = "/demos/interior/index.html";
 const FURNITURE = "/demos/furniture/index.html";
-const COMPLEX = "https://sebotse-seven.vercel.app/";
+const COMPLEX = "https://sebotse.vercel.app/";
 
 type L = [string, string]; // [English, Mongolian]
 

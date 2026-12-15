@@ -76,7 +76,7 @@ export function SiteHeader() {
 const FOOT_DEMOS: [string, string, string][] = [
   ["/demos/furniture/index.html", "Furniture demo", "Тавилгын демо"],
   ["/demos/interior/index.html", "Interior demo", "Интерьерийн демо"],
-  ["https://sebotse-seven.vercel.app/", "Complex demo", "Цогцолборын демо"],
+  ["https://sebotse.vercel.app/", "Complex demo", "Цогцолборын демо"],
 ];
 export function Footer() {
   return (

@@ -20,7 +20,7 @@ type Tile = { src: string; tag: L; href: string; product?: boolean };
 
 const INTERIOR = "/demos/interior/index.html";
 const FURNITURE = "/demos/furniture/index.html";
-const COMPLEX = "https://sebotse-seven.vercel.app/";
+const COMPLEX = "https://sebotse.vercel.app/";
 const ren = (k: string, tag: L): Tile => ({ src: `/demos/interior/ren/${k}-m.webp`, tag, href: INTERIOR });
 const T_INT: L = ["Interior decorator", "Интерьер чимэглэгч"];
 const T_FUR: L = ["Furniture showroom", "Тавилгын шоурум"];
