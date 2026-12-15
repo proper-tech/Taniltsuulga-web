@@ -31,13 +31,13 @@ const TILES: Tile[] = [
   { src: "/demos/furniture/img/hero.webp", tag: T_FUR, href: FURNITURE },
   { src: "/img/complex-aerial.webp", tag: T_CPX, href: COMPLEX },
   ren("wal_smk_day", T_INT),
-  { src: "/demos/furniture/img/studio_bed.webp", tag: T_FUR, href: FURNITURE, product: true },
+  { src: "/demos/furniture/img/studio_bed.webp", tag: T_FUR, href: `${FURNITURE}?product=bed`, product: true },
   ren("coal_stn_eve", T_INT),
   ren("oak_oakf_day", T_INT),
-  { src: "/demos/furniture/img/studio_wardrobe.webp", tag: T_FUR, href: FURNITURE, product: true },
+  { src: "/demos/furniture/img/studio_wardrobe.webp", tag: T_FUR, href: `${FURNITURE}?product=wardrobe`, product: true },
   ren("sage_smk_eve", T_INT),
   ren("wal_oakf_eve", T_INT),
-  { src: "/demos/furniture/img/studio_side.webp", tag: T_FUR, href: FURNITURE, product: true },
+  { src: "/demos/furniture/img/studio_side.webp", tag: T_FUR, href: `${FURNITURE}?product=side`, product: true },
   ren("oak_stn_day", T_INT),
 ];
 const N = TILES.length;

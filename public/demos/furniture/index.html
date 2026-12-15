@@ -7,9 +7,20 @@
 <meta name="theme-color" content="#f4f1ec">
 <title>Тухлаг — 3D шоурум · Демо</title>
 <meta name="description" content="Тавилгын онлайн шоурумын демо: 3D шоурумаар алхаж, бараа бүрийг 3D-ээр үзэж, өрөөндөө багтахыг шалгана. Tusgal XP бүтээв.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<!-- Link preview on Facebook, Instagram and Messenger. Those need a full address for the picture (https://your-domain/…):
+     replace the og:image value once the site has its final domain. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tusgal XP">
+<meta property="og:title" content="Тухлаг — 3D шоурум · Демо">
+<meta property="og:description" content="Шоурумаар алхаж, бараа бүрийг 3D-ээр үзэж, өрөөндөө багтахыг шалга. Тавилгын дэлгүүрт зориулсан демо.">
+<meta property="og:image" content="/demos/furniture/img/hero.webp">
+<meta property="og:locale" content="mn_MN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
+<!-- Vercel Web Analytics (cookieless), the same counter the main site uses; this page is plain HTML so it loads the script itself. -->
+<script>window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <script type="importmap">
 {"imports":{
   "three":"../vendor/three/build/three.module.js",
@@ -24,7 +35,7 @@
 
   <header class="bar">
     <a class="brand glass" href="#" id="home" aria-label="Тухлаг"><span class="lg" data-icon="logo"></span><span><b>Тухлаг</b><small data-t="tagline"></small></span></a>
-    <nav class="tabs glass" role="tablist">
+    <nav class="tabs glass" role="tablist" aria-label="Тухлаг">
       <span class="ind"></span>
       <button data-mode="showroom" class="on" role="tab"><span data-icon="walk"></span><span data-t="tabShowroom"></span></button>
       <button data-mode="product" role="tab"><span data-icon="cube"></span><span data-t="tabProduct"></span></button>
@@ -45,7 +56,7 @@
   <!-- planner panel -->
   <aside class="plan glass" id="plan" hidden>
     <div class="in">
-      <div class="plan-h"><h3 data-t="planTitle"></h3><button class="link" id="pClear" data-t="clear"></button></div>
+      <div class="plan-h"><h3 data-t="planTitle"></h3><span class="plan-a"><button class="link share" id="pShare"><span data-icon="share"></span><span data-t="share"></span></button><button class="link" id="pClear" data-t="clear"></button></span></div>
       <p class="lead" data-t="planLead"></p>
       <div class="sec" data-t="roomSize"></div>
       <div class="presets" id="presets"></div>
@@ -54,6 +65,8 @@
         <div class="st"><label for="pd" data-t="length"></label><input id="pd" type="number" inputmode="numeric" value="420" min="150" max="1200" step="10"><div class="pm"><button data-step="pd:-10" aria-label="−">−</button><button data-step="pd:10" aria-label="+">+</button></div></div>
         <div class="st"><label for="ph" data-t="ceiling"></label><input id="ph" type="number" inputmode="numeric" value="260" min="200" max="400" step="5"><div class="pm"><button data-step="ph:-5" aria-label="−">−</button><button data-step="ph:5" aria-label="+">+</button></div></div>
       </div>
+      <div class="sec" data-t="openings"></div>
+      <div class="opn" id="openings"></div>
       <div class="sec" data-t="addItems"></div>
       <div class="add" id="addList"></div>
       <div class="sec" id="placedH"></div>
@@ -91,7 +104,13 @@
   </aside>
 
   <div class="toast" id="toast" role="status"></div>
-  <a class="credit" href="/" target="_top"><b data-t="demo"></b><span data-t="credit"></span></a>
+  <!-- the studio's own call to action: always in view, and said once at a good moment -->
+  <a class="credit cta" href="/#contact" target="_top" data-cta="pill"><b data-t="demo"></b><span data-t="ctaShort"></span><span data-icon="arrow"></span></a>
+  <aside class="nudge" id="nudge" aria-live="polite">
+    <button class="x" id="nudgeX" data-icon="x" aria-label="Close"></button>
+    <p id="nudgeP"></p>
+    <a class="btn acc sm" id="nudgeGo" href="/#contact" target="_top" data-cta="nudge"><span data-t="nudgeGo"></span><span data-icon="arrow"></span></a>
+  </aside>
 
   <section id="intro">
     <div class="veil"></div>
@@ -122,6 +141,19 @@
   </section>
 </div>
 
+<script>
+// If 3D cannot start at all (no WebGL, or a file failed to load before the page was ready), say so instead of a dead button.
+(function(){
+  function fail(){
+    if (window.__demoBooted || window.__demoFailed) return; window.__demoFailed = true;
+    var b = document.getElementById('enter'), l = document.getElementById('enterLb');
+    if (!b || !l) return;
+    l.textContent = '3D ачаалж чадсангүй · Дахин оролдох / Could not start 3D · Try again';
+    b.disabled = false; b.onclick = function(){ location.reload(); };
+  }
+  addEventListener('error', fail); addEventListener('unhandledrejection', fail);
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -57,10 +57,24 @@ export const STR = {
   arErr:['Энэ хөтөч AR загварыг нээж чадсангүй.','This browser could not open the AR model.'], arPrep:['AR загварыг бэлдэж чадсангүй.','Could not prepare the AR model.'],
   orderHello:['Сайн байна уу! Дараах барааг захиалмаар байна:','Hello! I would like to order:'],
   orderTotal:['Нийт','Total'], orderAsk:['+ үнэ лавлах бараа','+ items on request'],
+  cm:['см','cm'], retry:['Дахин оролдох','Try again'],
+  share:['Хуваалцах','Share'], shareCopied:['Төлөвлөгөөний холбоос хуулагдлаа','Plan link copied'], shareFail:['Холбоосыг хуулж чадсангүй','Could not copy the link'],
+  shareTitle:['Миний өрөөний төлөвлөгөө','My room plan'],
+  openings:['Хаалга, цонх','Door and window'], doorL:['Хаалга','Door'], winL:['Цонх','Window'],
+  wallNone:['Байхгүй','None'], wallB:['Арын хана','Back wall'], wallL:['Зүүн хана','Left wall'], wallR:['Баруун хана','Right wall'], wallF:['Урд хана','Front wall'],
+  place:['Байрлал','Position'],
+  blocksDoor:['өрөөний хаалгыг хааж байна','blocks the room door'], coversWin:['цонхыг халхалж байна','covers the window'],
+  ctaShort:['Ийм сайт хийлгэх','Get a site like this'],
+  nudgeTour:['Энэ бол демо. Танай дэлгүүрийн бараагаар яг ийм 3D шоурум хийж өгнө.','This is a demo. We build the same 3D showroom with your store’s own products.'],
+  nudgePlan:['Танай худалдан авагч ч бараагаа өрөөндөө багтахыг ингэж шалгана. Танай дэлгүүрт ийм сайт хийж өгнө.','Your customers could check the fit in their own room like this. We build this for your store.'],
+  nudgeGo:['Холбогдох','Get in touch'],
   orderTail:['Хүргэлт, угсралт хэрэгтэй. Хувааж төлөх боломжтой юу?','I need delivery and assembly. Can I pay in instalments?'],
 };
-export let LANG = (() => { try { return localStorage.getItem('tukhlagLang') || 'mn'; } catch { return 'mn'; } })();
+export let LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'mn') return q;
+  try { return localStorage.getItem('tukhlagLang') || 'mn'; } catch { return 'mn'; } })();
 export function setLang(v){ LANG = v; try { localStorage.setItem('tukhlagLang', v); } catch {} }
 export const L = () => LANG === 'en' ? 1 : 0;
 export const t = (k, ...a) => { const v = STR[k]; return typeof v === 'function' ? v(...a)[L()] : v[L()]; };
+// A length with its unit: 120 см / 120 cm.
+export const cm = n => n + ' ' + t('cm');
 export const tx = o => o && typeof o === 'object' && !Array.isArray(o) ? o[LANG] : o;

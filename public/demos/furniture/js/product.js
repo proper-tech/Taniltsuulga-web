@@ -1,11 +1,11 @@
 // One product on a studio turntable, with its catalogue rail.
 // Part of the furniture demo (public/demos/furniture); main.js is the entry point.
 import * as THREE from 'three';
-import { t, tx } from './i18n.js';
-import { PRODUCTS, byId, fmt, reduce, $, img } from './data.js';
+import { t, tx, cm } from './i18n.js';
+import { PRODUCTS, byId, fmt, reduce, $, img, track } from './data.js';
 import { instance, applyFinish, flyTo, fitDistance, dimLines, controls, groups, animated, footprint } from './core.js';
 import { openSheet } from './shop.js';
-import { dockProduct, mode } from './main.js';
+import { dockProduct, syncUrl, mode } from './main.js';
 
 // ---------------------------------------------------------------- PRODUCT MODE
 export const prod = { it:null, p:PRODUCTS[0], dims:null, showDims:true, spin:!reduce, ground:null, token:0 };
@@ -41,7 +41,7 @@ export async function showProduct(p, glbName, keepCamera = false){
   }
   controls.minDistance = 0.8; controls.maxDistance = 10;
   document.querySelectorAll('.pc').forEach(e => e.classList.toggle('on', e.dataset.id === p.id));
-  dockProduct();
+  dockProduct(); syncUrl(); track('demo_product', { id:p.id });
 }
 export function clearDims(){ if (prod.dims){ groups.product.remove(prod.dims); prod.dims.traverse(n => n.isCSS2DObject && n.element.remove()); prod.dims = null; } }
 export function addDims(){
@@ -51,7 +51,7 @@ export function addDims(){
 }
 export function buildRail(){
   $('#railN').textContent = `${PRODUCTS.length} ${t('items')}`;
-  $('#railList').innerHTML = PRODUCTS.map(p => `<button class="pc ${prod.p === p && mode === 'product' ? 'on' : ''}" data-id="${p.id}"><img src="${img(currentGlb(p))}" alt=""><div class="t"><small>${tx(p.cat)}</small><b>${tx(p.name)}</b><span class="num">${p.bed ? t('mattress') + ' ' : ''}${p.w}×${p.d}${p.bed ? '' : '×' + p.h} см · <em>${p.price ? fmt(p.price) : t('ask')}</em></span></div></button>`).join('');
+  $('#railList').innerHTML = PRODUCTS.map(p => `<button class="pc ${prod.p === p && mode === 'product' ? 'on' : ''}" data-id="${p.id}"><img src="${img(currentGlb(p))}" alt=""><div class="t"><small>${tx(p.cat)}</small><b>${tx(p.name)}</b><span class="num">${p.bed ? t('mattress') + ' ' : ''}${cm(p.w + '×' + p.d + (p.bed ? '' : '×' + p.h))} · <em>${p.price ? fmt(p.price) : t('ask')}</em></span></div></button>`).join('');
   $('#railList').querySelectorAll('.pc').forEach(b => b.onclick = () => { const p = byId[b.dataset.id]; showProduct(p, currentGlb(p)); openSheet(p, null); });
 }
 export const currentGlb = p => p.variants ? p.variants.find(v => v.w === p.w).glb : p.glb;

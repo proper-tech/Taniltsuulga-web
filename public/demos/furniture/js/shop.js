@@ -1,8 +1,8 @@
 // Product sheet, cart and order message, AR viewer, toasts.
 // Part of the furniture demo (public/demos/furniture); main.js is the entry point.
-import { t, tx } from './i18n.js';
+import { t, tx, cm } from './i18n.js';
 import { ic } from './icons.js';
-import { byId, fmt, $, img, phone } from './data.js';
+import { byId, fmt, $, img, phone, track } from './data.js';
 import { standaloneGLB, applyFinish, host } from './core.js';
 import { paintHotspots, stopTour, show } from './showroom.js';
 import { showProduct, buildRail, prod, currentGlb } from './product.js';
@@ -25,11 +25,11 @@ export function openSheet(p, liveItem){
       ${p.price ? `<div class="price">${fmt(p.price)}${p.old ? `<s>${fmt(p.old)}</s>` : ''}</div>` : `<div class="ask">${t('askPrice')}</div>`}
       <div class="opt"><div class="lb">${t('finish')}<span>${tx(f.n)}</span></div>
         <div class="sws">${p.finishes.map((s, i) => `<button class="sw ${i === p.fi ? 'on' : ''}" data-fi="${i}" title="${tx(s.n)}" aria-label="${tx(s.n)}"><i style="background:${s.c}"></i></button>`).join('')}</div></div>
-      ${p.variants ? `<div class="opt"><div class="lb">${t('size')}</div><div class="seg">${p.variants.map(v => `<button data-w="${v.w}" class="${v.w === p.w ? 'on' : ''}">${v.w} см · ${fmt(v.price)}</button>`).join('')}</div></div>` : ''}
+      ${p.variants ? `<div class="opt"><div class="lb">${t('size')}</div><div class="seg">${p.variants.map(v => `<button data-w="${v.w}" class="${v.w === p.w ? 'on' : ''}">${cm(v.w)} · ${fmt(v.price)}</button>`).join('')}</div></div>` : ''}
       <div class="dims">
         <div><b>${p.w}</b><span>${p.bed ? t('mW') : t('wid')}</span></div>
         <div><b>${p.d}</b><span>${p.bed ? t('mL') : t('dep')}</span></div>
-        <div><b>${p.bed ? 22 : p.h}</b><span>${p.bed ? t('mT') : t('hei')}</span></div>
+        <div><b>${p.bed ? p.mattress ?? p.h : p.h}</b><span>${p.bed ? t('mT') : t('hei')}</span></div>
       </div>
       <ul class="notes">${tx(p.notes).map(n => `<li>${ic('check')}<span>${n}</span></li>`).join('')}</ul>
       <div class="svc">
@@ -74,12 +74,13 @@ export function saveCart(bump){
   $('#cartN').textContent = cart.reduce((s, c) => s + c.qty, 0) || '';
   if (bump){ const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
 }
-export const cartName = c => { const p = byId[c.id]; return tx(p.name) + (c.w && p.variants ? ` ${c.w} см` : ''); };
+export const cartName = c => { const p = byId[c.id]; return tx(p.name) + (c.w && p.variants ? ' ' + cm(c.w) : ''); };
 export const cartFinish = c => { const p = byId[c.id]; return c.fi ? tx(p.finishes[c.fi].n) : ''; };
 export function addToCart(p, quiet){
   const key = p.id + ':' + (p.variants ? p.w : '') + ':' + p.fi;
   const c = cart.find(c => c.key === key);
   if (c) c.qty++; else cart.push({ key, id:p.id, glb:currentGlb(p), w:p.w, fi:p.fi, code:p.code, price:p.price, qty:1 });
+  track('demo_cart_add', { id:p.id });
   saveCart(true); if (!quiet) toast(`${tx(p.name)} ${t('added')}`);
   if ($('#cart').classList.contains('open')) renderCart();
 }
@@ -103,15 +104,16 @@ export function renderCart(){
   $('#cartActs').innerHTML = cart.length ? `
     <div id="msgBox" hidden></div>
     <button class="btn acc" id="sendMsg">${ic('msg')}<span>${t('orderMsg')}</span></button>
-    <a class="btn line sm" href="/#contact" target="_top">${t('contactUs')}${ic('arrow')}</a>
+    <a class="btn line sm" href="/#contact" target="_top" id="cartCta">${t('contactUs')}${ic('arrow')}</a>
     <div class="fine">${t('demoNote')}</div>` : '';
   // ProperTech showcase copy (2026-12-05): the original copied the order and opened the real store's Messenger
   // (and offered a call to its real number). On a public demo that let visitors send real orders to a real shop,
   // so it now only shows the message the customer would send. Restore window.open(...) on the client's own site.
+  if ($('#cartCta')) $('#cartCta').onclick = () => track('demo_cta', { from:'cart' });
   if ($('#sendMsg')) $('#sendMsg').onclick = () => {
     const box = $('#msgBox'); box.hidden = false; box.className = 'msg';
     box.innerHTML = `<b>${t('msgPreview')}</b>` + orderText().replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    toast(t('notSent'), 'info');
+    toast(t('notSent'), 'info'); track('demo_order_preview');
   };
 }
 export function openCart(){ stopTour(); closeSheet(); renderCart(); $('#cart').classList.add('open'); }
@@ -120,11 +122,32 @@ $('#cartBtn').onclick = () => $('#cart').classList.contains('open') ? closeCart(
 $('#cartX').onclick = closeCart;
 export let toastT;
 export function toast(msg, kind = 'check'){ const el = $('#toast'); el.style.top = mode === 'planner' && !phone() ? '146px' : ''; el.innerHTML = ic(kind) + `<span>${msg}</span>`; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
+// ---------------------------------------------------------------- the studio's own prompt
+// The demo is here to show store owners what their own site could be. At a good moment (the tour ends, a plan fits)
+// it says so, once per kind and never again in this visit after it has been closed. It leaves by itself after a while
+// and when the visitor moves to another tab.
+let nudgeT;
+export function hideNudge(){ clearTimeout(nudgeT); $('#nudge').classList.remove('show'); }
+export function nudge(kind){
+  let seen = {}; try { seen = JSON.parse(sessionStorage.getItem('tukhlagNudge') || '{}'); } catch {}
+  if (seen.off || seen[kind]) return;
+  seen[kind] = 1; try { sessionStorage.setItem('tukhlagNudge', JSON.stringify(seen)); } catch {}
+  const key = kind === 'tour' ? 'nudgeTour' : 'nudgePlan', p = $('#nudgeP');
+  p.dataset.t = key; p.innerHTML = t(key);
+  $('#nudgeGo').dataset.cta = 'nudge-' + kind;
+  $('#nudge').classList.add('show'); track('demo_nudge', { kind });
+  clearTimeout(nudgeT); nudgeT = setTimeout(hideNudge, 14000);
+}
+$('#nudgeX').onclick = () => {
+  hideNudge();
+  try { sessionStorage.setItem('tukhlagNudge', JSON.stringify({ off:1 })); } catch {}
+};
 // ---------------------------------------------------------------- AR (model-viewer, loaded on demand)
 export async function openAR(p){
+  track('demo_ar', { id:p.id });
   if (!customElements.get('model-viewer')){
     const s = document.createElement('script'); s.type = 'module';
-    s.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js';
+    s.src = '../vendor/model-viewer/model-viewer.min.js';
     document.head.appendChild(s);
     await customElements.whenDefined('model-viewer');
   }

@@ -1,5 +1,5 @@
 {
- "_about": "Catalogue for the furniture demo. Edit this file to show another store's products. Sizes in cm, prices in MNT (null = price on request). 'model' is a file in glb/ (without .json). 'material' is the model material a finish recolours; the finish marked original keeps the model's own colour. 'clearance' is the free floor in front (beside, for a bed) needed to open doors or drawers, in metres. A bed gives its mattress size as w/d and its outer footprint as 'footprint'.",
+ "_about": "Catalogue for the furniture demo. Edit this file to show another store's products. Sizes in cm, prices in MNT (null = price on request). 'model' is a file in glb/ (without .json). 'material' is the model material a finish recolours; the finish marked original keeps the model's own colour. 'clearance' is the free floor in front (beside, for a bed) needed to open doors or drawers, in metres. A bed gives its mattress size as w/d, the mattress thickness as 'mattress' and its outer footprint as 'footprint'.",
  "currency": "₮",
  "finishes": {
   "light": [
@@ -243,6 +243,7 @@
    "h": 115,
    "price": null,
    "bed": true,
+   "mattress": 22,
    "footprint": [
     194,
     217

@@ -5,8 +5,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { t, tx } from './i18n.js';
-import { PRODUCTS, reduce, $, S } from './data.js';
+import { t, tx, cm } from './i18n.js';
+import { PRODUCTS, reduce, $, S, invalidate } from './data.js';
 import { paintEnter } from './main.js';
 
 // ---------------------------------------------------------------- renderer
@@ -109,7 +109,7 @@ export async function instance(name){
     }
   });
   const it = { root, movers, fin, t:0, target:0, glb:name, tint:null };
-  animated.add(it);
+  animated.add(it); invalidate();
   return it;
 }
 export const animated = new Set();
@@ -135,11 +135,13 @@ export function applyFinish(it, p, fi = p.fi, instant = false){
   const m = it.fin.get(p.mat); if (!m) return;
   const f = p.finishes[fi];
   const goal = f.orig ? m.userData.orig.clone() : new THREE.Color(f.c);
+  invalidate();
   if (instant){ m.color.copy(goal); it.tint = null; } else it.tint = { m, a:m.color.clone(), b:goal, k:0 };
 }
 export const finishName = p => p.fi ? tx(p.finishes[p.fi].n) : '';
 // ---------------------------------------------------------------- camera moves
 export function flyTo(pos, target, dur = 1.3){
+  invalidate();
   if (reduce){ camera.position.copy(pos); controls.target.copy(target); controls.update(); return; }
   S.fly = { t:0, dur, p0:camera.position.clone(), p1:pos.clone(), t0:controls.target.clone(), t1:target.clone() };
 }
@@ -158,9 +160,9 @@ export function dimLines(p, W, H, D, yOff = 0){
   };
   const o = 0.09, Y = new THREE.Vector3(0,1,0), X = new THREE.Vector3(1,0,0);
   const mt = p.bed ? t('mattress') + ' ' : '';
-  seg(new THREE.Vector3(-W/2, H + o, D/2), new THREE.Vector3(W/2, H + o, D/2), mt + p.w + ' см', Y);
-  seg(new THREE.Vector3(W/2 + o, 0, D/2), new THREE.Vector3(W/2 + o, H, D/2), p.h + ' см', X);
-  seg(new THREE.Vector3(W/2 + o, 0.005, -D/2), new THREE.Vector3(W/2 + o, 0.005, D/2), mt + p.d + ' см', Y);
+  seg(new THREE.Vector3(-W/2, H + o, D/2), new THREE.Vector3(W/2, H + o, D/2), mt + cm(p.w), Y);
+  seg(new THREE.Vector3(W/2 + o, 0, D/2), new THREE.Vector3(W/2 + o, H, D/2), cm(p.h), X);
+  seg(new THREE.Vector3(W/2 + o, 0.005, -D/2), new THREE.Vector3(W/2 + o, 0.005, D/2), mt + cm(p.d), Y);
   grp.position.y = yOff;
   return grp;
 }

@@ -3,13 +3,13 @@
 import * as THREE from 'three';
 import { setLang, LANG, t, tx } from './i18n.js';
 import { ic } from './icons.js';
-import { PLANNER_START, byId, $, img, phone, S } from './data.js';
+import { PLANNER_START, byId, $, img, phone, S, invalidate, track, QUERY } from './data.js';
 import { loadGLB, stepOpen, host, renderer, labelR, scene, STUDIO_BG, camera, controls, hemi, sun, fill, groups, progress, animated } from './core.js';
 import { buildShowroom, paintHotspots, heroFov, heroView, clampRoom, startTour, stopTour, flyHome, show, tour } from './showroom.js';
 import { setupProductStage, showProduct, clearDims, addDims, buildRail, prod, currentGlb } from './product.js';
-import { buildPlanRoom, planCamera, setTopControls, zoomBy, addPlanItem, evaluatePlan, selectPlan, buildAddList, plan, meas } from './planner.js';
-import { stepRipple } from './input.js';
-import { openSheet, keepScroll, closeSheet, saveCart, renderCart, closeCart, openAR, sheetState } from './shop.js';
+import { buildPlanRoom, planCamera, setTopControls, zoomBy, addPlanItem, evaluatePlan, selectPlan, buildAddList, loadPlan, sharePlan, plan, meas } from './planner.js';
+import { stepRipple, rip } from './input.js';
+import { openSheet, keepScroll, closeSheet, saveCart, renderCart, closeCart, openAR, hideNudge, sheetState } from './shop.js';
 
 // ---------------------------------------------------------------- dock (bottom tools)
 export let mode = 'intro';
@@ -56,15 +56,16 @@ export function moveInd(){
 }
 export function setMode(m){
   const from = mode; mode = m;
+  document.body.dataset.mode = m; syncUrl(); track('demo_mode', { mode:m }); invalidate();
   stopTour();
   for (const [k, g] of Object.entries(groups)) g.visible = k === m;
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); moveInd();
+  document.querySelectorAll('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-selected', b.dataset.mode === m); }); moveInd();
   $('#rail').hidden = m !== 'product'; $('#plan').hidden = m !== 'planner';
   $('#selTool').classList.toggle('show', m === 'planner' && !!plan.sel);
   document.body.classList.toggle('selp', m === 'planner' && !!plan.sel);
   for (const [k, g] of Object.entries(groups)) g.traverse(n => { if (n.isCSS2DObject) n.visible = k === m; });
   if (from === 'planner' || m === 'planner') resize();
-  closeSheet(); closeCart();
+  closeSheet(); closeCart(); hideNudge();
   S.fly = null; controls.autoRotate = false; setTopControls(false); $('#labels').classList.remove('in3d'); meas.traverse(n => n.isCSS2DObject && n.element.remove()); meas.clear();
   renderer.domElement.style.cursor = '';
   if (m === 'showroom'){
@@ -93,6 +94,13 @@ export function setMode(m){
     resize(); buildPlanRoom(); planCamera(); dockPlanner();
   }
 }
+// Keep the address in step with what is on screen, so a copied link opens the same thing.
+export function syncUrl(){
+  const q = new URLSearchParams();
+  if (mode === 'product') q.set('product', prod.p.id); else if (mode === 'planner') q.set('mode', 'planner');
+  const s = q.toString();
+  try { history.replaceState(null, '', location.pathname + (s ? '?' + s : '')); } catch {}
+}
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { if (mode !== 'intro' && b.dataset.mode !== mode) setMode(b.dataset.mode); });
 document.querySelectorAll('.brand').forEach(a => a.onclick = e => { e.preventDefault(); if (mode !== 'intro') setMode('showroom'); });
 // ---------------------------------------------------------------- language switch
@@ -113,7 +121,7 @@ document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
 export let ready = false;
 export function paintEnter(){
   $('#prog').style.width = (ready ? 100 : progress) + '%';
-  $('#enterLb').innerHTML = ready ? `${t('enter')}${ic('arrow')}` : failed ? t('loadErr') : `${t('loading')} <span class="num">${progress}%</span>`;
+  $('#enterLb').innerHTML = ready ? `${t('enter')}${ic('arrow')}` : failed ? `${t('loadErr')} · ${t('retry')}` : `${t('loading')} <span class="num">${progress}%</span>`;
 }
 export let failed = false;
 // ---------------------------------------------------------------- loop
@@ -139,8 +147,9 @@ export function applyOffset(dt){
   const k = dt ? Math.min(1, dt * 6) : 1;
   off.x += (tx - off.x) * k; off.y += (ty - off.y) * k;
   const w = host.clientWidth, h = host.clientHeight;
-  if (Math.abs(off.x) < 0.5 && Math.abs(off.y) < 0.5 && !tx && !ty){ if (camera.view && camera.view.enabled) camera.clearViewOffset(); return; }
+  if (Math.abs(off.x) < 0.5 && Math.abs(off.y) < 0.5 && !tx && !ty){ if (camera.view && camera.view.enabled) camera.clearViewOffset(); return false; }
   camera.setViewOffset(w, h, -off.x, off.y, w, h);
+  return Math.abs(tx - off.x) > 0.5 || Math.abs(ty - off.y) > 0.5;   // still sliding into place
 }
 export function resize(){
   // On phones the planner panel takes the lower half, so the 3D view shrinks to the space above it.
@@ -151,12 +160,25 @@ export function resize(){
   const w = host.clientWidth, h = host.clientHeight;
   renderer.setSize(w, h); labelR.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   if (mode === 'intro' && S.SCENE) heroView();
-  moveInd();
+  moveInd(); invalidate();
 }
 addEventListener('resize', resize);
 controls.addEventListener('start', () => { S.fly = null; if (mode === 'product' && prod.spin){ prod.spin = false; dockProduct(); } });
 export let last = performance.now(); const _v = new THREE.Vector3();
+// The picture is redrawn only while something moves: for a moment after any touch, click or key, and for as long
+// as a camera flight, a door, a colour change, the turntable or the tour is running. A still scene costs no battery.
+for (const ev of ['pointerdown', 'pointerup', 'wheel', 'keydown', 'click', 'input', 'change']) addEventListener(ev, () => invalidate(), { capture:true, passive:true });
+addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') invalidate(); }, { capture:true, passive:true });
+renderer.domElement.addEventListener('webglcontextlost', e => e.preventDefault());
+renderer.domElement.addEventListener('webglcontextrestored', () => invalidate());
+export function busy(){
+  if (S.fly || S.fovAnim || tour || rip || (mode === 'product' && prod.spin)) return true;
+  for (const it of animated) if (it.tint || Math.abs(it.target - it.t) >= 0.0005) return true;
+  for (const it of plan.items) if (it.spinTo !== undefined || it.drop) return true;
+  return false;
+}
 renderer.setAnimationLoop(now => {
+  if ((now > S.wake && !busy()) || $('#ar').classList.contains('show')){ last = now; return; }
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   for (const it of animated) stepOpen(it, dt);
   for (const it of plan.items){
@@ -176,7 +198,8 @@ renderer.setAnimationLoop(now => {
     if (S.fovAnim.t > 0.45){ const k = (S.fovAnim.t - 0.45) / 0.55, e = k * k * (3 - 2 * k); camera.fov = S.fovAnim.a + (86 - S.fovAnim.a) * e; camera.updateProjectionMatrix(); }
     if (S.fovAnim.t >= 1) S.fovAnim = null;
   }
-  applyOffset(dt); controls.update(); clampRoom();
+  const sliding = applyOffset(dt); if (controls.update() || sliding) invalidate(300);
+  clampRoom();
   if (mode === 'showroom'){
     // Hide hotspots that slide under the top bar or off the edge of the picture.
     const top = phone() ? 118 : 100, W = host.clientWidth;
@@ -191,22 +214,42 @@ renderer.setAnimationLoop(now => {
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = ic(el.dataset.icon); });
 paintStatic();
 document.fonts?.ready.then(moveInd);
+$('#pShare').onclick = sharePlan;
+document.querySelectorAll('[data-cta]').forEach(a => a.addEventListener('click', () => track('demo_cta', { from:a.dataset.cta })));
+// A link can open a particular thing: ?product=bed, ?mode=planner or a shared ?plan=…
+const want = QUERY.get('plan') ? 'planner' : byId[QUERY.get('product')] ? 'product' : ['product', 'planner'].includes(QUERY.get('mode')) ? QUERY.get('mode') : null;
+if (want === 'product' && byId[QUERY.get('product')]) prod.p = byId[QUERY.get('product')];
+// The planner opens with the shared plan, else the visitor's last plan, else two pieces so it is not empty on a first visit.
+async function restorePlan(){
+  let ok = false;
+  if (QUERY.get('plan')) ok = await loadPlan(QUERY.get('plan')).catch(() => false);
+  if (!ok){ let saved = null; try { saved = localStorage.getItem('tukhlagPlan'); } catch {} if (saved) ok = await loadPlan(saved).catch(() => false); }
+  if (!ok) for (const id of PLANNER_START) if (byId[id]) await addPlanItem(byId[id], true);
+  plan.live = true; selectPlan(null);
+}
+window.__demoBooted = true;   // from here on, failures are reported on the Enter button (see the guard in index.html)
 (async () => {
-  S.SCENE = await fetch('scene.json').then(r => r.json());
-  $('#intro').style.backgroundImage = `url(img/hero.webp)`;
-  resize();
-  setupProductStage(); buildRail(); buildAddList(); saveCart();
-  groups.showroom.visible = true; heroView();
+  const enter = $('#enter');
   try {
+    S.SCENE = await fetch('scene.json').then(r => r.json());
+    $('#intro').style.backgroundImage = `url(img/hero.webp)`;
+    resize();
+    setupProductStage(); buildRail(); buildAddList(); saveCart();
+    groups.showroom.visible = true; heroView();
     await buildShowroom();
     await Promise.all(['shoe100', 'side', 'hall'].map(loadGLB));
-  } catch (e) { console.error(e); failed = true; paintEnter(); return; }
-  ready = true; paintEnter();
-  const enter = $('#enter'); enter.disabled = false; enter.focus({ preventScroll:true });
-  enter.onclick = () => { $('#intro').classList.add('gone');
-    if (camera.aspect < 1) S.fovAnim = { t:0, a:0 };
-    setMode('showroom'); if (S.fovAnim) S.fovAnim.a = camera.fov; };
-  // Two pieces in the planner so it is not empty on first visit.
-  for (const id of PLANNER_START) if (byId[id]) await addPlanItem(byId[id], true);
-  selectPlan(null);
+    if (want === 'planner') await restorePlan();
+  } catch (e) { console.error(e); failed = true; paintEnter(); enter.disabled = false; enter.onclick = () => location.reload(); return; }
+  ready = true; paintEnter(); invalidate();
+  enter.disabled = false; enter.focus({ preventScroll:true });
+  enter.onclick = () => {
+    if (mode !== 'intro') return;
+    $('#intro').classList.add('gone');
+    const to = want || 'showroom';
+    if (to === 'showroom' && camera.aspect < 1) S.fovAnim = { t:0, a:0 };
+    setMode(to); if (S.fovAnim) S.fovAnim.a = camera.fov;
+    track('demo_enter', { to });
+  };
+  if (want) enter.onclick(); else await restorePlan();
+  if (want && want !== 'planner') await restorePlan();
 })();

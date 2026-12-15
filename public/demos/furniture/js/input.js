@@ -6,7 +6,7 @@ import { $ } from './data.js';
 import { flyTo, renderer, camera, controls, groups, animated } from './core.js';
 import { selectShowroom, stopTour, show } from './showroom.js';
 import { buildPlanRoom, planCamera, scheduleFit, evaluatePlan, selectPlan, pointer, clampInside, snap, plan, ray, floorPlane } from './planner.js';
-import { closeSheet, addToCart, closeCart, toast } from './shop.js';
+import { closeSheet, addToCart, closeCart, toast, nudge } from './shop.js';
 import { mode } from './main.js';
 
 // ---------------------------------------------------------------- pointer: select, drag, walk
@@ -44,7 +44,7 @@ renderer.domElement.addEventListener('pointermove', e => {
 renderer.domElement.addEventListener('pointerup', e => {
   const moved = downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6;
   downAt = null;
-  if (plan.drag){ plan.drag = null; controls.enabled = true; renderer.domElement.style.cursor = 'grab'; return; }
+  if (plan.drag){ plan.drag = null; controls.enabled = true; renderer.domElement.style.cursor = 'grab'; if (moved && plan.ok) nudge('plan'); return; }
   if (moved) return;
   pointer(e);
   if (mode === 'planner'){
