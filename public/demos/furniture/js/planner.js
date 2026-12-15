@@ -2,9 +2,9 @@
 // Part of the furniture demo (public/demos/furniture); main.js is the entry point.
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { STR, LANG, t, tx } from './i18n.js';
+import { STR, LANG, t, tx, cm } from './i18n.js';
 import { ic } from './icons.js';
-import { PRODUCTS, PRESETS, byId, fmt, reduce, $, img, phone } from './data.js';
+import { PRODUCTS, PRESETS, byId, fmt, reduce, $, img, phone, invalidate, track } from './data.js';
 import { instance, applyFinish, flyTo, host, renderer, camera, controls, sun, groups, footprint } from './core.js';
 import { currentGlb } from './product.js';
 import { rotateSel, deleteSel, readRoom } from './input.js';
@@ -12,7 +12,59 @@ import { toast } from './shop.js';
 import { uiInsets, mode } from './main.js';
 
 // ---------------------------------------------------------------- PLANNER
-export const plan = { items:[], sel:null, room:{ w:3.6, d:4.2, h:2.6 }, grp:new THREE.Group(), drag:null, top:false };
+export const plan = { items:[], sel:null, room:{ w:3.6, d:4.2, h:2.6 }, grp:new THREE.Group(), drag:null, top:false,
+  // The room's own door and window: which wall (b back, l left, r right, f front) and how far along it (0 to 1).
+  door:{ wall:'f', pos:0.85 }, win:{ wall:'l', pos:0.5 }, live:false };
+// Sizes in metres: a door leaf and the floor it sweeps, a window and the strip in front of it, its sill and top height.
+export const OPEN = { door:{ w:0.9, depth:0.9, top:2.05 }, win:{ w:1.4, depth:0.3, sill:0.9, top:2.1 } };
+// A point given along a wall (u) and in from it (v), as a point in the room.
+export function onWall(wall, u, v, y = 0){
+  const { w, d } = plan.room;
+  return wall === 'b' ? new THREE.Vector3(u, y, -d/2 + v) : wall === 'f' ? new THREE.Vector3(u, y, d/2 - v)
+       : wall === 'l' ? new THREE.Vector3(-w/2 + v, y, u) : new THREE.Vector3(w/2 - v, y, u);
+}
+// Where the door or window sits along its wall: [from, to].
+export function openingSpan(kind){
+  const o = plan[kind]; if (!o) return null;
+  const L = o.wall === 'b' || o.wall === 'f' ? plan.room.w : plan.room.d, ow = Math.min(OPEN[kind].w, L), c = (o.pos - 0.5) * (L - ow);
+  return [c - ow/2, c + ow/2];
+}
+// The floor a piece must leave free: the door's swing, or the strip under the window.
+export function openingRect(kind){
+  const s = openingSpan(kind); if (!s) return null;
+  const a = onWall(plan[kind].wall, s[0], 0), b = onWall(plan[kind].wall, s[1], OPEN[kind].depth);
+  return { x0:Math.min(a.x, b.x), x1:Math.max(a.x, b.x), z0:Math.min(a.z, b.z), z1:Math.max(a.z, b.z) };
+}
+export function drawOpenings(){
+  for (const kind of ['door', 'win']){
+    const o = plan[kind], s = openingSpan(kind); if (!s) continue;
+    const R = openingRect(kind), O = OPEN[kind], ow = s[1] - s[0], mid = (s[0] + s[1]) / 2, door = kind === 'door';
+    const alongX = o.wall === 'b' || o.wall === 'f', tall = o.wall === 'b' || o.wall === 'l';
+    const zone = zoneMesh(door ? '#3d5a73' : '#5d8aa8', door ? 0.13 : 0.16); zone.rotation.x = -Math.PI/2;
+    zone.position.set((R.x0 + R.x1) / 2, 0.002, (R.z0 + R.z1) / 2); zone.scale.set(R.x1 - R.x0, R.z1 - R.z0, 1); plan.grp.add(zone);
+    if (door){
+      // The leaf standing open and the arc it sweeps.
+      const pts = []; for (let i = 0; i <= 24; i++){ const a = i / 24 * Math.PI / 2; pts.push(onWall(o.wall, s[0] + ow * Math.cos(a), ow * Math.sin(a), 0.006)); }
+      pts.push(onWall(o.wall, s[0], 0, 0.006));
+      plan.grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color:'#3d5a73' })));
+    }
+    if (tall){
+      // On the two full-height walls: a door leaf or a window pane drawn on the wall (hidden in the top view with the walls).
+      const y0 = door ? 0 : O.sill, hgt = O.top - y0;
+      const frame = new THREE.Mesh(new THREE.PlaneGeometry(ow + 0.1, hgt + (door ? 0.05 : 0.1)), new THREE.MeshBasicMaterial({ color:'#bfb5a6' }));
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(ow, hgt), new THREE.MeshBasicMaterial({ color:door ? '#e6ddd0' : '#cfe3ee' }));
+      frame.position.copy(onWall(o.wall, mid, 0.004, y0 + hgt / 2 + (door ? 0.025 : 0))); pane.position.copy(onWall(o.wall, mid, 0.008, y0 + hgt / 2));
+      if (!alongX) frame.rotation.y = pane.rotation.y = Math.PI / 2;
+      frame.visible = pane.visible = !plan.top; plan.grp.add(frame, pane); plan.walls.push(frame, pane);
+    } else {
+      // On the two low kerbs: a threshold or a strip of glass.
+      const k = new THREE.Mesh(new THREE.BoxGeometry(alongX ? ow : 0.104, 0.124, alongX ? 0.104 : ow), new THREE.MeshStandardMaterial({ color:door ? '#7a5a40' : '#9cc3d8', roughness:0.8 }));
+      k.position.copy(onWall(o.wall, mid, -0.05, 0.062)); plan.grp.add(k);
+    }
+    const el = document.createElement('div'); el.className = 'dim soft opn-l'; el.textContent = t(door ? 'doorL' : 'winL');
+    const lab = new CSS2DObject(el); lab.position.copy(onWall(o.wall, mid, door ? O.depth * 0.45 : 0.15, 0.02)); plan.grp.add(lab);
+  }
+}
 groups.planner.add(plan.grp);
 export function gridTexture(){
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
@@ -46,13 +98,14 @@ export function buildPlanRoom(){
   const k2 = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, d), kerb); k2.position.set(w/2 + 0.05, 0.06, 0);
   plan.grp.add(k1, k2);
   const lab = (t, x, z) => { const el = document.createElement('div'); el.className = 'dim soft'; el.textContent = t; const o = new CSS2DObject(el); o.position.set(x, 0.02, z); plan.grp.add(o); };
-  lab(Math.round(w * 100) + ' см', 0, d/2 + 0.32); lab(Math.round(d * 100) + ' см', w/2 + 0.38, 0);
+  lab(cm(Math.round(w * 100)), 0, d/2 + 0.32); lab(cm(Math.round(d * 100)), w/2 + 0.38, 0);
+  drawOpenings();
   plan.grp.traverse(n => { if (n.isCSS2DObject) n.visible = mode === 'planner'; });
   for (const it of plan.items) plan.grp.add(it.holder);
   sun.position.set(-w * 0.6, 6, d * 0.9); sun.target.position.set(0, 0, 0);
   const ext = Math.max(w, d) / 2 + 2.5;
   Object.assign(sun.shadow.camera, { left:-ext, right:ext, top:ext, bottom:-ext, near:0.5, far:ext * 4 }); sun.shadow.camera.updateProjectionMatrix();
-  evaluatePlan();
+  invalidate(); evaluatePlan();
 }
 // Frame the room in the part of the screen the panels leave free, whatever its size.
 export function planCamera(animate = true){
@@ -97,7 +150,8 @@ export function scheduleFit(){ clearTimeout(fitT); fitT = setTimeout(() => planC
 export function zoneMesh(color, opacity){
   return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color, transparent:true, opacity, depthWrite:false }));
 }
-export async function addPlanItem(p, quiet){
+// 'at' puts the piece back where a saved plan had it; without it the piece goes to the first free spot.
+export async function addPlanItem(p, quiet, at){
   const it = await instance(currentGlb(p));
   applyFinish(it, p, p.fi, true);
   const holder = new THREE.Group(); holder.add(it.root);
@@ -114,14 +168,18 @@ export async function addPlanItem(p, quiet){
   holder.userData.planItem = item;
   // Drop the new piece against the back wall, in the first free spot.
   const { w, d } = plan.room;
-  const free = () => !plan.items.some(o => overlap(rectOf(item), rectOf(o)) || overlap(rectOf(item), rectOf(o, true)) || overlap(rectOf(item, true), rectOf(o)));
-  let found = false;
+  const DR = openingRect('door'), WR = p.h / 100 > OPEN.win.sill ? openingRect('win') : null;
+  const free = () => !(DR && overlap(rectOf(item), DR)) && !(WR && overlap(rectOf(item), WR)) &&
+    !plan.items.some(o => overlap(rectOf(item), rectOf(o)) || overlap(rectOf(item), rectOf(o, true)) || overlap(rectOf(item, true), rectOf(o)));
+  let found = !!at;
+  if (at){ item.rot = at.rot; holder.rotation.y = at.rot * Math.PI / 2; holder.position.set(at.x, 0, at.z); clampInside(item); }
   for (let z = -d/2 + D/2; z <= d/2 - D/2 + 0.001 && !found; z += 0.1)
     for (let x = -w/2 + W/2; x <= w/2 - W/2 + 0.001; x += 0.1){
       item.holder.position.set(x, 0, z);
       if (free()){ found = true; break; }
     }
   if (!found){ item.holder.position.set(0, 0, 0); clampInside(item); toast(t('noSpace'), 'warn'); }
+  if (!quiet) track('demo_plan_add', { id:p.id });
   plan.items.push(item); plan.grp.add(holder);
   // Drop in from a little above.
   if (!reduce && !quiet){ item.drop = 1; }
@@ -143,15 +201,17 @@ export function rectOf(item, withClear = false){
 }
 export const overlap = (a, b) => a.x0 < b.x1 - 0.005 && a.x1 > b.x0 + 0.005 && a.z0 < b.z1 - 0.005 && a.z1 > b.z0 + 0.005;
 export function evaluatePlan(){
-  const { w, d, h } = plan.room, issues = [], warns = [];
+  const { w, d, h } = plan.room, issues = [], warns = [], DR = openingRect('door'), WR = openingRect('win');
   for (const it of plan.items){
     const R = rectOf(it), C = rectOf(it, true), nm = tx(it.p.name);
     let bad = false, warn = false;
     if (R.x0 < -w/2 - 0.005 || R.x1 > w/2 + 0.005 || R.z0 < -d/2 - 0.005 || R.z1 > d/2 + 0.005){ bad = true; issues.push(`${nm}: ${t('outOfRoom')}`); }
     if (it.p.h / 100 > h){ bad = true; issues.push(`${nm}: ${t('tooTall', Math.round(it.p.h - h * 100))}`); }
     for (const o of plan.items) if (o !== it && overlap(R, rectOf(o))){ bad = true; if (plan.items.indexOf(o) > plan.items.indexOf(it)) issues.push(`${nm} ${t('and')} ${tx(o.p.name)} ${t('overlaps')}`); }
+    if (DR && overlap(R, DR)){ bad = true; issues.push(`${nm}: ${t('blocksDoor')}`); }
     const blocked = C.x0 < -w/2 - 0.005 || C.x1 > w/2 + 0.005 || C.z0 < -d/2 - 0.005 || C.z1 > d/2 + 0.005 || plan.items.some(o => o !== it && overlap(C, rectOf(o)));
     if (blocked && !bad){ warn = true; warns.push(`${nm}: ${t('noClear', it.p.bed ? STR.drawer : STR.door, Math.round(it.p.clear * 100))}`); }
+    if (WR && !bad && it.p.h / 100 > OPEN.win.sill && overlap(R, WR)){ warn = true; warns.push(`${nm}: ${t('coversWin')}`); }
     it.state = bad ? 'bad' : warn ? 'warn' : 'ok';
     it.tag.element.textContent = nm;
     it.tag.element.className = 'ptag' + (it === plan.sel ? ' sel' : '') + (bad ? ' bad' : '');
@@ -166,12 +226,55 @@ export function evaluatePlan(){
   else { st.className = 'status ok'; st.innerHTML = ic('check') + `<div>${t('planOk', plan.items.length)}</div>`; }
   const tot = plan.items.reduce((s, i) => s + (i.p.price || 0), 0);
   $('#pTotal').textContent = fmt(tot) + (plan.items.some(i => !i.p.price) ? ' +' : '');
-  renderPlaced(); updateMeasure(); paintPresets();
+  plan.ok = plan.items.length > 1 && !issues.length && !warns.length;
+  renderPlaced(); updateMeasure(); paintPresets(); paintOpenings(); invalidate();
+  if (plan.live) try { localStorage.setItem('tukhlagPlan', planString()); } catch {}
+}
+// ---------------------------------------------------------------- saving and sharing a plan
+// The whole plan as one short piece of text that fits in a link: room, door, window, then each piece.
+export function planString(){
+  const r = plan.room, n = v => Math.round(v * 100), op = o => o ? o.wall + n(o.pos) : 'x';
+  return [[n(r.w), n(r.d), n(r.h)].join('.'), op(plan.door), op(plan.win),
+    ...plan.items.map(i => [i.p.id, i.p.variants ? i.p.w : 0, i.p.fi, n(i.holder.position.x), n(i.holder.position.z), i.rot].join('.'))].join('_');
+}
+export async function loadPlan(str){
+  const [room, door, win, ...items] = String(str).split('_');
+  const [w, d, h] = room.split('.').map(Number);
+  if (!(w >= 150 && w <= 1200 && d >= 150 && d <= 1200 && h >= 200 && h <= 400)) return false;
+  $('#pw').value = w; $('#pd').value = d; $('#ph').value = h; plan.room = { w:w / 100, d:d / 100, h:h / 100 };
+  const op = s => /^[blrf]\d{1,3}$/.test(s || '') ? { wall:s[0], pos:Math.min(1, +s.slice(1) / 100) } : null;
+  plan.door = op(door); plan.win = op(win);
+  for (const s of items.slice(0, 40)){
+    const [id, vw, fi, x, z, rot] = s.split('.'), base = byId[id]; if (!base) continue;
+    const p = { ...base, fi:base.finishes[+fi] ? +fi : 0 }, v = base.variants?.find(v => v.w === +vw);
+    if (v) Object.assign(p, { w:v.w, price:v.price, code:v.code });
+    await addPlanItem(p, true, { x:+x / 100 || 0, z:+z / 100 || 0, rot:((+rot || 0) % 4 + 4) % 4 });
+  }
+  return true;
+}
+export async function sharePlan(){
+  const url = location.origin + location.pathname + '?plan=' + planString();
+  track('demo_plan_share');
+  try {
+    if (phone() && navigator.share){ await navigator.share({ title:t('shareTitle'), url }); return; }
+    await navigator.clipboard.writeText(url); toast(t('shareCopied'));
+  } catch (e) { if (e?.name !== 'AbortError') toast(t('shareFail'), 'warn'); }
+}
+// The door and window rows in the panel: which wall, and a slider for the place along it.
+export function paintOpenings(){
+  const host = $('#openings'), key = LANG + (plan.door?.wall || '-') + (plan.win?.wall || '-');
+  if (host.dataset.key === key) return;
+  host.dataset.key = key;
+  host.innerHTML = [['door', 'door', 'doorL'], ['win', 'win', 'winL']].map(([k, icon, lb]) => `<div class="or"><span>${ic(icon)}${t(lb)}</span>
+    <select data-k="${k}" aria-label="${t(lb)}">${[['', 'wallNone'], ['b', 'wallB'], ['l', 'wallL'], ['r', 'wallR'], ['f', 'wallF']].map(([v, n]) => `<option value="${v}" ${(plan[k]?.wall || '') === v ? 'selected' : ''}>${t(n)}</option>`).join('')}</select>
+    <input type="range" min="0" max="100" value="${Math.round((plan[k]?.pos ?? 0.5) * 100)}" data-k="${k}" aria-label="${t(lb)}: ${t('place')}" ${plan[k] ? '' : 'disabled'}></div>`).join('');
+  host.querySelectorAll('select').forEach(s => s.onchange = () => { const k = s.dataset.k; plan[k] = s.value ? { wall:s.value, pos:plan[k]?.pos ?? 0.5 } : null; buildPlanRoom(); });
+  host.querySelectorAll('input').forEach(r => r.oninput = () => { const k = r.dataset.k; if (plan[k]){ plan[k].pos = +r.value / 100; buildPlanRoom(); } });
 }
 export function renderPlaced(){
   $('#placedH').textContent = plan.items.length ? t('inRoom', plan.items.length) : '';
   $('#placed').innerHTML = plan.items.map((it, i) => `<div class="pi ${it === plan.sel ? 'on' : ''}" data-i="${i}">
-    <img src="${img(it.it.glb)}" alt=""><div class="nm">${tx(it.p.name)}<span><i class="dot ${it.state}"></i>${it.p.bed ? it.p.foot[0] + '×' + it.p.foot[1] : it.p.w + '×' + it.p.d} см</span></div>
+    <img src="${img(it.it.glb)}" alt=""><div class="nm">${tx(it.p.name)}<span><i class="dot ${it.state}"></i>${cm(it.p.bed ? it.p.foot[0] + '×' + it.p.foot[1] : it.p.w + '×' + it.p.d)}</span></div>
     <button data-a="rot" aria-label="${t('rotate')}" title="${t('rotate')}">${ic('rotate')}</button><button class="del" data-a="del" aria-label="${t('remove')}" title="${t('remove')}">${ic('trash')}</button></div>`).join('');
   $('#placed').querySelectorAll('.pi').forEach(row => row.onclick = e => {
     const it = plan.items[+row.dataset.i], a = e.target.closest('button')?.dataset.a;
@@ -189,7 +292,7 @@ export function updateMeasure(){
   const seg = (a, b) => {
     const len = a.distanceTo(b); if (len < 0.02) return;
     const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), measMat); ln.computeLineDistances(); meas.add(ln);
-    const el = document.createElement('div'); el.className = 'dim meas'; el.textContent = Math.round(len * 100) + ' см';
+    const el = document.createElement('div'); el.className = 'dim meas'; el.textContent = cm(Math.round(len * 100));
     const o = new CSS2DObject(el); o.position.copy(a).add(b).multiplyScalar(0.5); meas.add(o);
   };
   if (R.x0 > -w/2) seg(new THREE.Vector3(-w/2, y, cz), new THREE.Vector3(R.x0, y, cz));
@@ -215,7 +318,7 @@ export function selectPlan(item){
   evaluatePlan();
 }
 export function buildAddList(){
-  $('#addList').innerHTML = PRODUCTS.map(p => `<button data-id="${p.id}"><img src="${img(currentGlb(p))}" alt=""><div>${tx(p.name)}<span>${p.bed ? p.foot[0] + '×' + p.foot[1] : p.w + '×' + p.d} см</span></div></button>`).join('');
+  $('#addList').innerHTML = PRODUCTS.map(p => `<button data-id="${p.id}"><img src="${img(currentGlb(p))}" alt=""><div>${tx(p.name)}<span>${cm(p.bed ? p.foot[0] + '×' + p.foot[1] : p.w + '×' + p.d)}</span></div></button>`).join('');
   $('#addList').querySelectorAll('button').forEach(b => b.onclick = () => addPlanItem(byId[b.dataset.id]));
 }
 export const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), floorPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);

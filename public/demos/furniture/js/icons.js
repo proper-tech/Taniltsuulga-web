@@ -27,6 +27,8 @@ export const ICON = {
   plus:'<svg viewBox="0 0 24 24" class="i"><path d="M12 5v14M5 12h14"/></svg>',
   minus:'<svg viewBox="0 0 24 24" class="i"><path d="M5 12h14"/></svg>',
   fit:'<svg viewBox="0 0 24 24" class="i"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
+  win:'<svg viewBox="0 0 24 24" class="i"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M12 4v16M4 12h16"/></svg>',
+  share:'<svg viewBox="0 0 24 24" class="i"><path d="M12 15V4M8 7.5 12 4l4 3.5"/><path d="M6 11.5H5v8.5h14v-8.5h-1"/></svg>',
   msg:'<svg viewBox="0 0 24 24" class="i"><path d="M12 3.5c-4.9 0-8.5 3.5-8.5 8 0 2.4 1 4.5 2.8 6v3l2.8-1.5c.9.3 1.9.4 2.9.4 4.9 0 8.5-3.5 8.5-8s-3.6-7.9-8.5-7.9z"/><path d="M7.5 13.5l3-3 2.5 2 3.5-3"/></svg>',
 };
 export const ic = k => ICON[k];

@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { t, tx } from './i18n.js';
-import { byId, SHOWROOM_KEYS, TOUR, fmt, phone, S } from './data.js';
+import { byId, SHOWROOM_KEYS, TOUR, fmt, phone, S, track } from './data.js';
 import { loadGLB, instance, flyTo, fitDistance, camera, controls, groups, texLoader } from './core.js';
-import { openSheet, closeSheet } from './shop.js';
+import { openSheet, closeSheet, nudge } from './shop.js';
 import { dockShowroom, mode } from './main.js';
 
 // ---------------------------------------------------------------- SHOWROOM
@@ -43,7 +43,9 @@ export async function buildShowroom(){
 export function paintHotspots(){
   for (const { el, it } of show.hotspots){
     const p = byId[it.pid];
-    el.innerHTML = `<i></i>${tx(p.name)}<span>${p.price ? fmt(it.key === 'shoe120' ? 439000 : p.price) : t('ask')}</span>`;
+    // A piece that is one size of a product shows that size's price.
+    const price = p.variants?.find(v => v.glb === it.key)?.price ?? p.price;
+    el.innerHTML = `<i></i>${tx(p.name)}<span>${price ? fmt(price) : t('ask')}</span>`;
     el.classList.toggle('sel', show.sel === it);
   }
 }
@@ -80,10 +82,10 @@ export function clampRoom(){
 // Guided tour: visit each piece in turn, opening its doors.
 export let tour = null;
 export function startTour(){
-  stopTour(); tour = { i:0, timers:[] }; dockShowroom();
+  stopTour(); tour = { i:0, timers:[] }; dockShowroom(); track('demo_tour');
   const step = () => {
     if (!tour) return;
-    if (tour.i >= TOUR.length){ stopTour(); closeSheet(); flyHome(); return; }
+    if (tour.i >= TOUR.length){ stopTour(); closeSheet(); flyHome(); track('demo_tour_done'); nudge('tour'); return; }
     const it = show.items.find(x => x.key === TOUR[tour.i]);
     show.items.forEach(x => x.target = 0);
     selectShowroom(it);
