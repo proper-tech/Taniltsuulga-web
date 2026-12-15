@@ -1,0 +1,326 @@
+{
+ "_about": "Catalogue for the furniture demo. Edit this file to show another store's products. Sizes in cm, prices in MNT (null = price on request). 'model' is a file in glb/ (without .json). 'material' is the model material a finish recolours; the finish marked original keeps the model's own colour. 'clearance' is the free floor in front (beside, for a bed) needed to open doors or drawers, in metres. A bed gives its mattress size as w/d and its outer footprint as 'footprint'.",
+ "currency": "₮",
+ "finishes": {
+  "light": [
+   {
+    "name": {
+     "mn": "Цагаан",
+     "en": "Ivory"
+    },
+    "color": "#ecebe7",
+    "original": true
+   },
+   {
+    "name": {
+     "mn": "Цайвар саарал",
+     "en": "Greige"
+    },
+    "color": "#c3b9ab"
+   },
+   {
+    "name": {
+     "mn": "Ногоовтор",
+     "en": "Sage"
+    },
+    "color": "#97a38c"
+   },
+   {
+    "name": {
+     "mn": "Бараан",
+     "en": "Graphite"
+    },
+    "color": "#3d3d3f"
+   }
+  ],
+  "greige": [
+   {
+    "name": {
+     "mn": "Цайвар саарал",
+     "en": "Greige"
+    },
+    "color": "#cfc7bb",
+    "original": true
+   },
+   {
+    "name": {
+     "mn": "Цагаан",
+     "en": "Ivory"
+    },
+    "color": "#ecebe7"
+   },
+   {
+    "name": {
+     "mn": "Бараан",
+     "en": "Graphite"
+    },
+    "color": "#3d3d3f"
+   }
+  ],
+  "upholstery": [
+   {
+    "name": {
+     "mn": "Цөцгий",
+     "en": "Cream"
+    },
+    "color": "#e2d8c6",
+    "original": true
+   },
+   {
+    "name": {
+     "mn": "Бор саарал",
+     "en": "Taupe"
+    },
+    "color": "#9c8875"
+   },
+   {
+    "name": {
+     "mn": "Ногоовтор",
+     "en": "Sage"
+    },
+    "color": "#8f9a84"
+   },
+   {
+    "name": {
+     "mn": "Нүүрсэн",
+     "en": "Charcoal"
+    },
+    "color": "#3b3936"
+   }
+  ]
+ },
+ "products": [
+  {
+   "id": "wardrobe",
+   "model": "wardrobe",
+   "name": {
+    "mn": "Хувцасны шкаф",
+    "en": "Wardrobe"
+   },
+   "category": {
+    "mn": "Унтлагын өрөө",
+    "en": "Bedroom"
+   },
+   "code": "TK-W6-240",
+   "w": 240,
+   "d": 58,
+   "h": 240,
+   "price": 1699000,
+   "oldPrice": 1999000,
+   "notes": {
+    "mn": [
+     "6 хаалгатай, дундах хоёр нь бараан шилтэй",
+     "Хоёр талдаа өлгүүртэй, дунд нь тавиуртай"
+    ],
+    "en": [
+     "Six doors, the middle two in smoked glass",
+     "Hanging rails at both ends, shelves in the middle"
+    ]
+   },
+   "clearance": 0.45,
+   "material": "Silver White",
+   "finishes": "light"
+  },
+  {
+   "id": "hall",
+   "model": "hall",
+   "name": {
+    "mn": "Үүдний шүүгээ",
+    "en": "Hallway unit"
+   },
+   "category": {
+    "mn": "Үүдний өрөө",
+    "en": "Hallway"
+   },
+   "code": "TK-H21-120",
+   "w": 120,
+   "d": 33,
+   "h": 200,
+   "price": 799000,
+   "oldPrice": 999000,
+   "notes": {
+    "mn": [
+     "Өлгүүр, зөөлөн суудал, шургуулгатай",
+     "Баруун талдаа тавиуртай шүүгээ, дээрээ хадгалах хэсэг"
+    ],
+    "en": [
+     "Coat hooks, padded seat and a drawer",
+     "Shelved cupboard on the right, storage on top"
+    ]
+   },
+   "clearance": 0.6,
+   "material": "Silver White",
+   "finishes": "light"
+  },
+  {
+   "id": "shoe",
+   "model": "shoe100",
+   "name": {
+    "mn": "Гутлын шүүгээ",
+    "en": "Shoe cabinet"
+   },
+   "category": {
+    "mn": "Үүдний өрөө",
+    "en": "Hallway"
+   },
+   "code": "TK-S04-100",
+   "w": 100,
+   "d": 34,
+   "h": 102,
+   "price": 399000,
+   "variants": [
+    {
+     "model": "shoe100",
+     "w": 100,
+     "price": 399000,
+     "code": "TK-S04-100"
+    },
+    {
+     "model": "shoe120",
+     "w": 120,
+     "price": 439000,
+     "code": "TK-S04-120"
+    }
+   ],
+   "notes": {
+    "mn": [
+     "Эвхэгддэг тавиуртай хаалганууд",
+     "100 ба 120 см урттай"
+    ],
+    "en": [
+     "Tip-out shoe compartments",
+     "In 100 and 120 cm widths"
+    ]
+   },
+   "clearance": 0.4,
+   "material": "Silver Greige",
+   "finishes": "greige"
+  },
+  {
+   "id": "side",
+   "model": "side",
+   "name": {
+    "mn": "Тавиуртай шүүгээ",
+    "en": "Shelf cabinet"
+   },
+   "category": {
+    "mn": "Хадгалах",
+    "en": "Storage"
+   },
+   "code": "TK-C80",
+   "w": 80,
+   "d": 32,
+   "h": 100,
+   "price": 399000,
+   "notes": {
+    "mn": [
+     "Нэг хаалга, шургуулга, задгай тавиуртай",
+     "Хар хөлтэй"
+    ],
+    "en": [
+     "One door, a drawer and open shelves",
+     "Black legs"
+    ]
+   },
+   "clearance": 0.45,
+   "material": "Silver White",
+   "finishes": "light"
+  },
+  {
+   "id": "bed",
+   "model": "bed",
+   "name": {
+    "mn": "Унтлагын ор",
+    "en": "Bed"
+   },
+   "category": {
+    "mn": "Унтлагын өрөө",
+    "en": "Bedroom"
+   },
+   "code": "TK-B180",
+   "w": 180,
+   "d": 200,
+   "h": 115,
+   "price": null,
+   "bed": true,
+   "footprint": [
+    194,
+    217
+   ],
+   "notes": {
+    "mn": [
+     "22 см матрастай",
+     "Гэрэлтэй толгой",
+     "Доороо бокстой, хажуудаа шургуулгатай"
+    ],
+    "en": [
+     "22 cm mattress included",
+     "Lit headboard",
+     "Storage box underneath, drawers at the side"
+    ]
+   },
+   "clearance": 0.5,
+   "material": "Silver Cream Leather",
+   "finishes": "upholstery"
+  }
+ ],
+ "roomPresets": [
+  {
+   "name": {
+    "mn": "Коридор",
+    "en": "Hallway"
+   },
+   "w": 200,
+   "d": 300,
+   "h": 260
+  },
+  {
+   "name": {
+    "mn": "Жижиг өрөө",
+    "en": "Small room"
+   },
+   "w": 300,
+   "d": 350,
+   "h": 260
+  },
+  {
+   "name": {
+    "mn": "Унтлагын",
+    "en": "Bedroom"
+   },
+   "w": 360,
+   "d": 420,
+   "h": 260
+  },
+  {
+   "name": {
+    "mn": "Зочны",
+    "en": "Living room"
+   },
+   "w": 450,
+   "d": 550,
+   "h": 270
+  }
+ ],
+ "showroom": {
+  "_about": "Which product each piece in the showroom scene (scene.json layout) is, and the order of the guided tour.",
+  "pieces": {
+   "wardrobe": "wardrobe",
+   "bed": "bed",
+   "side": "side",
+   "hall": "hall",
+   "shoe120": "shoe"
+  },
+  "tour": [
+   "wardrobe",
+   "hall",
+   "shoe120",
+   "bed",
+   "side"
+  ]
+ },
+ "plannerStart": [
+  "wardrobe",
+  "bed"
+ ]
+}
