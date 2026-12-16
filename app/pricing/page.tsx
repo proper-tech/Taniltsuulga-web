@@ -1,5 +1,7 @@
 // Pricing (2026-12-15, owner: "put a price tag on each feature we make: website, hosting, 3D model, interior
 // model etc"). One list per kind of work; each line is one thing we make, how it is counted, and its price.
+// Since 2026-12-16 the property developers' items are the calculator (Calculator.tsx, prices from the owner's sheet
+// in estimate.ts), and the website and hosting lines carry that sheet's prices; every price is an estimate.
 // THE PRICES: set `mnt` on each line below (whole tögrög, e.g. 1500000). A line whose price is null shows
 // "Ask for a price" and links to the survey instead, so the page never shows a number nobody agreed to.
 // `from: true` shows "from ₮…" for a starting price.
@@ -7,6 +9,7 @@ import type { Metadata } from "next";
 import { T } from "../lang";
 import { SiteHeader, Footer } from "../parts";
 import Motion from "../Motion";
+import Calculator from "./Calculator";
 
 export const metadata: Metadata = {
   title: "Үнэ | Тусгал XP",
@@ -20,9 +23,9 @@ type Line = { name: L; what: L; per: L; mnt: number | null; from?: boolean };
 const ONCE: L = ["one-time", "нэг удаа"];
 const PRICES: { group: L; lines: Line[] }[] = [
   { group: ["Website", "Вэбсайт"], lines: [
-    { name: ["Interactive 3D website", "Интерактив 3D вэбсайт"], per: ONCE, mnt: null,
+    { name: ["Interactive 3D website", "Интерактив 3D вэбсайт"], per: ONCE, mnt: 5_000_000, from: true,
       what: ["Design and development of your site, with your 3D models built in.", "Таны 3D загварууд багтсан вэбсайтын дизайн, хөгжүүлэлт."] },
-    { name: ["Hosting and maintenance", "Хостинг ба техникийн үйлчилгээ"], per: ["per month", "сард"], mnt: null,
+    { name: ["Hosting and maintenance", "Хостинг ба техникийн үйлчилгээ"], per: ["per month", "сард"], mnt: 500_000, from: true,
       what: ["Keeping the site online and fast, updates and fixes.", "Вэбсайтын хэвийн, хурдан ажиллагаа, шинэчлэл, засвар."] },
   ] },
   { group: ["For furniture stores", "Тавилгын дэлгүүрт"], lines: [
@@ -42,16 +45,6 @@ const PRICES: { group: L; lines: Line[] }[] = [
       what: ["A furnished room your materials are shown in, by day and by evening.", "Таны материал харагдах, өдөр болон оройн гэрэлтэй тавилгатай өрөө."] },
     { name: ["Cost calculator", "Үнийн тооцоолуур"], per: ONCE, mnt: null,
       what: ["Works out quantities and cost from the customer's measurements, at your prices.", "Хэрэглэгчийн хэмжээгээр материалын хэрэгцээ, үнийг таны үнээр тооцно."] },
-  ] },
-  { group: ["For property developers", "Барилгын компаниудад"], lines: [
-    { name: ["Building 3D model", "Барилгын 3D загвар"], per: ["per building", "барилга тутам"], mnt: null,
-      what: ["The building in 3D from architectural plans, with floors customers can pick.", "Архитектурын зураг төслөөс барилгыг 3D-ээр, давхар сонгох боломжтой."] },
-    { name: ["Apartment layout in 2D and 3D", "Орон сууцны 2D, 3D төлөвлөлт"], per: ["per layout", "төлөвлөлт тутам"], mnt: null,
-      what: ["One apartment type, furnished, as a plan and in 3D.", "Нэг төрлийн орон сууцыг тавилгатай нь төлөвлөлт болон 3D-ээр."] },
-    { name: ["360° virtual tour", "360° виртуал аялал"], per: ["per layout", "төлөвлөлт тутам"], mnt: null,
-      what: ["Walk through one apartment type room by room.", "Нэг төрлийн орон сууцаар өрөө өрөөгөөр аялна."] },
-    { name: ["Window views", "Цонхны үзэмж"], per: ["per building", "барилга тутам"], mnt: null,
-      what: ["The real view from the windows, floor by floor.", "Давхар бүрийн цонхноос харагдах бодит үзэмж."] },
   ] },
   { group: ["Video", "Видео"], lines: [
     { name: ["Short film", "Богино хэмжээний кино"], per: ["per film", "кино тутам"], mnt: null,
@@ -79,6 +72,14 @@ export default function Pricing() {
           </p>
         </header>
 
+        {/* property developers: the estimate, module by module (Calculator.tsx) */}
+        <section className="pricing__group pricing__calc" aria-labelledby="calc-h">
+          <h2 id="calc-h"><T en="Digital twin for property developers: estimate" mn="Барилгын компанийн дижитал ихэр: үнийн тооцоолол" /></h2>
+          <p className="pricing__sub"><T en="Tick what you need and enter your project's size. The prices are estimates from our current rates."
+                                         mn="Хэрэгтэйгээ сонгож, төслийнхөө хэмжээг оруулна уу. Үнэ нь одоогийн тарифт үндэслэсэн ойролцоо дүн." /></p>
+          <Calculator />
+        </section>
+
         {PRICES.map(g => (
           <section key={g.group[0]} className="pricing__group" aria-label={g.group[0]}>
             <h2><T en={g.group[0]} mn={g.group[1]} /></h2>
@@ -92,7 +93,8 @@ export default function Pricing() {
                   <div className="pricing__price">
                     {l.mnt === null
                       ? <a href="/#contact"><T en="Ask for a price" mn="Үнийн санал авах" /></a>
-                      : <strong>{l.from && <T en="from " mn="" />}{money(l.mnt)}{l.from && <T en="" mn="-с эхлэн" />}</strong>}
+                      : <><strong>{l.from && <T en="from " mn="" />}{money(l.mnt)}{l.from && <T en="" mn="-с эхлэн" />}</strong>
+                          <em><T en="estimate" mn="ойролцоо үнэ" /></em></>}
                     <span><T en={l.per[0]} mn={l.per[1]} /></span>
                   </div>
                 </li>

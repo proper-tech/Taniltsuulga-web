@@ -667,35 +667,8 @@ html[lang] .pricing__line h3 { font-size: 1.0625rem; letter-spacing: -0.01em; }
 .pricing__price span { color: var(--muted); font-size: 0.875rem; }
 @media (max-width: 40rem) { .pricing__line { grid-template-columns: 1fr; } .pricing__price { justify-items: start; text-align: left; } }
 
-/* ---- light theme (ThemeToggle.tsx; <html data-theme="light">, 2026-12-15) ----------------------------------
-   The same parts on a cool near-white: grounds and text swap, the action blue stays (white on it 5.2:1), blue as
-   text darkens to stay readable (#1d4ed8 on --bg 6.4:1), body text #3a404a 10:1, muted #5b6270 6.1:1. Two things
-   stay dark on purpose: the opening, whose points of light need black, and the labels laid on photos. */
-html[data-theme="light"] { color-scheme: light;
-  --bg: #f6f7f9; --bg-2: #eef0f3; --panel: #ffffff; --panel-2: #eceff3;
-  --line: rgb(12 14 18 / 0.09); --line-2: rgb(12 14 18 / 0.16); --line-3: rgb(12 14 18 / 0.3);
-  --text: #0c0e12; --text-2: #3a404a; --muted: #5b6270;
-  --accent-hover: #1d4fd8; --accent-text: #1d4ed8;
-  --fill: rgb(12 14 18 / 0.04); --fill-2: rgb(12 14 18 / 0.08);
-  --glass: rgb(246 247 249 / 0.92); /* near-opaque: over the dark opening a thinner light glass turns grey */ --outline: rgb(12 14 18 / 0.3); --sheen: rgb(37 99 235 / 0.08);
-  --grid: rgb(12 14 18 / 0.06); --grid-5: rgb(12 14 18 / 0.1); --scrollbar: #c3c8d0;
-  --shadow-frame: 0 40px 80px -36px rgb(16 24 40 / 0.28), 0 12px 24px -14px rgb(16 24 40 / 0.18); }
-html[data-theme="light"] ::selection { background: rgb(37 99 235 / 0.22); color: var(--text); }
-/* the graphite chapters become a pale grey sheet, a step off the page */
-html[data-theme="light"] .chapter { --bg: #eceff3; --bg-2: #e6e9ee; --panel: #ffffff; --panel-2: #f2f4f7; }
-/* the opening keeps the dark stage and its dark tokens */
-html[data-theme="light"] .opening { color-scheme: dark;
-  --bg: #08090b; --line: rgb(255 255 255 / 0.08); --line-2: rgb(255 255 255 / 0.14); --line-3: rgb(255 255 255 / 0.24);
-  --text: #f3f4f6; --text-2: #c5c9d0; --muted: #9aa1ac; --accent-text: #7fb0ff; --fill: rgb(255 255 255 / 0.04); --fill-2: rgb(255 255 255 / 0.09);
-  color: var(--text); }
-
-/* the switch itself: a round button beside EN / MN */
-@media (min-width: 60.01rem) { .masthead__lang { display: flex; align-items: center; gap: 8px; } } /* phones: both switches are in the menu */
-.theme { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line-2); border-radius: 999px;
-  background: transparent; color: var(--muted); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
-.theme:hover { color: var(--text); border-color: var(--line-3); }
-.theme__moon, html[data-theme="light"] .theme__sun { display: none; }
-html[data-theme="light"] .theme__moon { display: block; }
+/* EN / MN in the header, and in the phone menu */
+@media (min-width: 60.01rem) { .masthead__lang { display: flex; align-items: center; gap: 8px; } } /* phones: EN / MN is in the menu */
 .mnav__prefs { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
 .mnav .sheet .mnav__prefs .lang { margin-top: 0; }
 
@@ -814,3 +787,53 @@ html[lang] .rf .rp__floorbar h2 { font-size: var(--text-h3); margin-right: auto;
 .rf__body { display: grid; gap: 16px; }
 html[lang] .rp__unitcard h3 { margin: 0; font-size: 1.375rem; letter-spacing: -0.02em; }
 @media (max-width: 60rem) { .rf__grid { grid-template-columns: 1fr; } }
+
+/* ---- the digital-twin estimate on /pricing (pricing/Calculator.tsx): modules on the left, the total beside them ---- */
+.pricing__sub { margin: 8px 0 0; color: var(--text-2); max-width: 62ch; }
+.pricing__price em { font-style: normal; color: var(--muted); font-size: 0.75rem; }
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 400px); gap: clamp(24px, 4vw, 64px); align-items: start; margin-top: 24px; }
+/* the calculator takes the whole width of the window, side margins kept (2026-12-16, owner), out of the page's text column */
+.pricing__calc { --w: calc(100vw - 2 * var(--gutter)); width: var(--w); margin-left: calc(50% - var(--w) / 2); }
+@media (max-width: 60rem) { .calc { grid-template-columns: 1fr; } }
+.calc__group { margin: 0 0 24px; padding: 0; border: 0; min-width: 0; }
+.calc__group legend { padding: 0 0 8px; color: var(--muted); font-size: 0.875rem; font-weight: 500; }
+.calc__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 260px) minmax(140px, 200px); gap: 8px 16px; align-items: center;
+  padding-block: 14px; border-top: 1px solid var(--line); }
+.calc__group .calc__row:last-child { border-bottom: 1px solid var(--line); }
+.calc__row.is-off .calc__name strong, .calc__row.is-off .calc__price { color: var(--muted); }
+.calc__name { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.calc__name input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+.calc__name > span { display: grid; gap: 2px; } /* direct child only: the T component's language spans stay inline */
+.calc__name strong { font-weight: 500; }
+.calc__name small { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.calc__qty { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+.calc__qty input { width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+.calc__qty input:focus { outline: none; border-color: var(--accent-text); }
+.calc__qty input:disabled { opacity: 0.45; }
+.calc__unit { color: var(--muted); font-size: 0.875rem; }
+.calc__hint { grid-column: 1 / -1; margin-top: 4px; color: var(--muted); font-size: 0.75rem; line-height: 1.3; }
+.calc__qty--fixed { display: block; color: var(--muted); font-size: 0.875rem; text-align: right; }
+.calc__price { display: grid; justify-items: end; gap: 2px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.calc__price small { color: #4ade80; font-size: 0.75rem; font-weight: 500; }
+/* the total: beside the list on wide screens, staying in view as the list scrolls */
+.calc__sum { position: sticky; top: calc(var(--header-h) + 16px); display: grid; gap: 14px; padding: 20px; border: 1px solid var(--line-2);
+  border-radius: var(--radius); background: var(--panel); }
+html[lang] .calc__sum h3 { font-size: 1.125rem; }
+.calc__sum dl { margin: 0; display: grid; gap: 10px; }
+.calc__sum dl div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.calc__sum dt { color: var(--text-2); font-size: 0.9375rem; }
+.calc__sum dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.calc__sum dl div:first-child dd { font-size: 1.5rem; letter-spacing: -0.02em; }
+.calc__saved dd { color: #4ade80; }
+.calc__note { margin: 0; color: var(--muted); font-size: 0.8125rem; }
+.calc__tiers summary { color: var(--text-2); font-size: 0.875rem; cursor: pointer; }
+.calc__tiers p { margin: 8px 0 4px; color: var(--muted); font-size: 0.8125rem; }
+.calc__tiers ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.calc__tiers li { display: flex; justify-content: space-between; color: var(--text-2); }
+@media (max-width: 60rem) { .calc__sum { position: static; } }
+@media (max-width: 40rem) {
+  .calc__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .calc__qty, .calc__qty--fixed { grid-column: 1; }
+  .calc__price { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+}

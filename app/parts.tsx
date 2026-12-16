@@ -1,7 +1,6 @@
 // Pieces shared by the homepage and the legal pages (/privacy, /terms): contact details, logo, footer.
 import Link from "next/link";
 import LangToggle from "./LangToggle";
-import ThemeToggle from "./ThemeToggle";
 import MobileNav from "./MobileNav";
 import { T } from "./lang";
 
@@ -67,9 +66,9 @@ export function SiteHeader() {
         <Logo />
         <nav className="masthead__links" aria-label="Sections">{links}</nav>
         {/* the language switch is in reach from the first screen: here on wide screens, in the phone menu below */}
-        <div className="masthead__lang"><ThemeToggle /><LangToggle /></div>
+        <div className="masthead__lang"><LangToggle /></div>
         <a className="btn btn--primary btn--sm masthead__cta" href="/#contact"><T en="Get in touch" mn="Холбогдох" /></a>
-        <MobileNav>{links}<div className="mnav__prefs"><LangToggle /><ThemeToggle /></div></MobileNav>
+        <MobileNav>{links}<div className="mnav__prefs"><LangToggle /></div></MobileNav>
       </div>
     </header>
   );
