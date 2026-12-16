@@ -8,7 +8,6 @@
 // Every capability named here is one a demo below really has; no clients are named and no prices or numbers
 // are given (PRODUCT.md, "Evidence on Hand").
 import Showcase, { type Solution } from "./Showcase";
-import Reel from "./Reel";
 import Wordmark from "./Wordmark";
 import Opening from "./three/Opening";
 import RoomStage from "./three/RoomStage";
@@ -123,15 +122,6 @@ export default function Home() {
             <h2 className="section-head"><TL en="3D solutions tailored to your business" mn="Таны бизнест тохирсон 3D шийдэл" /></h2>
             <Showcase items={SOLUTIONS} />
           </div>
-        </section>
-
-        {/* the demos' renders on a slowly turning drum; a card on the near side opens its demo (Reel) */}
-        <section className="reel">
-          <div className="container reel__head">
-            <h2><T en="Explore our live interactive solutions" mn="Бидний бүтээсэн интерактив шийдлүүд" /></h2>
-            <p><T en="Explore each demo directly in your browser, with no installation required." mn="Нэмэлт программ суулгахгүйгээр демо бүрийг шууд туршиж үзээрэй." /></p>
-          </div>
-          <Reel />
         </section>
 
         {/* what the three demos let a customer do, as one line that never stops moving: every item is in a demo */}
