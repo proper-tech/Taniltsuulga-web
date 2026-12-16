@@ -23,7 +23,7 @@ type Line = { name: L; what: L; per: L; mnt: number | null; from?: boolean };
 const ONCE: L = ["one-time", "нэг удаа"];
 const PRICES: { group: L; lines: Line[] }[] = [
   { group: ["Website", "Вэбсайт"], lines: [
-    { name: ["Interactive 3D website", "Интерактив 3D вэбсайт"], per: ONCE, mnt: 5_000_000, from: true,
+    { name: ["Interactive 3D website", "Интерактив 3D вэбсайт"], per: ONCE, mnt: 3_000_000, from: true,
       what: ["Design and development of your site, with your 3D models built in.", "Таны 3D загварууд багтсан вэбсайтын дизайн, хөгжүүлэлт."] },
     { name: ["Hosting and maintenance", "Хостинг ба техникийн үйлчилгээ"], per: ["per month", "сард"], mnt: 500_000, from: true,
       what: ["Keeping the site online and fast, updates and fixes.", "Вэбсайтын хэвийн, хурдан ажиллагаа, шинэчлэл, засвар."] },

@@ -837,3 +837,25 @@ html[lang] .calc__sum h3 { font-size: 1.125rem; }
   .calc__qty, .calc__qty--fixed { grid-column: 1; }
   .calc__price { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
 }
+
+/* the package cards above the estimate (2026-12-16, owner): a radio group; the chosen card is outlined in Signal Blue
+   like a chosen survey chip. Flat panels, no shadow (DESIGN.md: Product-Shot Lift Rule). */
+.calc-pkgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.calc-pkg { position: relative; display: grid; gap: 6px; align-content: start; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--panel); cursor: pointer; transition: border-color 0.25s var(--ease), transform 0.25s var(--ease), background 0.25s var(--ease); }
+.calc-pkg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.calc-pkg:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 3px; }
+.calc-pkg[data-on] { border-color: var(--accent-text); background: linear-gradient(rgb(37 99 235 / 0.08), rgb(37 99 235 / 0.08)), var(--panel); }
+@media (hover: hover) { .calc-pkg:not([data-on]):hover { border-color: var(--line-3); transform: translateY(-4px); } }
+.calc-pkg__flag { position: absolute; top: 18px; right: 18px; padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text-2); font-size: 0.8125rem; }
+.calc-pkg[data-on] .calc-pkg__flag { border-color: var(--accent-text); color: var(--text); }
+.calc-pkg__name { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.025em; }
+.calc-pkg__tag { color: var(--text-2); }
+.calc-pkg__price { margin-top: 14px; font-size: clamp(1.75rem, 1.6vw + 1.1rem, 2.25rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.calc-pkg__sub { color: var(--muted); font-size: 0.875rem; }
+.calc-pkg__for { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 0.9375rem; }
+.calc-pkg__count { color: var(--muted); font-size: 0.875rem; }
+.calc-pkgs + .calc { margin-top: 32px; }
+.calc__pkg { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+.calc__pkg span { padding: 2px 10px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text-2); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; }
+@media (max-width: 60rem) { .calc-pkgs { grid-template-columns: 1fr; } }

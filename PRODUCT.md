@@ -37,7 +37,7 @@ Interactive 3D built in-house from the client's real drawings and real products,
   - **Furniture showroom & room planner**: `public/demos/furniture/` (copy of github.com/proper-tech/furniture): walk-through showroom, each product in 3D with dimensions, AR on phones, room planner with fit/collision/door-clearance checks, cart to Messenger.
   - **360° virtual tour**: runs only on this Mac (`http://localhost:8930/tour.html`).
   - **Residential-complex digital twin**: separate Next.js app (~/Desktop/Sebotse), 3D floor picker, 2D/3D plans, window views, 360° tour of every apartment, compare two apartments; public at https://sebotse.vercel.app/; the developers tab and the footer open it in a new tab (2026-12-06, owner).
-- Pricing model: a setup fee plus a monthly service fee (confirmed 2026-12-05). Amounts are not published: "pricing on request".
+- Pricing model: a setup fee plus a monthly service fee (confirmed 2026-12-05). /pricing publishes the owner's estimates: the digital-twin calculator with Basic / Plus / Premium packages (2026-12-16, owner; prices, m² steps and packages in `app/pricing/estimate.ts`, checked by `estimate.check.mjs`) and the website and hosting lines; everything else is "ask for a price".
 - Stack: Next.js 16 App Router, plain CSS (no Tailwind), static/prerendered, no new dependencies without the owner's approval (approved 2026-12-06 for the two 3D animations: `three`, `@react-three/fiber`; and `@vercel/analytics` for cookieless visit counts).
 
 ## Brand Commitments

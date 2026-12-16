@@ -52,6 +52,9 @@ export default function Survey() {
   useEffect(() => {
     const need = new URLSearchParams(location.search).get("need");
     if (need && NEEDS.some(([id]) => id === need)) setValues(v => (v.needs.includes(need) ? v : { ...v, needs: [...v.needs, need] }));
+    // /pricing's "Get a quote for this" also sends its estimate as ?note=, written into the note for the visitor to check
+    const note = new URLSearchParams(location.search).get("note");
+    if (note) setValues(v => ({ ...v, business: v.business || "developer", note: note.slice(0, 1500) }));
   }, []);
 
   // counted once per sent survey (Vercel Web Analytics, no personal data: only that one was sent)
