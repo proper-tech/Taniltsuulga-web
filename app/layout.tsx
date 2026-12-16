@@ -43,12 +43,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // suppressHydrationWarning: the script below may change lang before React hydrates; that's intended
     <html lang={LANG} className={geist.variable} suppressHydrationWarning>
       <head>
-        {/* Runs before first paint, so a returning English visitor never sees a flash of Mongolian.
+        {/* Runs before first paint, so a returning English visitor never sees a flash of Mongolian, nor a light-theme
+            visitor a flash of dark (ThemeToggle.tsx).
             Second part: html.js-motion turns on the scroll reveals (Motion.tsx) unless the visitor asked for
             reduced motion. Failsafe: if Motion.tsx hasn't started within 4 s (script error, blocked JS), the class
             is dropped so nothing stays hidden. */}
         <script dangerouslySetInnerHTML={{ __html:
           `try{var l=localStorage.getItem("pt-lang");if(l==="en"||l==="mn")document.documentElement.lang=l}catch(e){}` +
+          `try{if(localStorage.getItem("pt-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}` +
           `var h=document.documentElement;if(!matchMedia("(prefers-reduced-motion: reduce)").matches){h.classList.add("js-motion");setTimeout(function(){if(!h.classList.contains("motion-ok"))h.classList.remove("js-motion")},4000)}` }} />
       </head>
       <body>

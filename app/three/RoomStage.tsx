@@ -17,14 +17,14 @@ export default function RoomStage() {
   const near = useInView(ref, "400px");
   const [mounted, setMounted] = useState(false); // once loaded it stays; it only draws when its progress changes
   useEffect(() => { if (near) setMounted(true); }, [near]);
-  // every screen builds the room with the scroll (2026-12-09, owner); "play" and its Replay pill are no longer used
-  const mode = env?.reduced ? "static" : "scroll";
+  // "scroll" (built step by step as the page scrolls) and "play" are no longer used
+  const mode = "static"; // the finished room, not built by the scroll (2026-12-14, owner: scroll animations were too annoying)
 
   return (
     <div ref={ref} className="stage3d stage3d--room" aria-hidden="true">
       {env?.webgl && mounted && (
         <CanvasBoundary fallback={null}>
-          {/* scrubbed by the scroll, on wide screens and phones alike */}
+          {/* the finished room; it can be dragged to look round it */}
           <RoomAssembly host={ref} small={env.small} mode={mode} run={0} onDone={() => {}} />
         </CanvasBoundary>
       )}

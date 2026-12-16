@@ -1,6 +1,7 @@
 // Pieces shared by the homepage and the legal pages (/privacy, /terms): contact details, logo, footer.
 import Link from "next/link";
 import LangToggle from "./LangToggle";
+import ThemeToggle from "./ThemeToggle";
 import MobileNav from "./MobileNav";
 import { T } from "./lang";
 
@@ -36,8 +37,10 @@ export function Mark() {
 
 export function Logo() {
   return (
-    // "/#top": a plain "/" link does not scroll when you are already on the homepage; "#top" always scrolls to the top
-    <Link className="logo" href="/#top" aria-label="Тусгал XP">
+    // The landing page (2026-12-15, owner). From another page it is an ordinary link home; on the homepage itself
+    // Intro.tsx takes the click: it jumps to the top behind the intro and replays it. (The old "/#top" did nothing
+    // on a second click, once the address already ended in #top.)
+    <Link className="logo" href="/" aria-label="Тусгал XP">
       <Mark />
 
       <span><T en="Tusgal XP" mn="Тусгал XP" /></span>
@@ -51,9 +54,10 @@ export function Logo() {
 // The old "Зар оруулах" (post a listing) button is gone: it linked to a localhost listing prototype that is not
 // part of the furniture / interiors / developers concept.
 // No "Contact" link: the button at the right goes to the same place (2026-12-05 cleanup).
+// Pricing and About are pages of their own since 2026-12-15 (Pricing took the place of the Packages link).
 const NAV: [string, string, string][] = [
   ["/#solutions", "Solutions", "Шийдлүүд"], ["/#how", "How it works", "Хэрхэн ажилладаг"],
-  ["/#packages", "Packages", "Багц"], ["/#faq", "Questions", "Асуулт"],
+  ["/pricing", "Pricing", "Үнэ"], ["/about", "About", "Бидний тухай"],
 ];
 export function SiteHeader() {
   const links = NAV.map(([href, en, mn]) => <a key={href} href={href}><T en={en} mn={mn} /></a>);
@@ -63,9 +67,9 @@ export function SiteHeader() {
         <Logo />
         <nav className="masthead__links" aria-label="Sections">{links}</nav>
         {/* the language switch is in reach from the first screen: here on wide screens, in the phone menu below */}
-        <div className="masthead__lang"><LangToggle /></div>
+        <div className="masthead__lang"><ThemeToggle /><LangToggle /></div>
         <a className="btn btn--primary btn--sm masthead__cta" href="/#contact"><T en="Get in touch" mn="Холбогдох" /></a>
-        <MobileNav>{links}<LangToggle /></MobileNav>
+        <MobileNav>{links}<div className="mnav__prefs"><LangToggle /><ThemeToggle /></div></MobileNav>
       </div>
     </header>
   );
@@ -77,6 +81,7 @@ const FOOT_DEMOS: [string, string, string][] = [
   ["/demos/furniture/index.html", "Furniture demo", "Тавилгын демо"],
   ["/demos/interior/index.html", "Interior demo", "Интерьерийн демо"],
   ["https://sebotse.vercel.app/", "Complex demo", "Цогцолборын демо"],
+  ["/demos/residence", "Luxury residence demo", "Тансаг орон сууцны демо"],
 ];
 export function Footer() {
   return (

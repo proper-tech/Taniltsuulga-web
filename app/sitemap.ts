@@ -17,6 +17,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       // image sitemap: lets the link-preview picture and the hero aerial show up in Google Images
       images: [`${SITE_URL}/opengraph-image.png`, `${SITE_URL}/img/complex-aerial.webp`],
     },
+    { url: `${SITE_URL}/about`, lastModified: "2026-12-15", changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/pricing`, lastModified: "2026-12-15", changeFrequency: "monthly", priority: 0.8 },
+    { url: `${SITE_URL}/demos/residence`, lastModified: "2026-12-16", changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/demos/furniture/index.html`, lastModified: "2026-12-08", changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/demos/interior/index.html`, lastModified: "2026-12-08", changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/privacy`, lastModified: "2026-12-08", changeFrequency: "yearly", priority: 0.2 },

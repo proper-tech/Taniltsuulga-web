@@ -1,23 +1,20 @@
 // Tusgal XP homepage (the studio was called ProperTech until 2026-12-08). Redesign 2026-12-07 (owner: "a hook like that site's black hole, and the things round it"):
 // the page is chapters. 1 the opening, a black full-screen stage where dust falls together into a building of
-// light and scrolling makes it solid (three/Opening); 2 one statement that lights up as it is read (Scrub);
-// 3 a light chapter for the three kinds of business, pinned on wide screens, with a live picture per solution
-// (Solutions; phones get the tabs, Showcase); 4 the room that builds itself beside the steps (three/RoomStage);
-// 5 packages and questions on paper; 6 the survey. Still a static server component; the client parts are those,
+// light and scrolling makes it solid (three/Opening); 3 a light chapter for the three kinds of business, pinned on wide screens, with a live picture per solution
+// (Showcase: one row per business); 4 the room that builds itself beside the steps (three/RoomStage);
+// 5 questions (the package cards were taken off on 2026-12-15: prices are on /pricing); 6 the survey. Still a static server component; the client parts are those,
 // the scroll behaviours (Motion: section spy, reveals, line-by-line headings, smooth wheel scrolling), the phone
 // menu and the EN/MN switch. The earlier dark product-site version (2026-12-05) is in git history.
 // Every capability named here is one a demo below really has; no clients are named and no prices or numbers
 // are given (PRODUCT.md, "Evidence on Hand").
-import { type Solution } from "./Showcase";
-import Solutions from "./Solutions";
-import Scrub from "./Scrub";
+import Showcase, { type Solution } from "./Showcase";
 import Reel from "./Reel";
 import Wordmark from "./Wordmark";
-import Depth from "./Depth";
 import Opening from "./three/Opening";
 import RoomStage from "./three/RoomStage";
 import Survey from "./Survey";
 import Motion from "./Motion";
+import Intro from "./Intro";
 import { T, TL } from "./lang";
 import { EMAIL, PHONES, INSTAGRAM, SiteHeader, Footer } from "./parts";
 
@@ -37,50 +34,16 @@ const COMPLEX = "https://sebotse.vercel.app/";
 
 type L = [string, string]; // [English, Mongolian]
 
-// The three solutions, one tab each. `does`: what the client's customers can do, each one taken from the demo
-// itself (furniture: its README "Юу хийдэг вэ"; interior: the decorator's panels and calculator; developers: the
-// complex site's README "What is where"). The 360° tour demo link was dropped (2026-12-05): it only ran on this Mac.
-// Pictures (2026-12-06, owner): photo-quality Blender renders, not UI captures: the furniture demo's showroom,
-// the interior demo's sage-wall evening render, and the complex aerial from ~/Desktop/Sebotse/public/media/renders.
+// The three solutions, one row each (Showcase.tsx). Pictures (2026-12-06, owner): photo-quality Blender renders,
+// not UI captures: the complex aerial from ~/Desktop/Sebotse/public/media/renders, the furniture demo's
+// showroom, and the interior demo's before/after slider.
 const SOLUTIONS: Solution[] = [
-  { id: "furniture", tab: ["Furniture stores", "Тавилгын дэлгүүр"],
-    head: ["A showroom your customers can explore from anywhere.", "Хаанаас ч үзэх боломжтой виртуал шоурум."],
-    lead: ["Showcase your products in true-to-scale 3D, so customers can explore and plan their own spaces.",
-           "Бүтээгдэхүүнээ бодит хэмжээгээр нь 3D орчинд танилцуулж, хэрэглэгчдэд орон зайгаа төлөвлөх боломж олгоно."],
-    img: "/demos/furniture/img/hero.webp", imgW: 1920, imgH: 1080,
-    does: [
-      ["Explore an interactive 3D showroom", "Интерактив 3D шоурумаар аялах"],
-      ["Explore products in 3D with accurate dimensions", "Бүтээгдэхүүн бүрийг 3D дүрслэл, бодит хэмжээтэй нь үзэх"],
-      ["Preview furniture in their own room using mobile AR", "AR технологиор тавилгыг өөрийн өрөөнд байрлуулж харах"],
-      ["Enter room dimensions, arrange furniture and check fit and door clearance", "Өрөөний хэмжээг оруулан тавилга байрлуулж, багтаамж болон хаалга нээх зайг шалгах"],
-      ["Send orders directly to your Messenger", "Захиалгаа Messenger-ээр шууд илгээх"],
-    ],
-    demo: { href: FURNITURE, label: ["Explore furniture demo", "Тавилгын демо үзэх"] } },
-  { id: "interiors", tab: ["Interior materials", "Интерьерийн материал"],
-    head: ["See how every finish transforms a space.", "Материалын сонголт орон зайг хэрхэн өөрчлөхийг бодитоор мэдрүүлнэ."],
-    lead: ["Showcase wall panels and flooring in a realistic 3D room with cost estimates based on customer dimensions.",
-           "Ханын хавтан, шалны материалыг бодит мэт 3D орчинд харуулж, хэрэглэгчийн талбайн хэмжээнд тохируулан үнийг тооцно."],
-    img: "/demos/interior/ren/sage_oakf_eve.webp", imgW: 1920, imgH: 1080, compare: true,
-    does: [
-      ["Change wall panels, flooring and lighting in real time", "Ханын хавтан, шал, гэрэлтүүлгийг өөрчилж үр дүнг харах"],
-      ["Compare the same materials in daylight and evening lighting", "Материалыг өдрийн болон оройн гэрэлтүүлэгт харьцуулах"],
-      ["Explore photorealistic renders of each combination", "Хослол бүрийг бодит мэт дүрслэлээр үзэх"],
-      ["Enter wall and floor dimensions to estimate quantities and costs", "Хана, шалны хэмжээнд үндэслэн материалын хэрэгцээ, үнийг тооцох"],
-    ],
-    demo: { href: INTERIOR, label: ["Explore interior demo", "Интерьерийн демо үзэх"] } },
-  { id: "developers", tab: ["Property developers", "Барилгын компани"],
-    head: ["Experience future developments before they are built.", "Ирээдүйн бүтээн байгуулалтыг өнөөдөр мэдрүүлнэ."],
-    lead: ["We create a digital representation of every floor, apartment and room from architectural plans, allowing buyers to explore the development before completion.",
-           "Архитектурын зураг төсөлд үндэслэн давхар, орон сууц, өрөө бүрийг дижитал орчинд бүтээж, барилга ашиглалтад орохоос өмнө танилцах боломж олгоно."],
-    img: "/img/complex-aerial.webp", imgW: 1920, imgH: 1080,
-    does: [
-      ["Select floors directly on the 3D building model", "Барилгын 3D загвараас давхар сонгох"],
-      ["Explore 2D and 3D apartment layouts", "Орон сууц бүрийн 2D болон 3D төлөвлөлтийг үзэх"],
-      ["Preview the actual views from each window", "Цонхоор харагдах бодит орчны үзэмжтэй танилцах"],
-      ["Explore each apartment through a 360° virtual tour", "Орон сууц бүрээр 360° виртуал аялал хийх"],
-      ["Compare two apartments side by side", "Хоёр орон сууцны төлөвлөлтийг зэрэгцүүлэн харьцуулах"],
-    ],
-    demo: { href: COMPLEX, label: ["Explore development demo", "Барилгын төслийн демо үзэх"] } },
+  // the unit picker first: a card like the others that opens the Residence 18 demo (2026-12-16, owner); its picture
+  // is the demo's tower alone (public/img/residence/card.webp)
+  { id: "units", name: ["Unit picker", "Орон сууц сонгогч"], href: "/demos/residence", img: "/img/residence/card.webp", imgW: 1920, imgH: 1080 },
+  { id: "developers", name: ["Property developers", "Барилгын компани"], href: COMPLEX, img: "/img/complex-aerial.webp", imgW: 1920, imgH: 1080 },
+  { id: "furniture", name: ["Furniture stores", "Тавилгын дэлгүүр"], href: FURNITURE, img: "/demos/furniture/img/hero.webp", imgW: 1920, imgH: 1080 },
+  { id: "interiors", name: ["Interior materials", "Интерьерийн материал"], href: INTERIOR, img: "/demos/interior/ren/sage_oakf_eve.webp", imgW: 1920, imgH: 1080, compare: true },
 ];
 
 // The moving line between the solutions and the steps: short names for things the demos above really do.
@@ -104,23 +67,6 @@ const STEPS: { head: L; body: L }[] = [
            "Вэбсайтыг ашиглалтад оруулж, сарын үйлчилгээний төлбөрөөр хэвийн ажиллагаа болон техникийн үйлчилгээг хариуцна."] },
 ];
 
-// One package per audience. Each card says what its setup builds; the fee model is stated once above them.
-// `need` is the survey option the card's button ticks (/?need=<id>#contact, read by Survey.tsx).
-const PACKAGES: { name: L; for: L; setup: L[]; need: string }[] = [
-  { name: ["3D showroom", "3D шоурум"], for: ["For furniture retailers", "Тавилгын худалдаа эрхлэгчдэд"], need: "showroom",
-    setup: [["True-to-scale 3D models of your products", "Бүтээгдэхүүний бодит хэмжээст 3D загвар"],
-            ["Interactive showroom with room planning and AR", "Өрөө төлөвлөлт, AR технологи бүхий интерактив шоурум"],
-            ["Direct order inquiries via Messenger", "Messenger-ээр шууд захиалга хүлээн авах"]] },
-  { name: ["Interior visualizer", "Интерьер дүрслэлийн систем"], for: ["For interior material retailers", "Интерьерийн материал борлуулагчдад"], need: "decorator",
-    setup: [["Realistic 3D textures of your wall and floor materials", "Хана, шалны материалын бодит мэт 3D дүрслэл"],
-            ["Daylight and evening renders of each material combination", "Материалын хослол бүрийн өдөр, оройн гэрэлтүүлэгтэй дүрслэл"],
-            ["Cost calculator based on your prices and package sizes", "Таны үнэ, савлагааны хэмжээнд тохируулсан тооцоолуур"]] },
-  { name: ["Digital twin", "Дижитал ихэр"], for: ["For property developers", "Барилгын компаниудад"], need: "twin",
-    setup: [["A 3D model based on architectural plans", "Архитектурын зураг төсөлд үндэслэсэн барилгын 3D загвар"],
-            ["Interactive floor selection, 2D and 3D layouts, and window views", "Интерактив давхар сонголт, 2D ба 3D төлөвлөлт, цонхны үзэмж"],
-            ["360° virtual tours for each apartment layout", "Орон сууцны төлөвлөлт бүрийн 360° виртуал аялал"]] },
-];
-
 // FAQ: only confirmed facts (PRODUCT.md). No timelines or prices: none are confirmed.
 const FAQ: { q: L; a: L }[] = [
   { q: ["What information is needed to get started?", "Төсөл эхлүүлэхэд ямар мэдээлэл шаардлагатай вэ?"],
@@ -140,17 +86,18 @@ const FAQ: { q: L; a: L }[] = [
 export default function Home() {
   return (
     <>
+      <Intro />
       <SiteHeader />
 
       <main>
         {/* 1 · The opening: a black full-screen stage where dust in the dark falls together into the building,
-            drawn in light; scrolling makes it solid and brings the camera in (three/Opening). */}
+            drawn in points of light (three/Opening). */}
         <section className="opening">
           <div className="opening__track">
             <div className="opening__stage">
               <Opening />
               <div className="opening__head">
-                <h1 data-lines><TL en="From imagination to real experience." mn="Төсөөллөөс бодит мэдрэмж рүү." /></h1>
+                <h1><TL en="From imagination to real experience." mn="Төсөөллөөс бодит мэдрэмж рүү." /></h1>
                 <div className="opening__sub">
                   <p>
                     <T en="Interactive 3D websites that bring products, interiors and future developments to life."
@@ -162,43 +109,25 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              {/* three lines, one at a time, while the building becomes solid */}
-              <p className="opening__line" data-l={1}><T en="Every vision begins with a drawing." mn="Бүтээн байгуулалт бүр зураг төслөөс эхэлнэ." /></p>
-              <p className="opening__line" data-l={2}><T en="We bring every detail to life in 3D." mn="Бид деталь бүрийг 3D технологиор амилуулна." /></p>
-              <p className="opening__line" data-l={3}><T en="Your buyers can step inside before construction is complete." mn="Худалдан авагчид барилга бэлэн болохоос өмнө дотор нь орж үзэх боломжтой." /></p>
             </div>
           </div>
         </section>
 
-        {/* 2 · What we do, in one statement that lights up as it is read. Every clause is from "what do you need
-            from us" (FAQ): drawings, dimensions, samples; modelled in-house. */}
-        <section className="statement">
-          <div className="container">
-            <p className="eyebrow"><T en="What we create" mn="Бидний шийдэл" /></p>
-            <Scrub   en="We bring *buildings* [[/img/complex-aerial.webp]] to life from architectural plans, recreate *furniture* [[/img/inline/bed.webp]] at its true dimensions, and visualize *materials* [[/img/inline/materials.webp]] from actual samples. Every detail is crafted by our team to create a lifelike digital experience."
-                      mn="Бид *барилгыг* [[/img/complex-aerial.webp]] зураг төсөлд нь үндэслэн, *тавилгыг* [[/img/inline/bed.webp]] бодит хэмжээ, хийцээр нь, *материалыг* [[/img/inline/materials.webp]] өнгө, бүтэц, гадаргуугийн онцлогийг нь хадгалан 3D орчинд бүтээдэг. Ингэснээр хэрэглэгчид бүтээгдэхүүн, орон зайг бодитоор мэдрэх боломжтой."
-                      />
-          </div>
-        </section>
-
-        {/* the demos' renders hang in depth around one sentence and come toward the reader as the page scrolls */}
-        <Depth />
-
-        {/* 3 · The three kinds of business: a graphite chapter, pinned on wide screens (Solutions) */}
+        {/* 3 · The three kinds of business: a graphite chapter, one row per business, name and demo (Showcase) */}
         <section className="solutions chapter" id="solutions">
           {/* a graphite chapter with a slow aurora and a glow that follows the mouse (globals.css "chapter", Motion.tsx 3b) */}
           <div className="chapter__fx" aria-hidden="true">
             <div className="chapter__sky"><i className="chapter__aurora" /><i className="chapter__glow" /></div>
           </div>
           <div className="container">
-            <h2 className="section-head" data-lines><TL en="3D solutions tailored to your business" mn="Таны бизнест тохирсон 3D шийдэл" /></h2>
-            <Solutions items={SOLUTIONS} />
+            <h2 className="section-head"><TL en="3D solutions tailored to your business" mn="Таны бизнест тохирсон 3D шийдэл" /></h2>
+            <Showcase items={SOLUTIONS} />
           </div>
         </section>
 
         {/* the demos' renders on a slowly turning drum; a card on the near side opens its demo (Reel) */}
         <section className="reel">
-          <div className="container reel__head" data-reveal>
+          <div className="container reel__head">
             <h2><T en="Explore our live interactive solutions" mn="Бидний бүтээсэн интерактив шийдлүүд" /></h2>
             <p><T en="Explore each demo directly in your browser, with no installation required." mn="Нэмэлт программ суулгахгүйгээр демо бүрийг шууд туршиж үзээрэй." /></p>
           </div>
@@ -216,10 +145,10 @@ export default function Home() {
 
         <section className="how" id="how">
           <div className="container">
-            <h2 className="section-head" data-lines><TL en="From concept to interactive experience" mn="Санаанаас интерактив шийдэл хүртэл" /></h2>
-            {/* wide screens: the room stays in view beside the steps and builds as they scroll past */}
+            <h2 className="section-head"><TL en="From concept to interactive experience" mn="Санаанаас интерактив шийдэл хүртэл" /></h2>
+            {/* the finished room beside the steps (it can be dragged to look round it) */}
             <div className="how__grid">
-              <div className="how__stage" data-reveal><RoomStage /></div>
+              <div className="how__stage"><RoomStage /></div>
               <ol className="steps">
                 {STEPS.map((st, i) => (
                   <li key={st.head[0]} className="step">
@@ -234,39 +163,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="packages chapter" id="packages">
-          <div className="chapter__fx" aria-hidden="true">
-            <div className="chapter__sky"><i className="chapter__aurora" /><i className="chapter__glow" /></div>
-          </div>
-          <div className="container">
-            <div className="packages__head" data-reveal>
-              <h2 className="section-head" data-lines><TL en="Service packages and pricing" mn="Үйлчилгээний багц ба үнэ" /></h2>
-              <p className="packages__model">
-                <T en="Each package includes a one-time development fee and a monthly fee for hosting and ongoing maintenance. Pricing is tailored to the scope and requirements of your project."
-                   mn="Үйлчилгээний багц бүр нэг удаагийн хөгжүүлэлтийн төлбөр болон вэбсайтын хэвийн ажиллагаа, техникийн үйлчилгээний сарын төлбөрөөс бүрдэнэ. Үнийн саналыг төслийн цар хүрээ, шаардлагад тохируулан боловсруулна." />
-             </p>
-           </div>
-            <div className="plans">
-              {PACKAGES.map(p => (
-                <article key={p.name[0]} className="plan" data-reveal>
-                  <h3><T en={p.name[0]} mn={p.name[1]} /></h3>
-                  <p className="plan__for"><T en={p.for[0]} mn={p.for[1]} /></p>
-                  <p className="plan__label"><T en="What’s included" mn="Багцад багтах үйлчилгээ" /></p>
-                  <ul className="checks" data-stagger>{p.setup.map(([en, mn]) => <li key={en}><T en={en} mn={mn} /></li>)}</ul>
-                  <a className="btn plan__cta" href={`/?need=${p.need}#contact`}><T en="Get a quote" mn="Үнийн санал авах" /></a>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="faq chapter" id="faq">
           <div className="chapter__fx" aria-hidden="true">
             <div className="chapter__sky"><i className="chapter__aurora" /><i className="chapter__glow" /></div>
           </div>
           <div className="container faq__grid">
-            <h2 className="section-head" data-lines><TL en="Frequently asked questions" mn="Түгээмэл асуултууд" /></h2>
-            <div className="faq__list" data-reveal data-stagger>
+            <h2 className="section-head"><TL en="Frequently asked questions" mn="Түгээмэл асуултууд" /></h2>
+            <div className="faq__list">
               {FAQ.map(f => (
                 <details key={f.q[0]} className="qa">
                   <summary><T en={f.q[0]} mn={f.q[1]} /></summary>
@@ -280,20 +183,20 @@ export default function Home() {
         {/* the survey replaces the old contact block: what they need, then how to reach them */}
         <section className="contact" id="contact">
           <div className="container contact__grid">
-            <div className="contact__side" data-reveal>
-              <h2 data-lines><TL en="Let’s bring your project to life" mn="Төслөө хамтдаа бодит болгоё" /></h2>
+            <div className="contact__side">
+              <h2><TL en="Let’s bring your project to life" mn="Төслөө хамтдаа бодит болгоё" /></h2>
               <p className="contact__lead">
                 <T en="Tell us a little about your project and our team will call you to discuss your needs. You can also reach us directly by phone or message."
                    mn="Төслийнхөө талаар товч мэдээлэл үлдээгээрэй. Манай баг тантай холбогдож, хэрэгцээнд тань тохирсон шийдлийг ярилцах болно. Мөн утас болон зурвасаар шууд холбогдох боломжтой." />
               </p>
-              <dl className="lines" data-stagger>
+              <dl className="lines">
                 <div><dt><T en="Phone" mn="Утас" /></dt>
                   <dd>{PHONES.map(p => <a key={p} href={`tel:+976${p.replaceAll(" ", "")}`}>+976 {p}</a>)}</dd></div>
                 <div><dt><T en="Email" mn="Имэйл" /></dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
                 <div><dt>Instagram</dt><dd><a href={`https://www.instagram.com/${INSTAGRAM}/`} target="_blank" rel="noopener">@{INSTAGRAM}</a></dd></div>
               </dl>
             </div>
-            <div className="contact__form" data-reveal><Survey /></div>
+            <div className="contact__form"><Survey /></div>
           </div>
         </section>
       </main>

@@ -14,6 +14,9 @@ function sync() {
 }
 
 function pick(l: string) {
+  // the homepage's intro (Intro.tsx) replays on a switch: it goes black first, so the swap happens behind it.
+  // Dispatched before the change, in the same task, so no frame shows the page mid-switch. Other pages ignore it.
+  dispatchEvent(new Event("tusgal:intro"));
   document.documentElement.lang = l;
   try { localStorage.setItem("pt-lang", l); } catch {} // private mode / blocked storage: still switches
   sync();

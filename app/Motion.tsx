@@ -3,22 +3,14 @@
 // after hydration. Three things:
 //  1. Where am I: the header link of the section crossing the middle of the screen gets aria-current (always on,
 //     it is information, not motion).
-//  2. Scroll reveals: elements marked data-reveal fade up as they enter; ones entering together follow each other
-//     130ms apart. The hidden state only exists under html.js-motion, which the pre-paint script in layout.tsx adds
-//     unless the visitor asked for reduced motion, so content is visible by default. Once an element has arrived
-//     its data-reveal is removed, so the reveal's transition and transform never fight its own hover styles.
-//  2b. Lines: headings marked data-lines (their words come from lang.tsx's TL) rise line by line as they enter.
-//      Which line a word is on is measured here, when the heading arrives, so it is right at any width.
-//  2c. Smooth scrolling: on mouse devices the wheel is smoothed (Lenis, loaded on its own so it never delays the
-//      page), which is what lets the pinned chapters glide. Touch screens keep their own native scrolling.
+//  2. (2026-12-14, owner: scroll animations were too annoying.) The scroll reveals, the line-by-line headings,
+//     the staggered lists and the smoothed wheel scrolling (Lenis) are gone: content is simply there and the page
+//     scrolls natively. They are in git history before this date.
 //  2d. Pull: a primary button leans a few pixels toward the mouse while it is near (--bx/--by). Mouse only.
 //  2e. Rolling labels: the header links and the buttons have their letters split into spans; on hover each letter
 //      rolls up and the same letter rolls in from below, one after another (the move on crz.studio's buttons).
 //      Mouse only, and only where the letters are plain text.
-//  2g. Staggered lists: items of a list marked data-stagger arrive one after another as it enters.
 //  2f. The header slides away while the page is scrolled down and comes back as soon as it is scrolled up.
-//  3. Card sheen: a package card knows where the mouse is over it (--mx/--my, used by .plan::before) and leans a
-//     few degrees toward it (--rx/--ry). Mouse only.
 //  4. Counting: opening a demo is reported to Vercel Web Analytics as a "demo_open" event (no cookies, no personal
 //     data; see the privacy page). The survey reports its own "survey_sent" (Survey.tsx).
 import { useEffect } from "react";
@@ -28,6 +20,8 @@ export default function Motion() {
   useEffect(() => {
     const html = document.documentElement;
     const cleanups: (() => void)[] = [];
+
+    if (html.classList.contains("js-motion")) html.classList.add("motion-ok"); // tells the failsafe in layout.tsx we're running
 
     // 1 · current section in the header
     const links = [...document.querySelectorAll<HTMLAnchorElement>(".masthead__links a, .mnav .sheet a")];
@@ -47,56 +41,6 @@ export default function Motion() {
       const top = () => { if (scrollY < 200) links.forEach(a => a.removeAttribute("aria-current")); };
       addEventListener("scroll", top, { passive: true });
       cleanups.push(() => { spy.disconnect(); removeEventListener("scroll", top); });
-    }
-
-    // 2 · scroll reveals
-    if (html.classList.contains("js-motion")) { // absent under reduced motion, or if the failsafe already gave up
-      html.classList.add("motion-ok");          // tells the failsafe in layout.tsx we're running
-      const timers: number[] = [];
-      const io = new IntersectionObserver(entries => {
-        let i = 0;
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const el = e.target as HTMLElement, delay = i++ * 130;
-          el.style.transitionDelay = `${delay}ms`;
-          el.classList.add("is-in");
-          io.unobserve(el);
-          timers.push(window.setTimeout(() => {
-            el.removeAttribute("data-reveal"); el.classList.remove("is-in"); el.style.transitionDelay = "";
-          }, 1100 + delay));
-        }
-      }, { rootMargin: "0px 0px -8% 0px" });
-      document.querySelectorAll("[data-reveal]").forEach(el => io.observe(el));
-      cleanups.push(() => { io.disconnect(); timers.forEach(clearTimeout); });
-    }
-
-    // 2b · headings rise line by line
-    if (html.classList.contains("js-motion")) {
-      const io = new IntersectionObserver(entries => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const el = e.target as HTMLElement;
-          let line = -1, top = -1;
-          for (const w of el.querySelectorAll<HTMLElement>(".w")) {
-            if (!w.offsetParent) continue; // the other language
-            if (w.offsetTop !== top) { top = w.offsetTop; line++; }
-            w.style.setProperty("--l", String(line));
-          }
-          el.classList.add("is-in");
-          io.unobserve(el);
-        }
-      }, { rootMargin: "0px 0px -8% 0px" });
-      document.querySelectorAll("[data-lines]").forEach(el => io.observe(el));
-      cleanups.push(() => io.disconnect());
-    }
-
-    // 2c · smooth wheel scrolling on mouse devices
-    if (html.classList.contains("js-motion") && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      let lenis: { destroy(): void } | undefined, gone = false;
-      import("lenis").then(({ default: Lenis }) => {
-        if (!gone) lenis = new Lenis({ autoRaf: true, anchors: true, lerp: 0.11 });
-      }).catch(() => {}); // the page scrolls natively without it
-      cleanups.push(() => { gone = true; lenis?.destroy(); });
     }
 
     // 2d · primary buttons lean toward the mouse
@@ -137,23 +81,6 @@ export default function Motion() {
       document.querySelectorAll<HTMLElement>(".masthead__links a, .btn").forEach(el => {
         if (!el.querySelector("svg, img")) split(el);
       });
-    }
-
-    // 2g · lists marked data-stagger: their items arrive one after another (70ms apart) as the list enters; a
-    //      package card's ticks draw themselves in. The class stays on, and the animations fill backwards only,
-    //      so the resting state is the plain list (globals.css, "staggered lists").
-    if (html.classList.contains("js-motion")) {
-      const io = new IntersectionObserver(entries => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          const el = e.target as HTMLElement;
-          [...el.children].forEach((c, i) => (c as HTMLElement).style.setProperty("--i", String(i)));
-          el.classList.add("is-on");
-          io.unobserve(el);
-        }
-      }, { rootMargin: "0px 0px -8% 0px" });
-      document.querySelectorAll("[data-stagger]").forEach(el => io.observe(el));
-      cleanups.push(() => io.disconnect());
     }
 
     // 2f · the header steps aside on the way down
@@ -203,22 +130,6 @@ export default function Motion() {
         addEventListener("scroll", scrolled, { passive: true });
         cleanups.push(() => { sec.removeEventListener("pointermove", move); sec.removeEventListener("pointerleave", leave); removeEventListener("scroll", scrolled); cancelAnimationFrame(raf); });
       }
-    }
-
-    // 3 · card sheen follows the mouse
-    if (matchMedia("(hover: hover)").matches) {
-      const move = (e: PointerEvent) => {
-        const card = (e.target as HTMLElement).closest?.<HTMLElement>(".plan");
-        if (!card) return;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--my", `${e.clientY - r.top}px`);
-        // ...and the card leans a few degrees toward it (globals.css uses --rx/--ry while it is hovered)
-        card.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width) - 0.5) * 7}deg`);
-        card.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 6}deg`);
-      };
-      document.addEventListener("pointermove", move, { passive: true });
-      cleanups.push(() => document.removeEventListener("pointermove", move));
     }
 
     // 4 · demo opens
