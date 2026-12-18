@@ -2,8 +2,8 @@
 // features into a continuous row, keep only the feature name, layout left, right, left"; replaces the tabs).
 // Each row is the name and a large picture of that demo, the name on the left, then the right, then the left.
 // Both the name and the picture open the demo in a new tab. The interior row shows the before/after slider
-// (Compare.tsx) instead of a still, with its demo link as a pill in the corner so dragging the slider and
-// opening the demo never get in each other's way. The unit picker row (first) is a picture card like the others; it
+// (Compare.tsx) instead of a still, with its demo link as a button under it, off the picture, so dragging
+// the slider and opening the demo never get in each other's way. The unit picker row (first) is a picture card like the others; it
 // opens the Residence 18 demo (2026-12-16, owner). The leads and checklists that the tabs carried are in git
 // history before this date.
 import { T } from "./lang";
@@ -26,7 +26,8 @@ export default function Showcase({ items }: { items: Solution[] }) {
           <div className="sol__media">
             {s.compare ? <>
               <Compare />
-              <a className="sol__open" href={s.href} target="_blank" rel="noopener" tabIndex={-1} aria-hidden="true">
+              {/* below the slider, not on it: on the picture every click belongs to the drag (2026-12-18, owner) */}
+              <a className="btn btn--primary sol__open" href={s.href} target="_blank" rel="noopener">
                 <T en="Open the demo" mn="Демо нээх" /><Arrow />
               </a>
             </> : (
