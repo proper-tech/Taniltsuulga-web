@@ -23,10 +23,11 @@ h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:500;line-height:1.
 button{font:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 
-/* тайз */
-#film{position:relative;height:640vh;background:#0e0d0c;color:#eee7dc}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* тайз: one screen, no scroll film */
+#film{position:relative;background:#0e0d0c;color:#eee7dc}
+.stage{position:relative;height:100vh;height:100svh;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#gl:active{cursor:grabbing}
 .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 58%,rgba(0,0,0,.45))}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 54%,rgba(10,9,8,.6)),linear-gradient(75deg,rgba(10,9,8,.5),transparent 48%)}
 .top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,16px);z-index:3;background:linear-gradient(rgba(10,9,8,.5),transparent)}
@@ -34,37 +35,41 @@ button{font:inherit;cursor:pointer}
 .logo i{font-style:normal;color:#b9c8a6}
 .top nav{display:flex;gap:18px;font-size:14px;color:#cfc6b8}
 .top nav a{color:inherit;text-decoration:none}
-.cap{position:absolute;left:max(5vw,16px);bottom:clamp(64px,12vh,120px);max-width:min(560px,88vw);opacity:0;transform:translateY(26px);transition:opacity .5s ease,transform .9s cubic-bezier(.2,.7,.2,1);pointer-events:none;z-index:2;text-shadow:0 1px 18px rgba(0,0,0,.45)}
-.cap.past{transform:translateY(-26px)}
-.cap.on{opacity:1;transform:none;transition-duration:.8s,1s}
-.cap>*{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
-.cap.on>*{opacity:1;transform:none;transition-duration:.8s,1s}
-.cap.on>:nth-child(2){transition-delay:.09s}
-.cap.on>:nth-child(3){transition-delay:.2s}
-.cap small{display:block;color:#b9c8a6;font-size:14px;margin-bottom:10px}
-.cap h1,.cap h2{font-size:clamp(30px,4.6vw,52px)}
-.cap p{color:#e2d9cc;font-size:17px;max-width:46ch;margin:14px 0 0}
-.bar{position:absolute;left:0;bottom:0;height:3px;background:#b9c8a6;width:100%;transform:scaleX(0);transform-origin:0 50%;z-index:3}
-.hint{position:absolute;right:max(5vw,16px);bottom:28px;font-size:13px;color:#a59d90;z-index:3;transition:opacity .4s}
+/* intro: the title shows while the camera glides in (about 1.6 s), then the dashboard slides in */
+.intro{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 6vw;pointer-events:none;z-index:2;text-shadow:0 1px 18px rgba(0,0,0,.5);opacity:0}
+.intro small{display:block;color:#b9c8a6;font-size:14px;margin-bottom:12px}
+.intro h1{font-size:clamp(30px,4.6vw,54px);max-width:18ch;margin:0 auto}
+.ready .intro{animation:intro 1.7s ease both}
+@keyframes intro{0%{opacity:0;transform:translateY(14px)}22%,62%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
 .loading{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;color:#a59d90;font-size:14px;z-index:4;background:#0e0d0c;transition:opacity .8s}
 .loading.off{opacity:0;pointer-events:none}
 .loading .meter{width:min(240px,60vw);height:2px;background:#2e2b27;border-radius:2px;overflow:hidden}
 .loading .meter i{display:block;height:100%;width:0;background:#b9c8a6;transition:width .3s}
 
 /* сонгогч */
-.cfg{position:absolute;left:max(4vw,16px);top:50%;transform:translate(-24px,-50%);width:min(340px,92vw);background:rgba(18,17,16,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;z-index:3}
-.cfg.on{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
+/* dashboard: a full-height glass panel on the left; the room is drawn shifted right so nothing hides behind it */
+.cfg{position:absolute;left:16px;top:68px;bottom:16px;width:min(380px,92vw);display:flex;flex-direction:column;background:rgba(18,17,16,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);border-radius:18px;opacity:0;transform:translateX(-24px);pointer-events:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.7,.2,1);z-index:3}
+.ready .cfg{opacity:1;transform:none;pointer-events:auto;transition-delay:1.2s}
+.cfg .head{padding:20px 22px 6px}
 .cfg h3{font-size:20px;margin-bottom:4px}
-.cfg>p{color:#a59d90;font-size:14px;margin:0 0 14px}
-.grp{margin-top:14px}
-.grp b{display:block;font-size:13px;font-weight:500;color:#cfc6b8;margin-bottom:8px}
-.sw{display:flex;flex-wrap:wrap;gap:8px}
-.sw button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#eee7dc;font-size:14px}
-.sw button span{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);background-size:cover;background-position:center}
+.cfg .head p{color:#a59d90;font-size:14px;margin:0}
+.cfg .body{flex:1;overflow-y:auto;padding:0 22px 8px;scrollbar-width:thin;scrollbar-color:#3a3631 transparent}
+.grp{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.grp:last-child{border-bottom:0}
+.grp b{display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:#cfc6b8;margin-bottom:9px}
+.grp b em{font-style:normal;color:#8d867a;font-weight:400}
+.sw{display:flex;flex-wrap:wrap;gap:7px}
+.sw button{display:flex;align-items:center;gap:8px;min-height:40px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);color:#eee7dc;font-size:13.5px}
+.sw button span{width:28px;height:28px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);background-size:cover;background-position:center}
 .sw button[aria-pressed=true]{border-color:#b9c8a6;background:rgba(185,200,166,.14)}
-.sum{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:14px;color:#cfc6b8;display:flex;justify-content:space-between;gap:10px}
-.sum strong{color:#eee7dc;white-space:nowrap}
-.sum a{color:#b9c8a6}
+.sw.views button{padding:5px 14px}
+.sum{padding:14px 22px 18px;border-top:1px solid rgba(255,255,255,.1);display:grid;gap:10px}
+.sum .tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:#a59d90}
+.sum .tot strong{font-family:Unbounded;font-weight:500;font-size:22px;color:#eee7dc;white-space:nowrap}
+.sum .acts{display:flex;gap:8px}
+.sum .acts>*{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none}
+.sum .copy{border:1px solid rgba(255,255,255,.16);background:transparent;color:#eee7dc}
+.sum .calcl{background:#b9c8a6;color:#16150f}
 
 /* давхарга */
 .two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
@@ -100,14 +105,14 @@ footer h2{font-size:clamp(26px,3.4vw,40px);max-width:20ch}
 @media(max-width:820px){
  .two,.calc{grid-template-columns:minmax(0,1fr)}
  .top nav{display:none}
- .cfg{top:auto;bottom:14px;left:50%;transform:translate(-50%,24px);padding:16px}
- .cfg.on{transform:translate(-50%,0)}
- .cfg>p,.cfg .sum{display:none}
- .cap{bottom:auto;top:84px}
- .shade{background:linear-gradient(rgba(10,9,8,.66),transparent 55%)}
+ /* phone: the dashboard is a bottom sheet over the lower half, the room stays visible above it */
+ .cfg{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:52svh;transform:translateY(24px)}
+ .cfg .head{padding:14px 16px 2px}.cfg .head p{display:none}
+ .cfg .body{padding:0 16px 6px}.sum{padding:10px 16px 12px}
+ .shade{background:linear-gradient(rgba(10,9,8,.66),transparent 40%)}
  .layers{height:340px}
 }
-@media(prefers-reduced-motion:reduce){.cap,.cap>*,.cfg,.ly,.ly text{transition:none}}
+@media(prefers-reduced-motion:reduce){.cfg,.ly,.ly text{transition:none}.ready .intro{animation:none}.ready .cfg{transition-delay:0s}}
 </style>
 </head>
 <body>
@@ -117,20 +122,23 @@ footer h2{font-size:clamp(26px,3.4vw,40px);max-width:20ch}
   <canvas id="gl" aria-label="Зэгсэн хавтантай өрөөний 3D дүрслэл"></canvas>
   <div class="vig"></div><div class="shade"></div>
   <div class="top"><div class="logo">Ширхэг<i>.</i></div><nav><a href="#layers">Шал</a><a href="#calc">Тооцоолуур</a></nav></div>
-  <div class="cap" data-a="0" data-b=".16"><small>Ширхэг · материалын шоурүм</small><h1>Материал зурагт биш, гэрэлд харагддаг.</h1><p>Доош гүйлгээд өрөөгөөр алхаарай.</p></div>
-  <div class="cap" data-a=".2" data-b=".4"><small>Зэгсэн хана хавтан</small><h2>Ширхэг бүр өөрийн сүүдэртэй.</h2><p>Хажуугаас тусах гэрэл гадаргууг амьд болгоно. Каталогийн зураг үүнийг хэзээ ч харуулж чадахгүй.</p></div>
-  <div class="cap" data-a=".44" data-b=".62"><small>Өглөөнөөс орой хүртэл</small><h2>Нэг хана, хоёр өөр уур амьсгал.</h2><p>Нар жаргахад мод дулаан өнгөтэй болж, унжлагат гэрэл асна.</p></div>
-  <div class="cap" data-a=".66" data-b=".82"><small>Модон шал</small><h2>Хөл доорх дулаан.</h2><p>Банз бүрийн өнгө, ширхэг ялгаатай. Яг л жинхэнэ мод шиг.</p></div>
-  <div class="cfg" id="cfg" aria-label="Материал сонгогч">
-   <h3>Өөрөө сонго</h3>
-   <p>Хана, шал, гэрлээ сольж үзээрэй.</p>
-   <div class="grp"><b>Зэгсэн хавтан</b><div class="sw" id="swWall"></div></div>
-   <div class="grp"><b>Шал</b><div class="sw" id="swFloor"></div></div>
-   <div class="grp"><b>Гэрэл</b><div class="sw" id="swLight"></div></div>
-   <div class="sum"><span id="sumTxt"></span><a href="#calc">Тооцох →</a></div>
-  </div>
-  <div class="hint" id="hint">Доош гүйлгэ ↓</div>
-  <div class="bar" id="bar"></div>
+  <div class="intro"><small>Ширхэг · материалын шоурүм</small><h1>Материал зурагт биш, гэрэлд харагддаг.</h1></div>
+  <aside class="cfg" id="cfg" aria-label="Материал сонгогч">
+   <div class="head"><h3>Өөрөө сонго</h3><p>Хана, цаас, шал, тавилга, гэрлээ сольж үзээрэй. Өрөөг чирж эргүүлнэ.</p></div>
+   <div class="body">
+    <div class="grp"><b>Харах өнцөг</b><div class="sw views" id="swView"></div></div>
+    <div class="grp"><b>Зэгсэн хавтан <em id="nWall"></em></b><div class="sw" id="swWall"></div></div>
+    <div class="grp"><b>Ханын цаас <em id="nPaper"></em></b><div class="sw" id="swPaper"></div></div>
+    <div class="grp"><b>Шал <em id="nFloor"></em></b><div class="sw" id="swFloor"></div></div>
+    <div class="grp"><b>Сандлын даавуу <em id="nChair"></em></b><div class="sw" id="swChair"></div></div>
+    <div class="grp"><b>Хивс <em id="nRug"></em></b><div class="sw" id="swRug"></div></div>
+    <div class="grp"><b>Гэрэл <em id="nLight"></em></b><div class="sw" id="swLight"></div></div>
+   </div>
+   <div class="sum">
+    <div class="tot"><span>Хана, цаас, шал · 10% нөөцтэй</span><strong id="sumTot">0 ₮</strong></div>
+    <div class="acts"><button type="button" class="copy" id="copyLink">Холбоос хуулах</button><a class="calcl" href="#calc">Дэлгэрэнгүй →</a></div>
+   </div>
+  </aside>
   <div class="loading" id="loading"><span id="loadTxt">3D өрөөг ачаалж байна…</span><div class="meter"><i id="loadBar"></i></div></div>
  </div>
 </section>
@@ -162,6 +170,8 @@ footer h2{font-size:clamp(26px,3.4vw,40px);max-width:20ch}
     <div class="fld"><label for="cWall">Зэгсэн хавтан</label><select id="cWall"></select></div>
     <div class="fld"><label for="cW">Хананы өргөн (м)</label><input id="cW" type="number" inputmode="decimal" min="0" step="0.1" value="3.6"></div>
     <div class="fld"><label for="cH">Хананы өндөр (м)</label><input id="cH" type="number" inputmode="decimal" min="0" step="0.1" value="2.7"></div>
+    <div class="fld"><label for="cPaper">Ханын цаас / будаг</label><select id="cPaper"></select></div>
+    <div class="fld"><label for="cP">Цаас наах ханын талбай (м²)</label><input id="cP" type="number" inputmode="decimal" min="0" step="0.5" value="30"></div>
     <div class="fld"><label for="cFloor">Шал</label><select id="cFloor"></select></div>
     <div class="fld"><label for="cA">Шалны талбай (м²)</label><input id="cA" type="number" inputmode="decimal" min="0" step="0.5" value="18"></div>
    </form>
@@ -169,7 +179,7 @@ footer h2{font-size:clamp(26px,3.4vw,40px);max-width:20ch}
     <span style="color:var(--mute);font-size:14px">Нийт дүн, 10% нөөцтэй</span>
     <div class="big" id="total">0 ₮</div>
     <div class="rows" id="rows"></div>
-    <p class="note">Үнэ бүгд жишээ, демо зорилготой. Хавтан 2800×1220 мм, шал 2.2 м² хайрцгаар тооцов.</p>
+    <p class="note">Үнэ бүгд жишээ, демо зорилготой. Хавтан 2800×1220 мм, шал 2.2 м² хайрцгаар, ханын цаас 0.53×10 м (5.3 м²) ороомгоор, будаг 2 давхар, 1 л ≈ 10 м² гэж тооцов.</p>
    </div>
   </div>
  </div>
@@ -186,54 +196,112 @@ footer h2{font-size:clamp(26px,3.4vw,40px);max-width:20ch}
 <script>
 {
 // Each finish keeps its texture key (tex/<k>_d.jpg) and a tint that turns one real veneer into the shade sold.
+// New shades reuse the scanned veneers: the tint multiplies the real texture (teak and rose are tinted oak, espresso is tinted walnut).
 const WALLS=[
  {id:'oak',n:'Цайвар царс',c:'#c9a77c',k:'oak',tint:'#ffffff',p:420000},
+ {id:'teak',n:'Тик',c:'#a8713f',k:'oak',tint:'#d39a63',p:455000},
  {id:'wal',n:'Хушга',c:'#6b4630',k:'wal',tint:'#86695a',p:465000},
+ {id:'esp',n:'Эспрессо',c:'#4a382e',k:'wal',tint:'#5e4a3e',p:470000},
  {id:'coal',n:'Нүүрсэн хар',c:'#3a3733',k:'coal',tint:'#4a4642',p:440000},
- {id:'sage',n:'Хагийн ногоон',c:'#8a977f',k:'sage',tint:'#a8b896',p:450000}];
+ {id:'sage',n:'Хагийн ногоон',c:'#8a977f',k:'sage',tint:'#a8b896',p:450000},
+ // oak is light brown, so a cool shade needs a tint well past the target: these land on dusty rose and navy
+ {id:'rose',n:'Тоосон ягаан',c:'#c99a8c',k:'oak',tint:'#f2d2ff',p:450000},
+ {id:'navy',n:'Тэнгисийн хөх',c:'#4d5c78',k:'oak',tint:'#3d60c4',p:460000}];
+// Wallpaper and paint for the plain walls. Paint is priced per litre, paper per 0.53×10 m roll; `pat` names a drawing in PAT.
+const PAPERS=[
+ {id:'plain',n:'Цайвар будаг',c:'#dcd4c6',kind:'paint',p:38000},
+ {id:'sagep',n:'Хагийн будаг',c:'#aab39c',kind:'paint',p:42000},
+ {id:'clay',n:'Шавран будаг',c:'#c49a80',kind:'paint',p:42000},
+ {id:'stripe',n:'Нарийн судал',c:'#d9d1c2',kind:'paper',pat:'stripe',p:85000},
+ {id:'grass',n:'Өвсөн нэхмэл',c:'#c8b896',kind:'paper',pat:'grass',p:120000},
+ {id:'arch',n:'Нуман хээ',c:'#c9cdbf',kind:'paper',pat:'arch',p:95000},
+ {id:'leaf',n:'Навчин хээ',c:'#2f3b33',kind:'paper',pat:'leaf',p:110000}];
 const FLOORS=[
  {id:'oakf',n:'Байгалийн царс',c:'#b89670',k:'oakf',size:2.4,p:58000},
+ {id:'loak',n:'Цайвар царс',c:'#cdb18b',k:'oak',size:2.4,p:60000},
  {id:'smk',n:'Утсан царс',c:'#6e5a48',k:'smk',size:2.6,p:64000},
- {id:'stn',n:'Саарал чулуу',c:'#9d9a94',k:'stn',size:2.4,p:52000}];
-const LIGHTS=[{id:'day',n:'Өдөр',c:'#f3e9d2'},{id:'eve',n:'Орой',c:'#e08a4a'}];
-const st={wall:0,floor:0,light:0};
+ {id:'doak',n:'Бараан царс',c:'#7d6656',k:'oakf',tint:'#9c8270',size:2.4,p:62000},
+ {id:'walf',n:'Хушга',c:'#6b4630',k:'wal',tint:'#86695a',size:2.4,p:72000}, // same tint as the walnut reeds: the raw scan is pale
+ {id:'stn',n:'Саарал чулуу',c:'#9d9a94',k:'stn',size:2.4,p:52000},
+ {id:'dstn',n:'Хар чулуу',c:'#5f5d5a',k:'stn',tint:'#6c6a67',size:2.4,p:56000},
+ {id:'conc',n:'Бетон',c:'#a9a49c',k:'pl',tint:'#b3ada4',size:1.6,p:48000}];
+const CHAIRS=[{id:'boucle',n:'Цагаан букле',c:'#e6dfd2'},{id:'sand',n:'Элсэн',c:'#cbb69a'},{id:'terra',n:'Терракот',c:'#b8714f'},{id:'sage',n:'Хагийн ногоон',c:'#8f9c82'},{id:'char',n:'Нүүрсэн',c:'#4d4945'}];
+const RUGS=[{id:'wool',n:'Цайвар ноос',c:'#d5cdbe'},{id:'honey',n:'Шаргал',c:'#c2a57e'},{id:'grey',n:'Саарал',c:'#8f8b85'},{id:'moss',n:'Ногоон',c:'#6f7d64'},{id:'rust',n:'Терракот',c:'#a9654a'}];
+// e: how far toward evening light, nt: night (sun gone, only the lamps and the wash).
+const LIGHTS=[{id:'day',n:'Өдөр',c:'#f3e9d2',e:0,nt:0},{id:'eve',n:'Орой',c:'#e08a4a',e:1,nt:0},{id:'night',n:'Шөнө',c:'#3a3f5c',e:1,nt:1}];
+const VIEWS=[{id:'room',n:'Бүх өрөө'},{id:'reed',n:'Зэгсэн хана'},{id:'floor',n:'Шал'},{id:'chair',n:'Сандал'}];
+
+/* Wallpaper drawings. One tile covers 1.6 m of wall (the plaster boxes lay their UVs out in 1.6 m tiles). Each draws its
+   shapes again shifted by one tile so the edges meet. */
+const PAT={
+ stripe(g,w,h){g.fillStyle='#ddd6c8';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){g.fillStyle='#cdc3b2';g.fillRect(x,0,9,h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+20,0,1,h)}},
+ grass(g,w,h){g.fillStyle='#c9b996';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=1.6){const v=Math.random();g.fillStyle=v<.5?`rgba(120,96,60,${.08+v*.25})`:`rgba(255,248,225,${(v-.5)*.4})`;g.fillRect(0,y,w,.9+Math.random()*1.2)}
+  g.fillStyle='rgba(90,70,40,.18)';for(let x=0;x<w;x+=w/3)g.fillRect(x,0,1.5,h)},
+ arch(g,w,h){g.fillStyle='#cfd2c4';g.fillRect(0,0,w,h);const s=w/4;
+  for(let r=0;r<5;r++)for(let c=-1;c<5;c++){const x=c*s+(r%2?s/2:0),y=r*s*.62+s*.5;
+   [['#a8b09a',.48],['#e9e5d8',.36],['#b98a6e',.24],['#e9e5d8',.13]].forEach(([col,k])=>{g.fillStyle=col;g.beginPath();g.arc(x+s/2,y,s*k,Math.PI,0);g.fill()})}},
+ leaf(g,w,h){g.fillStyle='#2f3b33';g.fillRect(0,0,w,h);
+  for(let i=0;i<70;i++){const x=Math.random()*w,y=Math.random()*h,a=Math.random()*6.28,l=26+Math.random()*30,col=['#4c6150','#617a62','#3f5244','#7d916f'][i%4];
+   for(const[ox,oy]of[[0,0],[w,0],[-w,0],[0,h],[0,-h]]){g.save();g.translate(x+ox,y+oy);g.rotate(a);g.fillStyle=col;g.beginPath();g.ellipse(0,0,l,l*.36,0,0,7);g.fill();
+    g.strokeStyle='rgba(20,28,22,.5)';g.lineWidth=1.2;g.beginPath();g.moveTo(-l,0);g.lineTo(l,0);g.stroke();g.restore()}}}};
+
+const st={view:0,wall:0,paper:0,floor:0,chair:0,rug:0,light:0};
 const fmt=n=>Math.round(n).toLocaleString('en-US').replace(/,/g,' ')+' ₮';
 const $=s=>document.querySelector(s);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- swatches: the real texture as the chip ---------- */
-const chip=(m,i)=>m.k?`background-image:url(tex/${m.k}_d.jpg);background-color:${m.c};${m.tint&&m.tint!=='#ffffff'?`background-blend-mode:multiply;background-color:${m.tint}`:''}`:`background:${m.c}`;
-function swatches(el,list,key){
- el.innerHTML=list.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===st[key]}"><span style="${chip(m,i)}"></span>${m.n}</button>`).join('');
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(key,+b.dataset.i)});
+/* ---------- swatches: the real texture (or the drawn wallpaper) as the chip ---------- */
+const patChip=k=>{const c=document.createElement('canvas');c.width=c.height=128;PAT[k](c.getContext('2d'),128,128);return c.toDataURL()};
+const chip=m=>m.pat?`background-image:url(${patChip(m.pat)})`:m.k?`background-image:url(tex/${m.k}_d.jpg);background-color:${m.c};${m.tint&&m.tint!=='#ffffff'?`background-blend-mode:multiply;background-color:${m.tint}`:''}`:`background:${m.c}`;
+// [state key, list, swatch row, name label (or none), URL parameter]
+const G=[['view',VIEWS,'#swView',null,'v'],['wall',WALLS,'#swWall','#nWall','w'],['paper',PAPERS,'#swPaper','#nPaper','p'],['floor',FLOORS,'#swFloor','#nFloor','f'],
+ ['chair',CHAIRS,'#swChair','#nChair','c'],['rug',RUGS,'#swRug','#nRug','r'],['light',LIGHTS,'#swLight','#nLight','l']];
+for(const[key,list,sel]of G){
+ const el=$(sel);
+ el.innerHTML=list.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${key==='view'?'':`<span style="${chip(m)}"></span>`}${m.n}</button>`).join('');
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(key,+b.dataset.i)});
 }
+// The look lives in the address (?w=teak&p=leaf…), so a copied link opens the same room.
+const q=new URLSearchParams(location.search);
+for(const[key,list,,,p]of G){const i=list.findIndex(m=>m.id===q.get(p));if(i>=0)st[key]=i}
 function set(key,i){
  st[key]=i;
- for(const [el,k] of [[$('#swWall'),'wall'],[$('#swFloor'),'floor'],[$('#swLight'),'light']])
-  el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===st[k]));
- $('#cWall').value=st.wall;$('#cFloor').value=st.floor;
- $('#sumTxt').textContent=`${WALLS[st.wall].n} · ${FLOORS[st.floor].n}`;
- if(window._apply)window._apply();
+ for(const[k,list,sel,lab]of G){
+  $(sel).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===st[k]));
+  if(lab)$(lab).textContent=list[st[k]].n;
+ }
+ $('#cWall').value=st.wall;$('#cPaper').value=st.paper;$('#cFloor').value=st.floor;
+ const u=new URLSearchParams();for(const[k,list,,,p]of G)u.set(p,list[st[k]].id);
+ history.replaceState(null,'','?'+u+location.hash);
+ if(window._apply)window._apply(key);
  calc();
 }
-swatches($('#swWall'),WALLS,'wall');swatches($('#swFloor'),FLOORS,'floor');swatches($('#swLight'),LIGHTS,'light');
 $('#cWall').innerHTML=WALLS.map((m,i)=>`<option value="${i}">${m.n} — ${fmt(m.p)} / ш</option>`).join('');
+$('#cPaper').innerHTML=PAPERS.map((m,i)=>`<option value="${i}">${m.n} — ${fmt(m.p)} / ${m.kind==='paint'?'л':'ороомог'}</option>`).join('');
 $('#cFloor').innerHTML=FLOORS.map((m,i)=>`<option value="${i}">${m.n} — ${fmt(m.p)} / м²</option>`).join('');
 $('#cWall').addEventListener('change',e=>set('wall',+e.target.value));
+$('#cPaper').addEventListener('change',e=>set('paper',+e.target.value));
 $('#cFloor').addEventListener('change',e=>set('floor',+e.target.value));
+$('#copyLink').addEventListener('click',async e=>{
+ const b=e.currentTarget;
+ try{await navigator.clipboard.writeText(location.href);b.textContent='Хуулагдлаа ✓'}catch{prompt('Энэ холбоосыг хуулна уу:',location.href)}
+ setTimeout(()=>b.textContent='Холбоос хуулах',1800);
+});
 
-/* ---------- calculator ---------- */
+/* ---------- calculator (the dashboard total is the same sum) ---------- */
 function calc(){
- const w=Math.max(0,+$('#cW').value||0),h=Math.max(0,+$('#cH').value||0),a=Math.max(0,+$('#cA').value||0);
- const W=WALLS[st.wall],F=FLOORS[st.floor];
+ const n=s=>Math.max(0,+$(s).value||0),w=n('#cW'),h=n('#cH'),a=n('#cA'),pa=n('#cP');
+ const W=WALLS[st.wall],Pp=PAPERS[st.paper],F=FLOORS[st.floor];
  const panels=Math.ceil(w*h/(2.8*1.22)*1.1);
  const boxes=Math.ceil(a*1.1/2.2);
- const pw=panels*W.p,pf=boxes*2.2*F.p;
- $('#total').textContent=fmt(pw+pf);
- $('#rows').innerHTML=`<div><span>${W.n}: ${panels} ширхэг</span><span>${fmt(pw)}</span></div><div><span>${F.n}: ${boxes} хайрцаг (${(boxes*2.2).toFixed(1)} м²)</span><span>${fmt(pf)}</span></div>`;
+ // paint: two coats, about 10 m² a litre; paper: 5.3 m² a roll; both with the same 10% spare
+ const units=Pp.kind==='paint'?Math.ceil(pa*2/10*1.1):Math.ceil(pa*1.1/5.3);
+ const pw=panels*W.p,pp=units*Pp.p,pf=boxes*2.2*F.p;
+ $('#total').textContent=$('#sumTot').textContent=fmt(pw+pp+pf);
+ $('#rows').innerHTML=`<div><span>${W.n}: ${panels} ширхэг</span><span>${fmt(pw)}</span></div><div><span>${Pp.n}: ${units} ${Pp.kind==='paint'?'л':'ороомог'}</span><span>${fmt(pp)}</span></div><div><span>${F.n}: ${boxes} хайрцаг (${(boxes*2.2).toFixed(1)} м²)</span><span>${fmt(pf)}</span></div>`;
 }
-['#cW','#cH','#cA'].forEach(s=>$(s).addEventListener('input',calc));
-set('wall',0);
+['#cW','#cH','#cA','#cP'].forEach(s=>$(s).addEventListener('input',calc));
+set('view',st.view);
 
 /* ---------- exploded layers ---------- */
 {
@@ -254,20 +322,11 @@ set('wall',0);
  lyObs.observe(box);
 }
 
-/* ---------- scroll: captions, progress, picker (works even if 3D can't load) ---------- */
-const film=$('#film'),caps=[...document.querySelectorAll('.cap')],cfg=$('#cfg');
-const shk={st,WALLS,FLOORS,LIGHTS,reduce,prog:0,mx:0,my:0,visible:true};
+/* ---------- shared with the 3D module; the dashboard works even if 3D can't load ---------- */
+const shk={st,WALLS,PAPERS,FLOORS,CHAIRS,RUGS,LIGHTS,VIEWS,PAT,reduce,visible:true};
 window._shk=shk;
-function onScroll(){
- const r=film.getBoundingClientRect();
- shk.prog=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
- shk.visible=r.bottom>0;
- $('#bar').style.transform=`scaleX(${shk.prog})`;$('#hint').style.opacity=shk.prog>.03?0:1;
- caps.forEach(c=>{c.classList.toggle('on',shk.prog>=+c.dataset.a&&shk.prog<+c.dataset.b);c.classList.toggle('past',shk.prog>=+c.dataset.b)});
- cfg.classList.toggle('on',shk.prog>.87);
-}
-addEventListener('scroll',onScroll,{passive:true});onScroll();
-addEventListener('pointermove',e=>{shk.mx=e.clientX/innerWidth-.5;shk.my=e.clientY/innerHeight-.5});
+// The room stops drawing while it is scrolled out of sight (the calculator below doesn't need it).
+new IntersectionObserver(es=>{shk.visible=es[0].isIntersecting}).observe($('#film'));
 setTimeout(()=>{if(!window._3dok)$('#loadTxt').textContent='3D ачаалж чадсангүй. Хуудсыг дахин ачаалж үзнэ үү.'},25000);
 }
 </script>
@@ -283,7 +342,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
 
-const K_=window._shk,{st,WALLS,FLOORS,reduce}=K_;
+const K_=window._shk,{st,WALLS,PAPERS,FLOORS,CHAIRS,RUGS,LIGHTS,VIEWS,PAT,reduce}=K_;
 const canvas=document.getElementById('gl'),loading=document.getElementById('loading'),loadTxt=document.getElementById('loadTxt'),loadBar=document.getElementById('loadBar');
 let R;
 try{R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}
@@ -350,7 +409,7 @@ function uvBox(g,t=1,grain=1){
 const box=(w,h,d,t,grain)=>uvBox(new T.BoxGeometry(w,h,d),t,grain);
 const wall=(w,h,d,x,y,z)=>add(box(w,h,d,1.6),plasterM,x,y,z);
 // Painted plaster: its own colour, the scan's fine relief and roughness.
-pbrSet('pl',1,1).then(s=>{dirty=3;plasterM.normalMap=s.normalMap;plasterM.normalScale.set(.55,.55);plasterM.roughnessMap=s.arm;plasterM.roughness=1;plasterM.needsUpdate=true});
+pbrSet('pl',1,1).then(s=>{dirty=3;const k=PAPERS[st.paper].pat?.18:.55;plasterM.normalMap=s.normalMap;plasterM.normalScale.set(k,k);plasterM.roughnessMap=s.arm;plasterM.roughness=1;plasterM.needsUpdate=true});
 const floor=add(new T.PlaneGeometry(6,D),floorM,0,0,ZC,{cast:false});floor.rotation.x=-Math.PI/2;
 const ceil=add(new T.PlaneGeometry(6,D),ceilM,0,3,ZC,{cast:false});ceil.rotation.x=Math.PI/2;
 wall(6.2,3,.12,0,1.5,Z0-.06);                       // back wall
@@ -437,9 +496,11 @@ pbrSet('wal',1,1).then(s=>applySet(walM,s,.7));
  add(lathe([[0,0],[.04,.002],[.075,.03],[.082,.06],[.08,.066],[.07,.04],[.03,.012],[0,.012]],40),new T.MeshStandardMaterial({color:'#2a2826',roughness:.5}),.51,.514,.01,{to:g});}
 
 // Bouclé armchair: a round seat with a back that wraps half way round it.
+const chairMs=[]; // the armchair's bouclé, recoloured from the dashboard
 {const g=grp(1.75,0,-.5,-.62);
  const bouM=new T.MeshStandardMaterial({color:'#e6dfd2',roughness:1,bumpMap:boucleB(7,4),bumpScale:1.6,side:T.DoubleSide});
  const bouS=new T.MeshStandardMaterial({color:'#e6dfd2',roughness:1,bumpMap:boucleB(4,4),bumpScale:1.6});
+ chairMs.push(bouM,bouS);
  add(new T.CylinderGeometry(.33,.33,.06,40),frameM,0,.03,0,{to:g});
  add(lathe([[0,.06],[.34,.06],[.405,.09],[.425,.2],[.42,.33],[.38,.415],[.25,.445],[0,.455]],56),bouS,0,0,0,{to:g});
  // the back's cross-section, a rounded slab leaning a little outward, swept 205 degrees round the seat
@@ -509,13 +570,21 @@ sun.shadow.autoUpdate=false;pl.shadow.autoUpdate=false;let shadowKey='',lampLit=
 const hemi=new T.HemisphereLight('#eef2f6','#d9c6ab',.55);S.add(hemi);
 
 /* ---------- materials follow the picker ---------- */
-let wallReady,floorReady;
+let wallReady,floorReady;const paperTex={};
 window._apply=()=>{
- const W=WALLS[st.wall],F=FLOORS[st.floor];
+ dirty=3;
+ const W=WALLS[st.wall],F=FLOORS[st.floor],Pp=PAPERS[st.paper];
  reedM.color.set(W.tint);
  // A reed is 21 cm round and 2.62 m tall; the veneer scans cover about 1.5 m.
  wallReady=pbrSet(W.k,.14,1.75).then(s=>{if(WALLS[st.wall]===W)applySet(reedM,s,.8)});
+ floorM.color.set(F.tint||'#ffffff');
  floorReady=pbrSet(F.k,6/F.size,D/F.size).then(s=>{if(FLOORS[st.floor]===F)applySet(floorM,s,1)});
+ // Paint keeps the plaster's relief; paper is the drawn tile (UVs already run in 1.6 m tiles) with the relief turned down.
+ if(Pp.pat){plasterM.map=paperTex[Pp.pat]||(paperTex[Pp.pat]=canvasTex(1024,1024,PAT[Pp.pat],1,1,1));plasterM.color.set('#ffffff');plasterM.normalScale.set(.18,.18)}
+ else{plasterM.map=null;plasterM.color.set(Pp.c);plasterM.normalScale.set(.55,.55)}
+ plasterM.needsUpdate=true;
+ for(const m of chairMs)m.color.set(CHAIRS[st.chair].c);
+ rugM.color.set(RUGS[st.rug].c);
 };
 window._apply();
 
@@ -532,42 +601,25 @@ if(!small){
  comp.addPass(new OutputPass());
 }
 
-/* ---------- camera path [p, position, target] ---------- */
-const K=[
- [0,[0,1.55,4.9],[0,1.3,-2.6]],
- [.2,[.2,1.5,2.6],[.1,1.35,-2.6]],
- // ProperTech showcase copy: the close-up of the reeds is a slow slide along the wall about a metre out (was a
- // dive to 40 cm, then a 90-degree swing back out inside a few percent of scroll). The camera is back by the
- // window, with the whole wall and the lamp in view, before the evening caption instead of at its end; the turn
- // between the two happens in the gap where no caption shows.
- [.31,[1.15,1.42,-1.45],[.25,1.4,-2.66]],
- [.41,[.05,1.32,-1.55],[-.45,1.36,-2.66]],
- [.52,[-1.3,1.6,1.3],[.5,1.35,-2.5]],
- [.63,[-.9,1.45,1.25],[.35,1.0,-2.3]],
- [.74,[.4,1.05,.9],[-.1,0,-1.2]],
- // The picker sits on the left, over the window; the camera stands so the reed wall, the chair and the painting stay clear of it.
- [.86,[1.2,1.7,4.2],[.15,1.1,-1.9]],
- [1,[1.2,1.7,4.2],[.15,1.1,-1.9]]];
-const sm=t=>t*t*(3-2*t),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
-const P=new T.Vector3(),Q=new T.Vector3(),F=new T.Vector3();
-// ProperTech showcase copy: the camera rides one continuous curve through the keys (a cubic Hermite spline; each
-// key's direction and speed come from its two neighbours). It used to ease to a stop at every key and set off
-// again in a new direction, which read as a stutter. The last two keys are the same place, so it glides to rest there.
-const KA=K.map(k=>[...k[1],...k[2]]),KH=K.slice(1).map((k,i)=>k[0]-K[i][0]);
-const KS=KH.map((h,i)=>KA[i].map((v,j)=>(KA[i+1][j]-v)/h));
-const KM=KA.map((_,i)=>KA[0].map((_,j)=>{
- if(i===0)return KS[0][j];
- if(i===KA.length-1||KS[i].every(v=>v===0)||KS[i-1].every(v=>v===0))return 0;
- return (KH[i]*KS[i-1][j]+KH[i-1]*KS[i][j])/(KH[i-1]+KH[i])}));
-const KO=new Array(6);
-function path(p){
- let i=0;while(i<K.length-2&&p>K[i+1][0])i++;
- const h=KH[i],t=cl((p-K[i][0])/h),t2=t*t,t3=t2*t;
- for(let j=0;j<6;j++)KO[j]=(2*t3-3*t2+1)*KA[i][j]+(t3-2*t2+t)*h*KM[i][j]+(3*t2-2*t3)*KA[i+1][j]+(t3-t2)*h*KM[i+1][j];
- P.set(KO[0],KO[1],KO[2]);Q.set(KO[3],KO[4],KO[5]);
-}
+/* ---------- camera: preset views [position, target], keyed like VIEWS; drag turns round the target ---------- */
+const VIEW_AT={
+ room:[[1.2,1.7,4.2],[.15,1.1,-1.9]],     // the whole room: reed wall, chair, painting, window
+ reed:[[.35,1.5,1.3],[-.1,1.3,-2.66]],    // the reed wall straight on, close enough to see the grain
+ floor:[[-.6,1.4,1.4],[-.4,0,-1.1]],      // looking down at the boards, left of the chair corner so a drag can't land on the side table
+ chair:[[-.5,1.45,2.0],[1.6,.6,-.6]]};    // the armchair, the rug and the papered right wall
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const P=new T.Vector3(),Q=new T.Vector3(),tP=new T.Vector3(),tQ=new T.Vector3(),O=new T.Vector3();
+// The intro: the camera starts at the back of the room, high, and glides to the first view (about 1.5 s).
+P.set(0,1.95,5.35);Q.set(0,1.25,-2.6);if(reduce){P.fromArray(VIEW_AT[VIEWS[st.view].id][0]);Q.fromArray(VIEW_AT[VIEWS[st.view].id][1])}
+let yaw=0,pitch=0,tyaw=0,tpitch=0,drag=null,lastView=-1;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yw:tyaw,pt:tpitch};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;tyaw=cl(drag.yw-(e.clientX-drag.x)*.004,-.45,.45);tpitch=cl(drag.pt+(e.clientY-drag.y)*.003,-.25,.3)});
+for(const ev of['pointerup','pointercancel'])canvas.addEventListener(ev,()=>{drag=null});
 function size(){
- const w=canvas.clientWidth,h=canvas.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?58:42;cam.updateProjectionMatrix();
+ const w=canvas.clientWidth,h=canvas.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?58:42;
+ // Desktop: draw the room shifted right by half the dashboard's width, so its centre sits in the free space.
+ if(w>820)cam.setViewOffset(w,h,-Math.min(198,w*.15),0,w,h);else cam.clearViewOffset();
+ cam.updateProjectionMatrix();
  // ProperTech showcase copy: ambient occlusion is worked out at half the canvas size. At full size it alone held a
  // MacBook (M3) to 20-30 frames a second while scrolling (it was the one pass that did); it is a soft shadow, so half size reads the same.
  if(comp){const pr=R.getPixelRatio();comp.setSize(w,h);comp.setPixelRatio(pr);ao.setSize(Math.ceil(w*pr/2),Math.ceil(h*pr/2))}
@@ -580,51 +632,44 @@ function quality(n){q=n;R.setPixelRatio(Math.min(devicePixelRatio,q?1:PR));comp=
 const sizeObs=new ResizeObserver(size);sizeObs.observe(canvas);size();
 
 const sunDay=new T.Color('#fff3e2'),sunEve=new T.Color('#ff9457'),skyDay=new T.Color('#ffffff'),skyEve=new T.Color('#c9774a'),tmp=new T.Color(),winDay=new T.Color('#e6eefb');
-let eveCur=0,last=performance.now();
-// ProperTech showcase copy: what is smoothed is the scroll position itself (a critically damped spring: no jolt
-// when the wheel starts or stops), and the camera is always on its curve. Before, the camera chased a point in a
-// straight line and cut the corners of its own path.
-let sp=-1,sv=0,sunS=-1,amp=0,ox=0,oy=0,intro=reduce?0:1;
+let eveCur=0,ntCur=0,last=performance.now();
+const s=.75; // the sun's sweep position: the grazing angle along the reeds the old film ended on
 function frame(now){
  requestAnimationFrame(frame);
  // Easing by elapsed time, so a slow phone reaches the same place as a fast desktop.
  const dt=Math.min(.25,((now||performance.now())-last)/1000);last=now||performance.now();
  if(!K_.visible)return;
- const prog=K_.prog;
- if(reduce||sp<0){sp=prog;sv=0}
- else{const w=8,e=Math.exp(-w*dt),d=sp-prog,v=(sv+w*d)*dt;sv=(sv-w*v)*e;sp=prog+(d+v)*e}
- path(sp);
- const inCfg=sp>.87,k=reduce?1:1-Math.exp(-dt*4.2),kl=reduce?1:1-Math.exp(-dt*2.4);
- // The pointer leans the camera a little all the way down, and fully at the picker, sideways to where it looks.
- // The first second and a half the camera settles forward into the room.
- const a=inCfg?1:reduce?0:.2,tx=K_.mx*.6*amp,ty=-K_.my*.3*amp;
- amp+=(a-amp)*kl;ox+=(tx-ox)*k;oy+=(ty-oy)*k;
- intro=intro<1e-3?0:intro*Math.exp(-dt*1.7);
- F.subVectors(Q,P).setY(0).normalize();
- cam.position.set(P.x-F.z*ox-F.x*intro*.55,P.y+oy+intro*.05,P.z+F.x*ox-F.z*intro*.55);cam.lookAt(Q);
- // The sun sweeps from the front-left to a grazing angle along the reeds, then sets. Both are eased, so stepping
- // into the picker turns the light round instead of jumping it (the shadows used to snap there).
- const sT=inCfg?.75:sm(cl((sp-.08)/.42));
- const eveT=inCfg?(st.light===1?1:0):sm(cl((sp-.44)/.16));
- if(sunS<0)sunS=sT;
- sunS+=(sT-sunS)*kl;eveCur+=(eveT-eveCur)*kl;
- const s=sunS;
+ const k=reduce?1:1-Math.exp(-dt*3.2),kl=reduce?1:1-Math.exp(-dt*2.4),kd=reduce?1:1-Math.exp(-dt*9);
+ // A new view clears the drag, so each preset lands exactly where it is aimed.
+ if(st.view!==lastView){lastView=st.view;tyaw=tpitch=0}
+ const V=VIEW_AT[VIEWS[st.view].id];tQ.fromArray(V[1]);
+ O.fromArray(V[0]).sub(tQ);const len=O.length();
+ yaw+=(tyaw-yaw)*kd;pitch+=(tpitch-pitch)*kd;
+ O.applyAxisAngle(T.Object3D.DEFAULT_UP,yaw);O.y+=len*pitch;
+ // Kept inside the room so a drag never takes the camera through a wall.
+ tP.copy(tQ).add(O);tP.set(cl(tP.x,-2.75,2.75),cl(tP.y,.35,2.75),cl(tP.z,Z0+.45,Z1-.15));
+ const moving=P.distanceToSquared(tP)>1e-7||Q.distanceToSquared(tQ)>1e-7;
+ P.lerp(tP,k);Q.lerp(tQ,k);
+ cam.position.copy(P);cam.lookAt(Q);
+ const L=LIGHTS[st.light];
+ eveCur+=(L.e-eveCur)*kl;ntCur+=(L.nt-ntCur)*kl;
  // Nothing moving and nothing new to show: keep the last picture instead of drawing the same one again.
- if(dirty<=0&&warm<=0&&!intro&&Math.abs(sp-prog)<1e-5&&Math.abs(sv)<1e-4&&Math.abs(a-amp)<1e-3&&Math.abs(tx-ox)<1e-4&&Math.abs(ty-oy)<1e-4
-  &&Math.abs(sT-sunS)<1e-3&&Math.abs(eveT-eveCur)<1e-3)return;
+ if(dirty<=0&&warm<=0&&!moving&&Math.abs(L.e-eveCur)<1e-3&&Math.abs(L.nt-ntCur)<1e-3)return;
  dirty--;
  sun.position.set(-7,3.9-1.5*s-.9*eveCur,3.2-5*s);
  const sk=sun.position.y.toFixed(3)+sun.position.z.toFixed(3);
  if(sk!==shadowKey||warm>0){shadowKey=sk;sun.shadow.needsUpdate=true;if(warm>0){warm--;pl.shadow.needsUpdate=true}}
  if(eveCur>.01&&!lampLit){lampLit=true;pl.shadow.needsUpdate=true}
- sun.color.copy(sunDay).lerp(sunEve,eveCur);sun.intensity=4.4-2.6*eveCur;
- S.environmentIntensity=.6-.45*eveCur;hemi.intensity=(small?.5:.34)-.24*eveCur;
+ // Night: the sun and the city light go, only the lamps and the wash under the reed cap are left.
+ const day=1-ntCur;
+ sun.color.copy(sunDay).lerp(sunEve,eveCur);sun.intensity=(4.4-2.6*eveCur)*day;
+ S.environmentIntensity=(.6-.45*eveCur)*(1-.7*ntCur);hemi.intensity=((small?.5:.34)-.24*eveCur)*(1-.6*ntCur);
  // The view outside is exposed brighter than the room, as a camera indoors sees it.
- skyM.color.copy(skyDay).lerp(skyEve,eveCur).multiplyScalar(1.55-1.05*eveCur);
- winL.intensity=1.9-1.5*eveCur;winL.color.copy(winDay).lerp(sunEve,eveCur*.6);
- wash.intensity=26*eveCur;
- pl.intensity=6*eveCur;bulbM.emissiveIntensity=7*eveCur;
- R.toneMappingExposure=1+.3*eveCur;
+ skyM.color.copy(skyDay).lerp(skyEve,eveCur).multiplyScalar((1.55-1.05*eveCur)*(1-.82*ntCur));
+ winL.intensity=(1.9-1.5*eveCur)*day;winL.color.copy(winDay).lerp(sunEve,eveCur*.6);
+ wash.intensity=26*eveCur+10*ntCur;
+ pl.intensity=6*eveCur+3*ntCur;bulbM.emissiveIntensity=7*eveCur+2*ntCur;
+ R.toneMappingExposure=1+.3*eveCur+.25*ntCur;
  comp?comp.render():R.render(S,cam);
  if(skip>0)skip--;else if(dt<.1){acc+=dt;if(++cnt===45){const avg=acc/cnt;acc=cnt=0;skip=20;
   if(was&&avg>was*.85){quality(q-1);qEnd=q;was=0}
@@ -633,7 +678,8 @@ function frame(now){
 }
 Promise.all([envP,skyP,wallReady,floorReady]).then(()=>{
  first=false;window._3dok=true;size();
- requestAnimationFrame(()=>{frame();loading.classList.add('off')});
+ // `ready` starts the intro: the title fades through while the camera glides in, then the dashboard slides in.
+ requestAnimationFrame(()=>{frame();loading.classList.add('off');document.querySelector('.stage').classList.add('ready')});
 }).catch(()=>{loadTxt.textContent='Материалын зургийг ачаалж чадсангүй.'});
 </script>
 </body>
