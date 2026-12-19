@@ -2,9 +2,9 @@
 // The homepage survey (Survey.tsx) posts here. Checks run on the server as well as in the browser, since anyone
 // can post to an action; then the answers go out as one plain-text email through Resend's HTTP API (a fetch, no
 // SDK). RESEND_API_KEY comes from the Vercel Marketplace Resend integration (`vercel env pull`).
-// ponytail: no domain is verified in Resend yet, so mail goes from onboarding@resend.dev, which Resend only
-// delivers to the Resend account's own address. Set SURVEY_TO to that address until a domain is verified,
-// then send from that domain and drop the override.
+// Mail always goes to EMAIL (contact@tusgalxp.com, owner 2026-12-19); the SURVEY_TO override is gone. It is sent
+// from the domain the Resend integration set up (RESEND_EMAIL_DOMAIN), because onboarding@resend.dev only
+// delivers to the Resend account's own address. SURVEY_FROM still overrides the sender.
 import { EMAIL } from "../parts";
 
 // The option ids Survey.tsx sends. Not exported: a "use server" file may only export async functions.
@@ -60,8 +60,9 @@ export async function sendSurvey(_prev: SurveyState, form: FormData): Promise<Su
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.SURVEY_FROM ?? "Tusgal XP <onboarding@resend.dev>",
-        to: [process.env.SURVEY_TO ?? EMAIL],
+        from: process.env.SURVEY_FROM
+          ?? (process.env.RESEND_EMAIL_DOMAIN ? `Tusgal XP <survey@${process.env.RESEND_EMAIL_DOMAIN}>` : "Tusgal XP <onboarding@resend.dev>"),
+        to: [EMAIL],
         reply_to: email || undefined,
         subject: `Шинэ хүсэлт: ${BUSINESS_MN[business]}, ${name}`,
         text,
