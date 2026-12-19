@@ -24,6 +24,7 @@ npm run build    # production build
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | The public address (e.g. `https://example.mn`), used in link previews, the sitemap and robots.txt. |
 | `RESEND_API_KEY` | Sends the contact survey by email. Without it the form tells visitors to call instead. |
-| `SURVEY_TO`, `SURVEY_FROM` | Optional: where survey emails go and who they are from. |
+| `RESEND_EMAIL_DOMAIN` | Set by the Resend integration; survey emails are sent from `survey@` this domain. They always go to contact@tusgalxp.com (`EMAIL` in `app/parts.tsx`). |
+| `SURVEY_FROM` | Optional: overrides who survey emails are from. |
 
 Visit counting uses Vercel Web Analytics; switch it on in the Vercel project for it to record anything.

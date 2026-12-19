@@ -2,8 +2,8 @@
 // model etc"). One list per kind of work; each line is one thing we make, how it is counted, and its price.
 // Since 2026-12-16 the property developers' items are the calculator (Calculator.tsx, prices from the owner's sheet
 // in estimate.ts), and the website and hosting lines carry that sheet's prices; every price is an estimate.
-// THE PRICES: set `mnt` on each line below (whole tögrög, e.g. 1500000). A line whose price is null shows
-// "Ask for a price" and links to the survey instead, so the page never shows a number nobody agreed to.
+// THE PRICES: set `mnt` on each line below (whole tögrög, e.g. 1500000). A line whose price is null is left out of
+// the price list and shown under "Not sure what you need?" instead, so the page never shows a number nobody agreed to.
 // `from: true` shows "from ₮…" for a starting price.
 import type { Metadata } from "next";
 import { T } from "../lang";
@@ -57,6 +57,13 @@ const PRICES: { group: L; lines: Line[] }[] = [
 ];
 
 const money = (n: number) => "₮" + n.toLocaleString("en-US");
+// Priced lines stay in the price list; lines without a price (mnt: null) are listed under "Not sure what you need?"
+// instead (2026-12-19, owner), so the list shows only real prices. A group with no priced line drops out of the list.
+const split = (priced: boolean) => PRICES
+  .map(g => ({ ...g, lines: g.lines.filter(l => (l.mnt !== null) === priced) }))
+  .filter(g => g.lines.length > 0);
+const PRICED = split(true);
+const QUOTED = split(false);
 
 export default function Pricing() {
   return (
@@ -80,7 +87,7 @@ export default function Pricing() {
           <Calculator />
         </section>
 
-        {PRICES.map(g => (
+        {PRICED.map(g => (
           <section key={g.group[0]} className="pricing__group" aria-label={g.group[0]}>
             <h2><T en={g.group[0]} mn={g.group[1]} /></h2>
             <ul className="pricing__list">
@@ -91,10 +98,8 @@ export default function Pricing() {
                     <p><T en={l.what[0]} mn={l.what[1]} /></p>
                   </div>
                   <div className="pricing__price">
-                    {l.mnt === null
-                      ? <a href="/#contact"><T en="Ask for a price" mn="Үнийн санал авах" /></a>
-                      : <><strong>{l.from && <T en="from " mn="" />}{money(l.mnt)}{l.from && <T en="" mn="-с эхлэн" />}</strong>
-                          <em><T en="estimate" mn="ойролцоо үнэ" /></em></>}
+                    <strong>{l.from && <T en="from " mn="" />}{money(l.mnt!)}{l.from && <T en="" mn="-с эхлэн" />}</strong>
+                    <em><T en="estimate" mn="ойролцоо үнэ" /></em>
                     <span><T en={l.per[0]} mn={l.per[1]} /></span>
                   </div>
                 </li>
@@ -106,6 +111,22 @@ export default function Pricing() {
         <section className="page-cta">
           <h2><T en="Not sure what you need?" mn="Юу хэрэгтэйгээ мэдэхгүй байна уу?" /></h2>
           <p><T en="Tell us about your business and we will put together a quote." mn="Бизнесийнхээ талаар бидэнд хэлээрэй, бид үнийн санал боловсруулна." /></p>
+          {QUOTED.map(g => (
+            <div key={g.group[0]} className="page-cta__group">
+              <h3><T en={g.group[0]} mn={g.group[1]} /></h3>
+              <ul className="pricing__list">
+                {g.lines.map(l => (
+                  <li key={l.name[0]} className="pricing__line">
+                    <div>
+                      <h4><T en={l.name[0]} mn={l.name[1]} /></h4>
+                      <p><T en={l.what[0]} mn={l.what[1]} /></p>
+                    </div>
+                    <div className="pricing__price"><span><T en={l.per[0]} mn={l.per[1]} /></span></div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
           <div className="actions">
             <a className="btn btn--primary" href="/#contact"><T en="Get a quote" mn="Үнийн санал авах" /></a>
             <a className="btn" href="/about"><T en="How we work" mn="Бид хэрхэн ажилладаг" /></a>
